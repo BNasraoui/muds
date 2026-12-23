@@ -31,6 +31,10 @@ Its ZIP instructions refer to the standalone handoff package.
   [independent 2K serving experiment](../results/serving.md).
 - `adaptive-2k-v1/`: both full HumanEval runs on that experimental
   server. Its runtime manifest is in `serving-v1/runtime.sha256`.
+- [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
+  with early Micro and Micro with DFlash, including the Blood card.
+- [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
+  including the failed equivalence checks and official verdicts.
 - `quality-audit/`: additional non-code comparisons and scorer controls.
 - [Non-code pilot](noncode-pilot-v1/README.md): separate whole-request
   timings with and without multi-path verification.

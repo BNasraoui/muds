@@ -105,16 +105,32 @@ Use fresh output names. Leave `ADAPT_VERIFY` unset for fixed. To check
 the original prepared binaries before rebuilding, use
 `sha256sum -c evidence/serving-v1/runtime.sha256`.
 
-## Matched SGLang experiment (hardware run pending)
+## SGLang BF16 on one NVIDIA L4
 
 This is a **within-SGLang** comparison of Qwen3-8B BF16 greedy versus
 BF16 with Z-Lab DFlash on one modern GPU. It uses Micro's prompts and
 caps, not Micro's Q5_0 arithmetic. Compare DFlash with its own greedy
 reference. A cross-device rate ratio would conflate precision, GPU,
-server and transport. No SGLang timing is claimed here.
+server and transport.
 
-Use a dedicated BF16-capable host with sufficient memory for both models,
-e.g. an H100, and [SGLang at f1377cc](https://github.com/sgl-project/sglang/tree/f1377cc04840c494313025f803a6895faa865c0b).
+**The [Colab run](../evidence/sglang-l4-v1/) failed greedy equivalence.**
+Of 164 HumanEval answers, 13 changed, with two passes lost and one
+gained. Ten of the 12 diagnostic answers also changed. Stop reasons
+matched on all 176 requests. The observed rates are not credited as
+an output-preserving speedup.
+
+| Workload | SGLang mode | Visible tokens | Wall s | Visible tok/s | Passed |
+| --- | --- | ---: | ---: | ---: | ---: |
+| HumanEval | Greedy | 11,819 | 729.221 | 16.21 | 127/164 |
+| HumanEval | DFlash | 11,813 | 177.125 | 66.69 | 126/164 |
+| Diagnostics | Greedy | 1,536 | 93.580 | 16.41 | |
+| Diagnostics | DFlash | 1,536 | 47.994 | 32.00 | |
+
+### Reproduction
+
+Use a dedicated BF16-capable host with sufficient memory for both models.
+The L4 run used Python 3.12 and `sglang==1.0.1` with the pinned snapshots
+downloaded before starting the servers. See the [installed packages](../evidence/sglang-l4-v1/installed.txt).
 Run the client in a separate shell on that host from the Micro checkout.
 The client uses Python's standard library. For the official suite provide
 the [pinned archive and test sandbox](quality-audit/HANDOFF.md).
@@ -122,9 +138,11 @@ the [pinned archive and test sandbox](quality-audit/HANDOFF.md).
 ```sh
 # Server shell: start greedy. Stop it before starting DFlash.
 common="--model-path Qwen/Qwen3-8B --revision b968826d9c46dd6066d109eabc6255188de91218 --dtype bfloat16 --kv-cache-dtype bfloat16 --max-running-requests 1 --disable-radix-cache --host 127.0.0.1 --port 30000"
-CUDA_VISIBLE_DEVICES=0 sglang serve $common
+common="$common --context-length 4096 --cuda-graph-max-bs-decode 1 --attention-backend triton --sampling-backend pytorch --mem-fraction-static 0.90 --max-total-tokens 4608 --chunked-prefill-size 1024"
+export CUDA_VISIBLE_DEVICES=0 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=2
+python -m sglang.launch_server $common
 # After collecting both greedy logs, stop the server and use:
-CUDA_VISIBLE_DEVICES=0 sglang serve $common --speculative-algorithm DFLASH \
+python -m sglang.launch_server $common --speculative-algorithm DFLASH \
   --speculative-draft-model-path z-lab/Qwen3-8B-DFlash-b16 \
   --speculative-draft-model-revision 9b41424b7109f9c5413454f481b09a82b85333f4 \
   --speculative-num-draft-tokens 16
