@@ -1,0 +1,44 @@
+namespace micro;
+
+// The device owns every tensor. This schedule is recorded once for decode;
+// prompt batches run the same layers, skipping unused vocabulary projections.
+extern service Device {
+    fn embed(stream: u64) = "micro_embed";
+    fn rms(stream: u64, slot: u32, residual: u32) = "micro_rms";
+    fn project(stream: u64, slot: u32) = "micro_project";
+    fn rotate_cache(stream: u64, layer: u32) = "micro_rotate_cache";
+    fn last_token(stream: u64) = "micro_last_token";
+    fn attend(stream: u64, layer: u32) = "micro_attend";
+    fn swiglu(stream: u64) = "micro_swiglu";
+    fn select_token(stream: u64) = "micro_select";
+}
+
+@export("micro_forward")
+pub fn forward(stream: u64, predict: u32, layers: u32) -> u32 needs { Device } {
+    if layers != 28 && layers != 36 { return 0 }
+    Device.embed(stream)
+    for i in 0..layers.to_u64() {
+        let layer = i.to_u32()
+        let slot = layer * 4
+        // Fold the preceding FFN residual into the next layer's RMSNorm.
+        Device.rms(stream, layer * 2, if layer == 0 { 0 } else { 1 })
+        Device.project(stream, slot)       // concatenated Q, K, V
+        Device.rotate_cache(stream, layer)
+        // Earlier tokens only contribute KV to later tokens at the final
+        // layer. Their attention outputs and FFNs will never be consumed.
+        if layer + 1 == layers {
+            if predict == 0 { return 1 }
+            Device.last_token(stream)
+        }
+        Device.attend(stream, layer)
+        Device.project(stream, slot + 1)   // attention output
+        Device.rms(stream, layer * 2 + 1, 1)
+        Device.project(stream, slot + 2)   // concatenated gate and up
+        Device.swiglu(stream)
+        Device.project(stream, slot + 3)   // down
+    }
+    Device.rms(stream, layers * 2, 1)
+    Device.project(stream, layers * 4)      // vocabulary projection
+    Device.select_token(stream)
+    1
+}

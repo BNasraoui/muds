@@ -1,0 +1,859 @@
+{
+  "mode": "prefix",
+  "tasks": 164,
+  "dataset_sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+  "reference_sha256": "b7813579ddbfd06c041cf721444996865312d24ec3f202dc592e197d3b0c9a5c",
+  "log_sha256": "ea96c70bb412f68de7ca871e9e078f616ddf9ae28ab846293871a831e7dd2f03",
+  "input": 29393,
+  "processed": 23352,
+  "draft_processed": 23352,
+  "visible": 11885,
+  "matched_ids": 12048,
+  "wall_s": 143.022716547,
+  "cold_s": 145.678473939,
+  "wall_tps": 83.09868730604317,
+  "cold_tps": 81.58377609705474,
+  "limit": {
+    "bandwidth_Bps": 256256000000,
+    "compact_bytes": 5285720064,
+    "compact_tps": 48.480811866165446,
+    "device_tps": 48.17065095536693,
+    "blocks_only_tps": 53.66376056763285
+  },
+  "phase_seconds": {
+    "tokenize": 0.867812207,
+    "prefill": 57.226130642,
+    "decode": 84.897497888,
+    "render": 0.001154072
+  },
+  "above_estimate": 0.7140531296266801,
+  "tasks_above_estimate": 152,
+  "request_tps_95": [
+    78.93327070399222,
+    87.52397266621416
+  ],
+  "passed": 131,
+  "changed_verdicts": 0,
+  "verdicts": [
+    {
+      "task": "HumanEval/0",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/1",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/2",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/3",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/4",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/5",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/6",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/7",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/8",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/9",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/10",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/11",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/12",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/13",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/14",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/15",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/16",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/17",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/18",
+      "greedy": "TypeError",
+      "measured": "TypeError"
+    },
+    {
+      "task": "HumanEval/19",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/20",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/21",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/22",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/23",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/24",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/25",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/26",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/27",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/28",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/29",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/30",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/31",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/32",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/33",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/34",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/35",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/36",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/37",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/38",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/39",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/40",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/41",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/42",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/43",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/44",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/45",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/46",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/47",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/48",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/49",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/50",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/51",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/52",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/53",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/54",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/55",
+      "greedy": "SyntaxError",
+      "measured": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/56",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/57",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/58",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/59",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/60",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/61",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/62",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/63",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/64",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/65",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/66",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/67",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/68",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/69",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/70",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/71",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/72",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/73",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/74",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/75",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/76",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/77",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/78",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/79",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/80",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/81",
+      "greedy": "SyntaxError",
+      "measured": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/82",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/83",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/84",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/85",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/86",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/87",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/88",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/89",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/90",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/91",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/92",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/93",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/94",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/95",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/96",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/97",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/98",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/99",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/100",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/101",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/102",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/103",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/104",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/105",
+      "greedy": "ModuleNotFoundError",
+      "measured": "ModuleNotFoundError"
+    },
+    {
+      "task": "HumanEval/106",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/107",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/108",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/109",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/110",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/111",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/112",
+      "greedy": "error",
+      "measured": "error"
+    },
+    {
+      "task": "HumanEval/113",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/114",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/115",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/116",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/117",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/118",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/119",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/120",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/121",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/122",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/123",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/124",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/125",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/126",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/127",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/128",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/129",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/130",
+      "greedy": "IndexError",
+      "measured": "IndexError"
+    },
+    {
+      "task": "HumanEval/131",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/132",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/133",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/134",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/135",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/136",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/137",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/138",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/139",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/140",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/141",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/142",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/143",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/144",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/145",
+      "greedy": "TypeError",
+      "measured": "TypeError"
+    },
+    {
+      "task": "HumanEval/146",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/147",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/148",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/149",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/150",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/151",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/152",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/153",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/154",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/155",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/156",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    },
+    {
+      "task": "HumanEval/157",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/158",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/159",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/160",
+      "greedy": "AttributeError",
+      "measured": "AttributeError"
+    },
+    {
+      "task": "HumanEval/161",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/162",
+      "greedy": "pass",
+      "measured": "pass"
+    },
+    {
+      "task": "HumanEval/163",
+      "greedy": "AssertionError",
+      "measured": "AssertionError"
+    }
+  ]
+}

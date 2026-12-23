@@ -1,0 +1,142 @@
+[
+  {
+    "task": 0,
+    "prompt": "What is 37 times 46? Reply with digits only.",
+    "cap": 48
+  },
+  {
+    "task": 1,
+    "prompt": "A jacket costs $80, is discounted by 25%, and is then taxed at 10% on the discounted price. Return the total in dollars, digits only.",
+    "cap": 48
+  },
+  {
+    "task": 2,
+    "prompt": "A tank contains 73 liters. It loses 19 liters and then receives 4 batches of 12 liters. Reply with the final volume in liters, digits only.",
+    "cap": 48
+  },
+  {
+    "task": 3,
+    "prompt": "A train leaves at 23:48 and travels for 47 minutes. Give the arrival time as HH:MM on a 24-hour clock. Output only the time.",
+    "cap": 48
+  },
+  {
+    "task": 4,
+    "prompt": "Every amber key opens the north gate. Some iron keys are amber. Must some iron keys open the north gate? Output only YES or NO.",
+    "cap": 48
+  },
+  {
+    "task": 5,
+    "prompt": "Every amber key opens the north gate. Some iron keys open the north gate. Must some iron keys be amber? Output only YES or NO.",
+    "cap": 48
+  },
+  {
+    "task": 6,
+    "prompt": "Lia arrived before Noa. Vik arrived after Noa. Bo was first. These are the only arrivals and none tied. Who was third? Reply with the name only.",
+    "cap": 48
+  },
+  {
+    "task": 7,
+    "prompt": "A red box is heavier than a green box. A blue box is lighter than the green box. Which is lightest? Respond with the lowercase color only.",
+    "cap": 48
+  },
+  {
+    "task": 8,
+    "prompt": "Reverse the characters of this string exactly, preserving case. Return the result only: aZ39qR",
+    "cap": 48
+  },
+  {
+    "task": 9,
+    "prompt": "Count the lowercase r characters in the word strawberry. Reply with one digit only.",
+    "cap": 48
+  },
+  {
+    "task": 10,
+    "prompt": "Sort these values numerically in ascending order: 13, -2, 4, 0, 11. Output only the values with a single comma between them and no spaces.",
+    "cap": 48
+  },
+  {
+    "task": 11,
+    "prompt": "From the sequence pear kiwi pear plum kiwi lime, keep only the first occurrence of each word. Reply using one space between words, nothing else.",
+    "cap": 48
+  },
+  {
+    "task": 12,
+    "prompt": "Responde solo con el número, en cifras. Hay 8 mesas y 3 sillas por mesa. ¿Cuántas sillas hay?",
+    "cap": 48
+  },
+  {
+    "task": 13,
+    "prompt": "Réponds uniquement par le nom de la ville. Quelle est la capitale du Portugal ?",
+    "cap": 48
+  },
+  {
+    "task": 14,
+    "prompt": "次の単語の中から動物だけを選んでください。答えはその単語だけにしてください。机、猫、鉛筆",
+    "cap": 48
+  },
+  {
+    "task": 15,
+    "prompt": "只输出数字。每盒有六支笔，四盒一共有多少支笔？",
+    "cap": 48
+  },
+  {
+    "task": 16,
+    "prompt": "Use only this record: Mara owns a green kite. Ren owns a blue boat. If unknown output UNKNOWN. Otherwise output just the lowercase color. What color is Ren's boat?",
+    "cap": 48
+  },
+  {
+    "task": 17,
+    "prompt": "Use only this record: Mara owns a green kite. Ren owns a blue boat. If unknown output UNKNOWN. Otherwise output just the lowercase color. What color is Ren's kite?",
+    "cap": 48
+  },
+  {
+    "task": 18,
+    "prompt": "Read this log from oldest to newest: port A open; port B closed; port A closed; port B open. Output only the final state of port A in lowercase.",
+    "cap": 48
+  },
+  {
+    "task": 19,
+    "prompt": "Read this log from oldest to newest: port A open; port B closed; port A closed; port B open. Output only the final state of port B in lowercase.",
+    "cap": 48
+  },
+  {
+    "task": 20,
+    "prompt": "Bin 00: tag GRAY.\nBin 01: tag GRAY.\nBin 02: tag LIME.\nBin 03: tag GRAY.\nBin 04: tag GRAY.\nBin 05: tag GRAY.\nBin 06: tag GRAY.\nBin 07: tag GRAY.\nBin 08: tag GRAY.\nBin 09: tag GRAY.\nBin 10: tag GRAY.\nBin 11: tag GRAY.\nBin 12: tag GRAY.\nBin 13: tag GRAY.\nBin 14: tag GRAY.\nBin 15: tag GRAY.\nBin 16: tag GRAY.\nBin 17: tag GRAY.\nBin 18: tag GRAY.\nBin 19: tag BIRCH.\nBin 20: tag GRAY.\nBin 21: tag GRAY.\nBin 22: tag GRAY.\nBin 23: tag GRAY.\nBin 24: tag GRAY.\nBin 25: tag GRAY.\nBin 26: tag GRAY.\nBin 27: tag GRAY.\nBin 28: tag GRAY.\nBin 29: tag GRAY.\nBin 30: tag GRAY.\nBin 31: tag AZURE.\nBin 32: tag GRAY.\nBin 33: tag GRAY.\nBin 34: tag GRAY.\nBin 35: tag GRAY.\nBin 36: tag GRAY.\nBin 37: tag GRAY.\nBin 38: tag GRAY.\nBin 39: tag GRAY.\nBin 40: tag GRAY.\nBin 41: tag GRAY.\nBin 42: tag GRAY.\nBin 43: tag GRAY.\nBin 44: tag GRAY.\nBin 45: tag GRAY.\nBin 46: tag GRAY.\nBin 47: tag GRAY.\nBin 48: tag GRAY.\nBin 49: tag GRAY.\nBin 50: tag GRAY.\nBin 51: tag GRAY.\nBin 52: tag GRAY.\nBin 53: tag CORAL.\nBin 54: tag GRAY.\nBin 55: tag GRAY.\nBin 56: tag GRAY.\nBin 57: tag GRAY.\nBin 58: tag GRAY.\nBin 59: tag GRAY.\nRead the ledger and output just the tag assigned to bin 02.",
+    "cap": 48
+  },
+  {
+    "task": 21,
+    "prompt": "Bin 00: tag GRAY.\nBin 01: tag GRAY.\nBin 02: tag LIME.\nBin 03: tag GRAY.\nBin 04: tag GRAY.\nBin 05: tag GRAY.\nBin 06: tag GRAY.\nBin 07: tag GRAY.\nBin 08: tag GRAY.\nBin 09: tag GRAY.\nBin 10: tag GRAY.\nBin 11: tag GRAY.\nBin 12: tag GRAY.\nBin 13: tag GRAY.\nBin 14: tag GRAY.\nBin 15: tag GRAY.\nBin 16: tag GRAY.\nBin 17: tag GRAY.\nBin 18: tag GRAY.\nBin 19: tag BIRCH.\nBin 20: tag GRAY.\nBin 21: tag GRAY.\nBin 22: tag GRAY.\nBin 23: tag GRAY.\nBin 24: tag GRAY.\nBin 25: tag GRAY.\nBin 26: tag GRAY.\nBin 27: tag GRAY.\nBin 28: tag GRAY.\nBin 29: tag GRAY.\nBin 30: tag GRAY.\nBin 31: tag AZURE.\nBin 32: tag GRAY.\nBin 33: tag GRAY.\nBin 34: tag GRAY.\nBin 35: tag GRAY.\nBin 36: tag GRAY.\nBin 37: tag GRAY.\nBin 38: tag GRAY.\nBin 39: tag GRAY.\nBin 40: tag GRAY.\nBin 41: tag GRAY.\nBin 42: tag GRAY.\nBin 43: tag GRAY.\nBin 44: tag GRAY.\nBin 45: tag GRAY.\nBin 46: tag GRAY.\nBin 47: tag GRAY.\nBin 48: tag GRAY.\nBin 49: tag GRAY.\nBin 50: tag GRAY.\nBin 51: tag GRAY.\nBin 52: tag GRAY.\nBin 53: tag CORAL.\nBin 54: tag GRAY.\nBin 55: tag GRAY.\nBin 56: tag GRAY.\nBin 57: tag GRAY.\nBin 58: tag GRAY.\nBin 59: tag GRAY.\nRead the ledger and output just the tag assigned to bin 19.",
+    "cap": 48
+  },
+  {
+    "task": 22,
+    "prompt": "Bin 00: tag GRAY.\nBin 01: tag GRAY.\nBin 02: tag LIME.\nBin 03: tag GRAY.\nBin 04: tag GRAY.\nBin 05: tag GRAY.\nBin 06: tag GRAY.\nBin 07: tag GRAY.\nBin 08: tag GRAY.\nBin 09: tag GRAY.\nBin 10: tag GRAY.\nBin 11: tag GRAY.\nBin 12: tag GRAY.\nBin 13: tag GRAY.\nBin 14: tag GRAY.\nBin 15: tag GRAY.\nBin 16: tag GRAY.\nBin 17: tag GRAY.\nBin 18: tag GRAY.\nBin 19: tag BIRCH.\nBin 20: tag GRAY.\nBin 21: tag GRAY.\nBin 22: tag GRAY.\nBin 23: tag GRAY.\nBin 24: tag GRAY.\nBin 25: tag GRAY.\nBin 26: tag GRAY.\nBin 27: tag GRAY.\nBin 28: tag GRAY.\nBin 29: tag GRAY.\nBin 30: tag GRAY.\nBin 31: tag AZURE.\nBin 32: tag GRAY.\nBin 33: tag GRAY.\nBin 34: tag GRAY.\nBin 35: tag GRAY.\nBin 36: tag GRAY.\nBin 37: tag GRAY.\nBin 38: tag GRAY.\nBin 39: tag GRAY.\nBin 40: tag GRAY.\nBin 41: tag GRAY.\nBin 42: tag GRAY.\nBin 43: tag GRAY.\nBin 44: tag GRAY.\nBin 45: tag GRAY.\nBin 46: tag GRAY.\nBin 47: tag GRAY.\nBin 48: tag GRAY.\nBin 49: tag GRAY.\nBin 50: tag GRAY.\nBin 51: tag GRAY.\nBin 52: tag GRAY.\nBin 53: tag CORAL.\nBin 54: tag GRAY.\nBin 55: tag GRAY.\nBin 56: tag GRAY.\nBin 57: tag GRAY.\nBin 58: tag GRAY.\nBin 59: tag GRAY.\nRead the ledger and output just the tag assigned to bin 53.",
+    "cap": 48
+  },
+  {
+    "task": 23,
+    "prompt": "Bin 00: tag GRAY.\nBin 01: tag GRAY.\nBin 02: tag LIME.\nBin 03: tag GRAY.\nBin 04: tag GRAY.\nBin 05: tag GRAY.\nBin 06: tag GRAY.\nBin 07: tag GRAY.\nBin 08: tag GRAY.\nBin 09: tag GRAY.\nBin 10: tag GRAY.\nBin 11: tag GRAY.\nBin 12: tag GRAY.\nBin 13: tag GRAY.\nBin 14: tag GRAY.\nBin 15: tag GRAY.\nBin 16: tag GRAY.\nBin 17: tag GRAY.\nBin 18: tag GRAY.\nBin 19: tag BIRCH.\nBin 20: tag GRAY.\nBin 21: tag GRAY.\nBin 22: tag GRAY.\nBin 23: tag GRAY.\nBin 24: tag GRAY.\nBin 25: tag GRAY.\nBin 26: tag GRAY.\nBin 27: tag GRAY.\nBin 28: tag GRAY.\nBin 29: tag GRAY.\nBin 30: tag GRAY.\nBin 31: tag AZURE.\nBin 32: tag GRAY.\nBin 33: tag GRAY.\nBin 34: tag GRAY.\nBin 35: tag GRAY.\nBin 36: tag GRAY.\nBin 37: tag GRAY.\nBin 38: tag GRAY.\nBin 39: tag GRAY.\nBin 40: tag GRAY.\nBin 41: tag GRAY.\nBin 42: tag GRAY.\nBin 43: tag GRAY.\nBin 44: tag GRAY.\nBin 45: tag GRAY.\nBin 46: tag GRAY.\nBin 47: tag GRAY.\nBin 48: tag GRAY.\nBin 49: tag GRAY.\nBin 50: tag GRAY.\nBin 51: tag GRAY.\nBin 52: tag GRAY.\nBin 53: tag CORAL.\nBin 54: tag GRAY.\nBin 55: tag GRAY.\nBin 56: tag GRAY.\nBin 57: tag GRAY.\nBin 58: tag GRAY.\nBin 59: tag GRAY.\nRead the ledger and output just the tag assigned to bin 31.",
+    "cap": 48
+  },
+  {
+    "task": 24,
+    "prompt": "Write a short folktale in two paragraphs about a lighthouse keeper and a lost radio signal.",
+    "cap": 192
+  },
+  {
+    "task": 25,
+    "prompt": "Describe two ways to reduce food waste in a shared kitchen. Give an example of each and one reason it could fail.",
+    "cap": 192
+  },
+  {
+    "task": 26,
+    "prompt": "Explain why a heavier object does not automatically fall faster in a vacuum. Answer in plain language for a curious twelve-year-old.",
+    "cap": 192
+  },
+  {
+    "task": 27,
+    "prompt": "Escribe un diálogo breve entre dos vecinos que intentan averiguar de quién es una bicicleta abandonada.",
+    "cap": 192
+  }
+]

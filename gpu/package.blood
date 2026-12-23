@@ -1,0 +1,6 @@
+Package {
+    name: "micro"
+    src: "."
+    entry: "micro.forward"
+    ffi: Ffi { symbols: ["micro_*"] }
+}

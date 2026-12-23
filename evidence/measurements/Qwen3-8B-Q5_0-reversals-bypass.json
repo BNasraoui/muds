@@ -1,0 +1,5256 @@
+{
+  "control": {
+    "writes": [],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 69,
+          "flips": 0,
+          "positions": 69,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 45,
+          "flips": 0,
+          "positions": 45,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 34,
+          "flips": 0,
+          "positions": 34,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 54,
+          "flips": 0,
+          "positions": 54,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 51,
+          "flips": 0,
+          "positions": 51,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 32,
+          "flips": 0,
+          "positions": 32,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 44,
+          "flips": 0,
+          "positions": 44,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 87,
+          "flips": 0,
+          "positions": 87,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 36,
+          "flips": 0,
+          "positions": 36,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 40,
+          "flips": 0,
+          "positions": 40,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 38,
+          "flips": 0,
+          "positions": 38,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 41,
+          "flips": 0,
+          "positions": 41,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 49,
+          "flips": 0,
+          "positions": 49,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 35,
+          "flips": 0,
+          "positions": 35,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 46,
+          "flips": 0,
+          "positions": 46,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 49,
+          "flips": 0,
+          "positions": 49,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 58,
+          "flips": 0,
+          "positions": 58,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 41,
+          "flips": 0,
+          "positions": 41,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 34,
+          "flips": 0,
+          "positions": 34,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 38,
+          "flips": 0,
+          "positions": 38,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 44,
+          "flips": 0,
+          "positions": 44,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 37,
+          "flips": 0,
+          "positions": 37,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 65,
+          "flips": 0,
+          "positions": 65,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 95,
+          "flips": 0,
+          "positions": 95,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 94,
+          "flips": 0,
+          "positions": 94,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 62,
+          "flips": 0,
+          "positions": 62,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 66,
+          "flips": 0,
+          "positions": 66,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 44,
+          "flips": 0,
+          "positions": 44,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 42,
+          "flips": 0,
+          "positions": 42,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 63,
+          "flips": 0,
+          "positions": 63,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 68,
+          "flips": 0,
+          "positions": 68,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 48,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 71,
+          "flips": 0,
+          "positions": 71,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 22,
+          "flips": 0,
+          "positions": 22,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 45,
+          "flips": 0,
+          "positions": 45,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 0,
+          "exact": 512,
+          "flips": 0,
+          "positions": 512,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 0,
+      "exact": 3563,
+      "flips": 0,
+      "positions": 3563,
+      "squared_error": 0.0,
+      "winner_gap_sum": 0.0,
+      "rms": 0.0,
+      "intact_cases": 36
+    },
+    "prompt": {
+      "changed_logits": 0,
+      "exact": 1861,
+      "flips": 0,
+      "positions": 1861,
+      "squared_error": 0.0,
+      "winner_gap_sum": 0.0,
+      "rms": 0.0,
+      "intact_cases": 36
+    },
+    "answer": {
+      "changed_logits": 0,
+      "exact": 1702,
+      "flips": 0,
+      "positions": 1702,
+      "squared_error": 0.0,
+      "winner_gap_sum": 0.0,
+      "rms": 0.0,
+      "intact_cases": 36
+    },
+    "random": {
+      "changed_logits": 0,
+      "exact": 512,
+      "flips": 0,
+      "positions": 512,
+      "squared_error": 0.0,
+      "winner_gap_sum": 0.0,
+      "rms": 0.0,
+      "intact_cases": 1
+    }
+  },
+  "layers_first": {
+    "writes": [
+      68,
+      69
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 50902141.888974145,
+          "winner_gap_sum": 1.0269241333007812
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 13,
+          "positions": 69,
+          "squared_error": 134452607.671632,
+          "winner_gap_sum": 32.39657115936279
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 37152751.9338059,
+          "winner_gap_sum": 3.4778499603271484
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 12,
+          "positions": 45,
+          "squared_error": 142337075.90311816,
+          "winner_gap_sum": 27.218207359313965
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 30567327.633742195,
+          "winner_gap_sum": 20.387968063354492
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 7,
+          "positions": 34,
+          "squared_error": 87855907.43449165,
+          "winner_gap_sum": 17.16743278503418
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 33899418.32529851,
+          "winner_gap_sum": 4.371997833251953
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 145250951.96742517,
+          "winner_gap_sum": 35.38117694854736
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 33937511.17033365,
+          "winner_gap_sum": 17.745471954345703
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204544,
+          "exact": 0,
+          "flips": 14,
+          "positions": 54,
+          "squared_error": 97760559.7723631,
+          "winner_gap_sum": 28.50454616546631
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 41099575.50728412,
+          "winner_gap_sum": 2.3593482971191406
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748735,
+          "exact": 0,
+          "flips": 8,
+          "positions": 51,
+          "squared_error": 121932203.04753041,
+          "winner_gap_sum": 8.422089576721191
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 19867663.15147697,
+          "winner_gap_sum": 22.105730056762695
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861952,
+          "exact": 0,
+          "flips": 8,
+          "positions": 32,
+          "squared_error": 25267399.724052925,
+          "winner_gap_sum": 13.804192543029785
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 15,
+          "positions": 48,
+          "squared_error": 25110227.76814983,
+          "winner_gap_sum": 25.87786102294922
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 12,
+          "positions": 44,
+          "squared_error": 31187323.21953382,
+          "winner_gap_sum": 42.89810371398926
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 37230199.899295315,
+          "winner_gap_sum": 2.65118408203125
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218432,
+          "exact": 0,
+          "flips": 14,
+          "positions": 87,
+          "squared_error": 58683413.75456085,
+          "winner_gap_sum": 68.35176086425781
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 18215066.736648247,
+          "winner_gap_sum": 1.6417522430419922
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469695,
+          "exact": 0,
+          "flips": 9,
+          "positions": 36,
+          "squared_error": 22716871.678212427,
+          "winner_gap_sum": 23.745098114013672
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 29618867.899720974,
+          "winner_gap_sum": 5.742961883544922
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077440,
+          "exact": 0,
+          "flips": 15,
+          "positions": 40,
+          "squared_error": 38696449.28175272,
+          "winner_gap_sum": 23.357890129089355
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 28156421.244762395,
+          "winner_gap_sum": 15.712610244750977
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 7,
+          "positions": 38,
+          "squared_error": 26920027.178304918,
+          "winner_gap_sum": 20.04200267791748
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 50260272.590554915,
+          "winner_gap_sum": 2.2408180236816406
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 116519997.07658727,
+          "winner_gap_sum": 19.621769905090332
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 31238293.498846058,
+          "winner_gap_sum": 7.490322113037109
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 6,
+          "positions": 41,
+          "squared_error": 87509776.13565576,
+          "winner_gap_sum": 8.052515983581543
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 45498238.39420785,
+          "winner_gap_sum": 3.5367698669433594
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 10,
+          "positions": 49,
+          "squared_error": 126247756.17966466,
+          "winner_gap_sum": 15.684914588928223
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 31456985.232104152,
+          "winner_gap_sum": 8.160686492919922
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 15,
+          "positions": 35,
+          "squared_error": 79322701.68824461,
+          "winner_gap_sum": 19.9014892578125
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 36495508.403833225,
+          "winner_gap_sum": 5.094535827636719
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 10,
+          "positions": 46,
+          "squared_error": 97148582.88074556,
+          "winner_gap_sum": 7.28800106048584
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 32111196.462973054,
+          "winner_gap_sum": 2.614107131958008
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 11,
+          "positions": 49,
+          "squared_error": 107752796.62641412,
+          "winner_gap_sum": 3.0572500228881836
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 63262322.20466102,
+          "winner_gap_sum": 0.7501640319824219
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812288,
+          "exact": 0,
+          "flips": 18,
+          "positions": 58,
+          "squared_error": 147880361.084453,
+          "winner_gap_sum": 26.77180576324463
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 62427642.02832494,
+          "winner_gap_sum": 10.268665313720703
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 9,
+          "positions": 41,
+          "squared_error": 107283624.1508214,
+          "winner_gap_sum": 14.121910095214844
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 17656040.459145874,
+          "winner_gap_sum": 16.129680633544922
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 10,
+          "positions": 34,
+          "squared_error": 76937276.85588327,
+          "winner_gap_sum": 17.988537788391113
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 45197765.35655232,
+          "winner_gap_sum": 3.7028026580810547
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 10,
+          "positions": 38,
+          "squared_error": 77537099.48839384,
+          "winner_gap_sum": 26.259665489196777
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 23401825.211478163,
+          "winner_gap_sum": 3.7426319122314453
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 13,
+          "positions": 44,
+          "squared_error": 84777857.55066049,
+          "winner_gap_sum": 33.410160064697266
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 65126984.282213956,
+          "winner_gap_sum": 15.31216812133789
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 8,
+          "positions": 37,
+          "squared_error": 79390096.89515767,
+          "winner_gap_sum": 13.619956970214844
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 46692855.60266715,
+          "winner_gap_sum": 2.2964935302734375
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875839,
+          "exact": 0,
+          "flips": 15,
+          "positions": 65,
+          "squared_error": 127762331.57103896,
+          "winner_gap_sum": 36.54047393798828
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 55751631.79503848,
+          "winner_gap_sum": 11.630537033081055
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 15,
+          "positions": 95,
+          "squared_error": 252266501.8476527,
+          "winner_gap_sum": 19.927807807922363
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 46781921.7680708,
+          "winner_gap_sum": 2.096965789794922
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 13,
+          "positions": 94,
+          "squared_error": 270384609.5105007,
+          "winner_gap_sum": 27.211188316345215
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 55142488.54122892,
+          "winner_gap_sum": 1.2143211364746094
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 14,
+          "positions": 62,
+          "squared_error": 127466763.63258225,
+          "winner_gap_sum": 29.98069667816162
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 57247973.626659796,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027775,
+          "exact": 0,
+          "flips": 13,
+          "positions": 66,
+          "squared_error": 181655763.1461227,
+          "winner_gap_sum": 13.130328178405762
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 34819266.18912049,
+          "winner_gap_sum": 2.4673023223876953
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 8,
+          "positions": 44,
+          "squared_error": 107814778.21266389,
+          "winner_gap_sum": 5.410019874572754
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 22904080.34455105,
+          "winner_gap_sum": 16.7537899017334
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 83058400.32557613,
+          "winner_gap_sum": 179.08925819396973
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 36152100.9419928,
+          "winner_gap_sum": 5.90580940246582
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 9,
+          "positions": 42,
+          "squared_error": 88360467.2318838,
+          "winner_gap_sum": 22.993133544921875
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 25833462.34820247,
+          "winner_gap_sum": 5.995290756225586
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571968,
+          "exact": 0,
+          "flips": 10,
+          "positions": 63,
+          "squared_error": 67621883.8105513,
+          "winner_gap_sum": 30.736422538757324
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 43520018.784735546,
+          "winner_gap_sum": 1.3944549560546875
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 18,
+          "positions": 68,
+          "squared_error": 140987299.65975723,
+          "winner_gap_sum": 47.886436462402344
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 40196266.40827084,
+          "winner_gap_sum": 5.163545608520508
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 17,
+          "positions": 71,
+          "squared_error": 275811584.2900209,
+          "winner_gap_sum": 15.754202842712402
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 1,
+          "positions": 22,
+          "squared_error": 32678823.042157143,
+          "winner_gap_sum": 1.3056983947753906
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 14,
+          "positions": 45,
+          "squared_error": 103669211.92739047,
+          "winner_gap_sum": 29.591044425964355
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 169,
+          "positions": 512,
+          "squared_error": 664818025.9196597,
+          "winner_gap_sum": 114.43189096450806
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347943,
+      "exact": 0,
+      "flips": 617,
+      "positions": 3563,
+      "squared_error": 5335839449.088484,
+      "winner_gap_sum": 1263.6872825622559,
+      "rms": 3.139519040459844,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752888,
+      "exact": 0,
+      "flips": 430,
+      "positions": 1861,
+      "squared_error": 3948228312.411401,
+      "winner_gap_sum": 1005.3180618286133,
+      "rms": 3.7367805895304405,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595055,
+      "exact": 0,
+      "flips": 187,
+      "positions": 1702,
+      "squared_error": 1387611136.6770833,
+      "winner_gap_sum": 258.3692207336426,
+      "rms": 2.3164544574454617,
+      "intact_cases": 1
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 169,
+      "positions": 512,
+      "squared_error": 664818025.9196597,
+      "winner_gap_sum": 114.43189096450806,
+      "rms": 2.9233853646542096,
+      "intact_cases": 0
+    }
+  },
+  "layers_last": {
+    "writes": [
+      70,
+      71
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 76820385.05786143,
+          "winner_gap_sum": 38.721635818481445
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 19,
+          "positions": 69,
+          "squared_error": 237171129.16011542,
+          "winner_gap_sum": 68.76483917236328
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 49789203.506496504,
+          "winner_gap_sum": 15.574771881103516
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 17,
+          "positions": 45,
+          "squared_error": 90978222.96551113,
+          "winner_gap_sum": 39.73029613494873
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 50588467.11286032,
+          "winner_gap_sum": 7.474803924560547
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165823,
+          "exact": 0,
+          "flips": 18,
+          "positions": 34,
+          "squared_error": 82315528.81924331,
+          "winner_gap_sum": 46.33627223968506
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 101107190.031409,
+          "winner_gap_sum": 13.636699676513672
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 128133048.35956603,
+          "winner_gap_sum": 53.63925647735596
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 58738843.10091015,
+          "winner_gap_sum": 14.792013168334961
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204544,
+          "exact": 0,
+          "flips": 13,
+          "positions": 54,
+          "squared_error": 170983000.2010963,
+          "winner_gap_sum": 57.72786903381348
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 60107430.347114034,
+          "winner_gap_sum": 2.6246910095214844
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748736,
+          "exact": 0,
+          "flips": 13,
+          "positions": 51,
+          "squared_error": 116740088.74008577,
+          "winner_gap_sum": 64.42055797576904
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 54136025.109230265,
+          "winner_gap_sum": 188.26507186889648
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861952,
+          "exact": 0,
+          "flips": 8,
+          "positions": 32,
+          "squared_error": 78291221.28003542,
+          "winner_gap_sum": 53.38674449920654
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 96011188.51827078,
+          "winner_gap_sum": 267.0585107803345
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 24,
+          "positions": 44,
+          "squared_error": 73554591.28420126,
+          "winner_gap_sum": 280.09596729278564
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 64679153.976439215,
+          "winner_gap_sum": 87.29985618591309
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218432,
+          "exact": 0,
+          "flips": 8,
+          "positions": 87,
+          "squared_error": 95912832.35624973,
+          "winner_gap_sum": 37.91921901702881
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 57613397.11029818,
+          "winner_gap_sum": 9.36049747467041
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469696,
+          "exact": 0,
+          "flips": 11,
+          "positions": 36,
+          "squared_error": 32390611.55337342,
+          "winner_gap_sum": 44.62864303588867
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 36556988.480421424,
+          "winner_gap_sum": 10.318365097045898
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077440,
+          "exact": 0,
+          "flips": 14,
+          "positions": 40,
+          "squared_error": 69262565.80046108,
+          "winner_gap_sum": 43.35391330718994
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 60922639.678623065,
+          "winner_gap_sum": 72.72540092468262
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 12,
+          "positions": 38,
+          "squared_error": 43407828.00756962,
+          "winner_gap_sum": 59.254576683044434
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 58838723.509048104,
+          "winner_gap_sum": 164.00138092041016
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 133024506.52840085,
+          "winner_gap_sum": 46.51480579376221
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 63868556.63954253,
+          "winner_gap_sum": 4.36328125
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 10,
+          "positions": 41,
+          "squared_error": 161722179.15106064,
+          "winner_gap_sum": 31.47688865661621
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 42098302.002590105,
+          "winner_gap_sum": 82.01354026794434
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 16,
+          "positions": 49,
+          "squared_error": 201759588.91292986,
+          "winner_gap_sum": 61.76602649688721
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 45144093.85462871,
+          "winner_gap_sum": 10.572895050048828
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 8,
+          "positions": 35,
+          "squared_error": 119431580.34086737,
+          "winner_gap_sum": 31.085524559020996
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 50070328.76863147,
+          "winner_gap_sum": 5.144086837768555
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 10,
+          "positions": 46,
+          "squared_error": 146810601.21855587,
+          "winner_gap_sum": 39.751023292541504
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 65972747.31742882,
+          "winner_gap_sum": 32.76012992858887
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 17,
+          "positions": 49,
+          "squared_error": 248841373.02593768,
+          "winner_gap_sum": 52.86266899108887
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 147985912.33798826,
+          "winner_gap_sum": 16.404541015625
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812288,
+          "exact": 0,
+          "flips": 16,
+          "positions": 58,
+          "squared_error": 162326561.6259586,
+          "winner_gap_sum": 50.89130115509033
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 16,
+          "positions": 48,
+          "squared_error": 34434329.79641573,
+          "winner_gap_sum": 29.49677085876465
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 9,
+          "positions": 41,
+          "squared_error": 90817029.82834442,
+          "winner_gap_sum": 24.407764434814453
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 48654971.165071264,
+          "winner_gap_sum": 20.11168670654297
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 7,
+          "positions": 34,
+          "squared_error": 85064448.54755713,
+          "winner_gap_sum": 33.001861572265625
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 49565061.686605185,
+          "winner_gap_sum": 7.089851379394531
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 11,
+          "positions": 38,
+          "squared_error": 95758364.9239649,
+          "winner_gap_sum": 31.353830337524414
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 101056783.44891582,
+          "winner_gap_sum": 6.476137161254883
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 13,
+          "positions": 44,
+          "squared_error": 99495691.76263095,
+          "winner_gap_sum": 58.826974868774414
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 39094223.35058441,
+          "winner_gap_sum": 24.850482940673828
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 10,
+          "positions": 37,
+          "squared_error": 68976632.7526366,
+          "winner_gap_sum": 37.890655517578125
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 91506951.0576337,
+          "winner_gap_sum": 3.316497802734375
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875840,
+          "exact": 0,
+          "flips": 17,
+          "positions": 65,
+          "squared_error": 154480436.73733598,
+          "winner_gap_sum": 60.74636936187744
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 60206456.26116183,
+          "winner_gap_sum": 45.504302978515625
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 16,
+          "positions": 95,
+          "squared_error": 391504394.3697706,
+          "winner_gap_sum": 59.56105327606201
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 70958037.46757677,
+          "winner_gap_sum": 6.951616287231445
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 26,
+          "positions": 94,
+          "squared_error": 354084358.8936721,
+          "winner_gap_sum": 49.552794456481934
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 119316026.12513153,
+          "winner_gap_sum": 4.403079986572266
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 13,
+          "positions": 62,
+          "squared_error": 193565608.22158134,
+          "winner_gap_sum": 79.7365312576294
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292925,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 104869079.96712224,
+          "winner_gap_sum": 11.87948989868164
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027776,
+          "exact": 0,
+          "flips": 22,
+          "positions": 66,
+          "squared_error": 201563246.4898799,
+          "winner_gap_sum": 68.55237102508545
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 73954571.5648398,
+          "winner_gap_sum": 179.44530296325684
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 15,
+          "positions": 44,
+          "squared_error": 107137880.68966827,
+          "winner_gap_sum": 76.67231273651123
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 15,
+          "positions": 48,
+          "squared_error": 47809246.227821834,
+          "winner_gap_sum": 26.068754196166992
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 94169348.96033889,
+          "winner_gap_sum": 113.04689025878906
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 63273128.644456096,
+          "winner_gap_sum": 60.983306884765625
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 19,
+          "positions": 42,
+          "squared_error": 78006673.87799093,
+          "winner_gap_sum": 139.89262866973877
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 33348997.70684939,
+          "winner_gap_sum": 18.346582412719727
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571967,
+          "exact": 0,
+          "flips": 14,
+          "positions": 63,
+          "squared_error": 132626946.32244034,
+          "winner_gap_sum": 91.70215320587158
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 120364535.74541786,
+          "winner_gap_sum": 24.900392532348633
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 26,
+          "positions": 68,
+          "squared_error": 229127994.5757975,
+          "winner_gap_sum": 105.68403244018555
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 48360515.33728981,
+          "winner_gap_sum": 9.290332794189453
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 21,
+          "positions": 71,
+          "squared_error": 331424956.84399265,
+          "winner_gap_sum": 54.576443672180176
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 2,
+          "positions": 22,
+          "squared_error": 55870167.39507734,
+          "winner_gap_sum": 12.25412368774414
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 25,
+          "positions": 45,
+          "squared_error": 143880749.20095807,
+          "winner_gap_sum": 62.287118911743164
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 397,
+          "positions": 512,
+          "squared_error": 645597371.314466,
+          "winner_gap_sum": 880.8312249183655
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347956,
+      "exact": 0,
+      "flips": 807,
+      "positions": 3563,
+      "squared_error": 7648434481.737543,
+      "winner_gap_sum": 3845.5790643692017,
+      "rms": 3.758789629003692,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752894,
+      "exact": 0,
+      "flips": 549,
+      "positions": 1861,
+      "squared_error": 5244741822.32978,
+      "winner_gap_sum": 2311.0981798171997,
+      "rms": 4.306837901975151,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595062,
+      "exact": 0,
+      "flips": 258,
+      "positions": 1702,
+      "squared_error": 2403692659.407763,
+      "winner_gap_sum": 1534.480884552002,
+      "rms": 3.048802882831626,
+      "intact_cases": 0
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 397,
+      "positions": 512,
+      "squared_error": 645597371.314466,
+      "winner_gap_sum": 880.8312249183655,
+      "rms": 2.880816208786206,
+      "intact_cases": 0
+    }
+  },
+  "pair": {
+    "writes": [
+      69,
+      71
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 66604258.14169859,
+          "winner_gap_sum": 7.861024856567383
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 16,
+          "positions": 69,
+          "squared_error": 518897531.9471624,
+          "winner_gap_sum": 73.12383556365967
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 66830806.65205865,
+          "winner_gap_sum": 69.71597862243652
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 14,
+          "positions": 45,
+          "squared_error": 218893546.9817447,
+          "winner_gap_sum": 70.93614673614502
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 112297419.0667096,
+          "winner_gap_sum": 41.48856544494629
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 14,
+          "positions": 34,
+          "squared_error": 193879409.97589302,
+          "winner_gap_sum": 67.57503318786621
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 66468263.96316193,
+          "winner_gap_sum": 50.72309684753418
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 293613278.3944132,
+          "winner_gap_sum": 52.16738319396973
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 18,
+          "positions": 48,
+          "squared_error": 130872082.60905305,
+          "winner_gap_sum": 81.76157760620117
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204544,
+          "exact": 0,
+          "flips": 10,
+          "positions": 54,
+          "squared_error": 370020609.9937144,
+          "winner_gap_sum": 81.91007423400879
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 97782658.79002526,
+          "winner_gap_sum": 13.898983001708984
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748736,
+          "exact": 0,
+          "flips": 15,
+          "positions": 51,
+          "squared_error": 276880368.75587136,
+          "winner_gap_sum": 91.3645830154419
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 91589229.8673762,
+          "winner_gap_sum": 143.41806030273438
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861952,
+          "exact": 0,
+          "flips": 11,
+          "positions": 32,
+          "squared_error": 165361013.6487737,
+          "winner_gap_sum": 68.96076488494873
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 34,
+          "positions": 48,
+          "squared_error": 70801137.41464244,
+          "winner_gap_sum": 430.755202293396
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 33,
+          "positions": 44,
+          "squared_error": 74463880.45527709,
+          "winner_gap_sum": 487.09973907470703
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 56317439.40996384,
+          "winner_gap_sum": 166.5832405090332
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218431,
+          "exact": 0,
+          "flips": 30,
+          "positions": 87,
+          "squared_error": 186207954.13245276,
+          "winner_gap_sum": 389.5070323944092
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 40121939.76385004,
+          "winner_gap_sum": 53.38816738128662
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469694,
+          "exact": 0,
+          "flips": 13,
+          "positions": 36,
+          "squared_error": 65319006.2311308,
+          "winner_gap_sum": 54.78957271575928
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 17,
+          "positions": 48,
+          "squared_error": 62572947.31762312,
+          "winner_gap_sum": 138.17379570007324
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077440,
+          "exact": 0,
+          "flips": 18,
+          "positions": 40,
+          "squared_error": 143729480.6549444,
+          "winner_gap_sum": 100.22393798828125
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 21,
+          "positions": 48,
+          "squared_error": 53726246.880636446,
+          "winner_gap_sum": 266.96470069885254
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 19,
+          "positions": 38,
+          "squared_error": 72255347.21591154,
+          "winner_gap_sum": 184.66474723815918
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 91021244.16927189,
+          "winner_gap_sum": 21.619131088256836
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 298063012.1518936,
+          "winner_gap_sum": 58.7386589050293
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 61838626.89137528,
+          "winner_gap_sum": 50.24509048461914
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 12,
+          "positions": 41,
+          "squared_error": 335837345.44963086,
+          "winner_gap_sum": 93.94318866729736
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 54650127.206184976,
+          "winner_gap_sum": 44.783206939697266
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 14,
+          "positions": 49,
+          "squared_error": 408438770.76774424,
+          "winner_gap_sum": 78.67776489257812
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 15,
+          "positions": 48,
+          "squared_error": 84894726.39294219,
+          "winner_gap_sum": 33.57485580444336
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 10,
+          "positions": 35,
+          "squared_error": 251843320.4698786,
+          "winner_gap_sum": 38.728885650634766
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 82298540.95160179,
+          "winner_gap_sum": 6.338737487792969
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 14,
+          "positions": 46,
+          "squared_error": 312661784.755911,
+          "winner_gap_sum": 90.07506084442139
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 103859107.83214267,
+          "winner_gap_sum": 27.329885482788086
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 14,
+          "positions": 49,
+          "squared_error": 478183868.5588254,
+          "winner_gap_sum": 78.2840805053711
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 98465166.7252985,
+          "winner_gap_sum": 30.467514038085938
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812288,
+          "exact": 0,
+          "flips": 15,
+          "positions": 58,
+          "squared_error": 365340418.1402063,
+          "winner_gap_sum": 73.0733699798584
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 16,
+          "positions": 48,
+          "squared_error": 55099171.76354477,
+          "winner_gap_sum": 61.573570251464844
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 10,
+          "positions": 41,
+          "squared_error": 210797039.46243355,
+          "winner_gap_sum": 38.27827453613281
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 53368378.34575248,
+          "winner_gap_sum": 31.03988265991211
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 9,
+          "positions": 34,
+          "squared_error": 188369379.45169187,
+          "winner_gap_sum": 63.491082191467285
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 75623439.89781266,
+          "winner_gap_sum": 40.169769287109375
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773567,
+          "exact": 0,
+          "flips": 12,
+          "positions": 38,
+          "squared_error": 210262011.99642888,
+          "winner_gap_sum": 61.400757789611816
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 92287876.07812421,
+          "winner_gap_sum": 22.101598739624023
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 11,
+          "positions": 44,
+          "squared_error": 227652060.63449168,
+          "winner_gap_sum": 67.43490028381348
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 56004150.638308756,
+          "winner_gap_sum": 74.65669345855713
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 7,
+          "positions": 37,
+          "squared_error": 168542788.00335178,
+          "winner_gap_sum": 34.68714427947998
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 67187565.693359,
+          "winner_gap_sum": 80.58159255981445
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875840,
+          "exact": 0,
+          "flips": 15,
+          "positions": 65,
+          "squared_error": 337557899.1262973,
+          "winner_gap_sum": 87.20226669311523
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 87598632.77076636,
+          "winner_gap_sum": 18.64544105529785
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 26,
+          "positions": 95,
+          "squared_error": 813618902.4262587,
+          "winner_gap_sum": 81.74776554107666
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 52976054.871917695,
+          "winner_gap_sum": 45.92057228088379
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 19,
+          "positions": 94,
+          "squared_error": 718757479.6791499,
+          "winner_gap_sum": 56.70059013366699
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 89220761.51707083,
+          "winner_gap_sum": 29.789722442626953
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 11,
+          "positions": 62,
+          "squared_error": 438005452.38778466,
+          "winner_gap_sum": 88.88305568695068
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 67660773.10931888,
+          "winner_gap_sum": 9.152603149414062
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027776,
+          "exact": 0,
+          "flips": 17,
+          "positions": 66,
+          "squared_error": 446711423.33320224,
+          "winner_gap_sum": 93.12195014953613
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 71201383.33123459,
+          "winner_gap_sum": 19.510059356689453
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 11,
+          "positions": 44,
+          "squared_error": 244306892.71719232,
+          "winner_gap_sum": 68.34271907806396
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 20,
+          "positions": 48,
+          "squared_error": 101503540.99514316,
+          "winner_gap_sum": 72.8332986831665
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 31,
+          "positions": 48,
+          "squared_error": 169793109.53501424,
+          "winner_gap_sum": 300.1993179321289
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 127204645.46797283,
+          "winner_gap_sum": 113.75851631164551
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 10,
+          "positions": 42,
+          "squared_error": 167753441.20886406,
+          "winner_gap_sum": 123.90367698669434
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 79813984.97921783,
+          "winner_gap_sum": 38.59282875061035
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571968,
+          "exact": 0,
+          "flips": 14,
+          "positions": 63,
+          "squared_error": 246108171.23406664,
+          "winner_gap_sum": 106.2851915359497
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 78846794.60228297,
+          "winner_gap_sum": 45.08843421936035
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 19,
+          "positions": 68,
+          "squared_error": 474204207.25949824,
+          "winner_gap_sum": 189.27476406097412
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 98975056.65941022,
+          "winner_gap_sum": 42.7065315246582
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 15,
+          "positions": 71,
+          "squared_error": 621679646.2632294,
+          "winner_gap_sum": 45.748759269714355
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 2,
+          "positions": 22,
+          "squared_error": 40824578.22981496,
+          "winner_gap_sum": 19.944141387939453
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 26,
+          "positions": 45,
+          "squared_error": 310661439.0322374,
+          "winner_gap_sum": 107.72723007202148
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 362,
+          "positions": 512,
+          "squared_error": 1275338969.4318738,
+          "winner_gap_sum": 744.3047242164612
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347947,
+      "exact": 0,
+      "flips": 911,
+      "positions": 3563,
+      "squared_error": 13813080051.429241,
+      "winner_gap_sum": 6293.429376602173,
+      "rms": 5.0513447397594256,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752890,
+      "exact": 0,
+      "flips": 557,
+      "positions": 1861,
+      "squared_error": 11024671292.432571,
+      "winner_gap_sum": 3848.2733058929443,
+      "rms": 6.2442357860451825,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595057,
+      "exact": 0,
+      "flips": 354,
+      "positions": 1702,
+      "squared_error": 2788408758.996669,
+      "winner_gap_sum": 2445.1560707092285,
+      "rms": 3.283734962266322,
+      "intact_cases": 0
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 362,
+      "positions": 512,
+      "squared_error": 1275338969.4318738,
+      "winner_gap_sum": 744.3047242164612,
+      "rms": 4.048997329547357,
+      "intact_cases": 0
+    }
+  },
+  "pair_first": {
+    "writes": [
+      69
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 53266743.6380172,
+          "winner_gap_sum": 1.190969467163086
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 10,
+          "positions": 69,
+          "squared_error": 138706728.6288536,
+          "winner_gap_sum": 26.019081115722656
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 40848589.161249235,
+          "winner_gap_sum": 0.6659393310546875
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 9,
+          "positions": 45,
+          "squared_error": 143400882.84977186,
+          "winner_gap_sum": 53.78008460998535
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 44272967.31164786,
+          "winner_gap_sum": 8.192270278930664
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 10,
+          "positions": 34,
+          "squared_error": 105368884.47917975,
+          "winner_gap_sum": 23.05870532989502
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 44712002.42749051,
+          "winner_gap_sum": 5.188865661621094
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 139411668.6801527,
+          "winner_gap_sum": 21.21201515197754
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 43936212.6127716,
+          "winner_gap_sum": 14.236473083496094
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204543,
+          "exact": 0,
+          "flips": 9,
+          "positions": 54,
+          "squared_error": 105253616.29206985,
+          "winner_gap_sum": 34.17680358886719
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 39952593.09408415,
+          "winner_gap_sum": 0.0
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748736,
+          "exact": 0,
+          "flips": 12,
+          "positions": 51,
+          "squared_error": 117082231.3406306,
+          "winner_gap_sum": 33.15933418273926
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 28230347.360006254,
+          "winner_gap_sum": 23.408227920532227
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861951,
+          "exact": 0,
+          "flips": 9,
+          "positions": 32,
+          "squared_error": 32291771.417605724,
+          "winner_gap_sum": 26.816125869750977
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 27280956.979640394,
+          "winner_gap_sum": 23.99654769897461
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 14,
+          "positions": 44,
+          "squared_error": 30909203.332051132,
+          "winner_gap_sum": 51.2434139251709
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 35177576.8130648,
+          "winner_gap_sum": 0.5325088500976562
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218431,
+          "exact": 0,
+          "flips": 12,
+          "positions": 87,
+          "squared_error": 67892464.87044483,
+          "winner_gap_sum": 60.87679958343506
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 17186385.532442532,
+          "winner_gap_sum": 7.513877868652344
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469696,
+          "exact": 0,
+          "flips": 11,
+          "positions": 36,
+          "squared_error": 25000881.298759583,
+          "winner_gap_sum": 44.956130027770996
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 44275557.43344332,
+          "winner_gap_sum": 8.64388656616211
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077439,
+          "exact": 0,
+          "flips": 16,
+          "positions": 40,
+          "squared_error": 50089990.36238557,
+          "winner_gap_sum": 41.095693588256836
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 27260962.386761367,
+          "winner_gap_sum": 11.325672149658203
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 7,
+          "positions": 38,
+          "squared_error": 27604735.726390213,
+          "winner_gap_sum": 27.185169219970703
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 50759359.79490294,
+          "winner_gap_sum": 3.514148712158203
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 108555869.7399576,
+          "winner_gap_sum": 31.37944984436035
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 35896800.75982571,
+          "winner_gap_sum": 0.7279777526855469
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 10,
+          "positions": 41,
+          "squared_error": 83441640.19079332,
+          "winner_gap_sum": 28.580081939697266
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 34343373.02146135,
+          "winner_gap_sum": 1.6099128723144531
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 10,
+          "positions": 49,
+          "squared_error": 103464594.56124732,
+          "winner_gap_sum": 23.69923973083496
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 35825559.71848622,
+          "winner_gap_sum": 5.826372146606445
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 14,
+          "positions": 35,
+          "squared_error": 82049964.70128348,
+          "winner_gap_sum": 38.243492126464844
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 51930811.47257704,
+          "winner_gap_sum": 2.6650638580322266
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 10,
+          "positions": 46,
+          "squared_error": 102869025.11873272,
+          "winner_gap_sum": 44.934226989746094
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 54239684.98271232,
+          "winner_gap_sum": 4.959754943847656
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 11,
+          "positions": 49,
+          "squared_error": 94254133.35966991,
+          "winner_gap_sum": 23.353261947631836
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 75298893.98328182,
+          "winner_gap_sum": 0.6049880981445312
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812287,
+          "exact": 0,
+          "flips": 15,
+          "positions": 58,
+          "squared_error": 157055362.37223873,
+          "winner_gap_sum": 40.63076114654541
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 80938609.67415474,
+          "winner_gap_sum": 5.160350799560547
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 7,
+          "positions": 41,
+          "squared_error": 121822255.36920878,
+          "winner_gap_sum": 15.463861465454102
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 23202059.452804923,
+          "winner_gap_sum": 8.712469100952148
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 9,
+          "positions": 34,
+          "squared_error": 86750560.90642084,
+          "winner_gap_sum": 43.06262683868408
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 51073222.900981784,
+          "winner_gap_sum": 1.8428287506103516
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 10,
+          "positions": 38,
+          "squared_error": 90738131.60747175,
+          "winner_gap_sum": 38.96336555480957
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 24209131.916979715,
+          "winner_gap_sum": 0.16161346435546875
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 7,
+          "positions": 44,
+          "squared_error": 95585712.16061772,
+          "winner_gap_sum": 37.04031944274902
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 92758152.64762107,
+          "winner_gap_sum": 11.113329887390137
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 7,
+          "positions": 37,
+          "squared_error": 100214385.1976091,
+          "winner_gap_sum": 33.049763679504395
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 48597627.032306984,
+          "winner_gap_sum": 2.2964935302734375
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875840,
+          "exact": 0,
+          "flips": 14,
+          "positions": 65,
+          "squared_error": 135616373.06186807,
+          "winner_gap_sum": 68.15942287445068
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 48769145.73899458,
+          "winner_gap_sum": 5.176971435546875
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 19,
+          "positions": 95,
+          "squared_error": 163921842.8961621,
+          "winner_gap_sum": 21.403738021850586
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 54248171.04865492,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 18,
+          "positions": 94,
+          "squared_error": 187655128.60309044,
+          "winner_gap_sum": 45.06714153289795
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 56786574.98248354,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 14,
+          "positions": 62,
+          "squared_error": 129610050.18099622,
+          "winner_gap_sum": 51.80234432220459
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 60732856.69763039,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027775,
+          "exact": 0,
+          "flips": 14,
+          "positions": 66,
+          "squared_error": 168218374.57213295,
+          "winner_gap_sum": 16.39832305908203
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 34885459.414749496,
+          "winner_gap_sum": 3.305635452270508
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 13,
+          "positions": 44,
+          "squared_error": 112774988.12220491,
+          "winner_gap_sum": 36.244863510131836
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 36411739.18913444,
+          "winner_gap_sum": 11.891761779785156
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 88218240.69955367,
+          "winner_gap_sum": 205.57504272460938
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 42883893.90329342,
+          "winner_gap_sum": 4.189449310302734
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 11,
+          "positions": 42,
+          "squared_error": 90901980.38485014,
+          "winner_gap_sum": 50.1860990524292
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 38507281.4892737,
+          "winner_gap_sum": 6.625444412231445
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571968,
+          "exact": 0,
+          "flips": 13,
+          "positions": 63,
+          "squared_error": 92925945.28825516,
+          "winner_gap_sum": 30.792076110839844
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 61473701.73353737,
+          "winner_gap_sum": 5.010143280029297
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 14,
+          "positions": 68,
+          "squared_error": 142523150.0686971,
+          "winner_gap_sum": 51.8318452835083
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 48382947.12464483,
+          "winner_gap_sum": 3.9278736114501953
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 10,
+          "positions": 71,
+          "squared_error": 134601481.29219374,
+          "winner_gap_sum": 15.360862731933594
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 1,
+          "positions": 22,
+          "squared_error": 27487675.878029503,
+          "winner_gap_sum": 1.3056983947753906
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 14,
+          "positions": 45,
+          "squared_error": 97025714.42199886,
+          "winner_gap_sum": 27.340620040893555
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 216,
+          "positions": 512,
+          "squared_error": 485121872.520771,
+          "winner_gap_sum": 159.39044427871704
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347944,
+      "exact": 0,
+      "flips": 587,
+      "positions": 3563,
+      "squared_error": 5369851593.464692,
+      "winner_gap_sum": 1657.6657066345215,
+      "rms": 3.1495092352359637,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752889,
+      "exact": 0,
+      "flips": 425,
+      "positions": 1861,
+      "squared_error": 3753807964.15555,
+      "winner_gap_sum": 1462.142186164856,
+      "rms": 3.6436151134300068,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595055,
+      "exact": 0,
+      "flips": 162,
+      "positions": 1702,
+      "squared_error": 1616043629.309142,
+      "winner_gap_sum": 195.52352046966553,
+      "rms": 2.499864208194037,
+      "intact_cases": 4
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 216,
+      "positions": 512,
+      "squared_error": 485121872.520771,
+      "winner_gap_sum": 159.39044427871704,
+      "rms": 2.4972389677410933,
+      "intact_cases": 0
+    }
+  },
+  "pair_last": {
+    "writes": [
+      71
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 63662039.11177049,
+          "winner_gap_sum": 0.9120807647705078
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 17,
+          "positions": 69,
+          "squared_error": 303184342.10065114,
+          "winner_gap_sum": 62.94784355163574
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 49271303.78896906,
+          "winner_gap_sum": 20.906648635864258
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 13,
+          "positions": 45,
+          "squared_error": 121266579.80271694,
+          "winner_gap_sum": 32.32359600067139
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 62248298.30512684,
+          "winner_gap_sum": 15.61665153503418
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 16,
+          "positions": 34,
+          "squared_error": 110357836.77279781,
+          "winner_gap_sum": 42.30727481842041
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 80682803.56198457,
+          "winner_gap_sum": 7.006198883056641
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 165325777.37666756,
+          "winner_gap_sum": 48.350162506103516
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 77867910.75812249,
+          "winner_gap_sum": 13.92927360534668
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204544,
+          "exact": 0,
+          "flips": 9,
+          "positions": 54,
+          "squared_error": 214972361.4858474,
+          "winner_gap_sum": 28.397913932800293
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 65252350.70093419,
+          "winner_gap_sum": 4.422466278076172
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748735,
+          "exact": 0,
+          "flips": 12,
+          "positions": 51,
+          "squared_error": 151793870.70314148,
+          "winner_gap_sum": 62.15550899505615
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 64015344.87465395,
+          "winner_gap_sum": 188.6720733642578
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861952,
+          "exact": 0,
+          "flips": 5,
+          "positions": 32,
+          "squared_error": 100839694.3593615,
+          "winner_gap_sum": 21.08639144897461
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 26,
+          "positions": 48,
+          "squared_error": 74019768.00770652,
+          "winner_gap_sum": 272.36877822875977
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 25,
+          "positions": 44,
+          "squared_error": 62422716.51491725,
+          "winner_gap_sum": 280.4897298812866
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 44599080.22800803,
+          "winner_gap_sum": 138.73353004455566
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218432,
+          "exact": 0,
+          "flips": 11,
+          "positions": 87,
+          "squared_error": 104843329.98889181,
+          "winner_gap_sum": 55.2040491104126
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 44175153.75952621,
+          "winner_gap_sum": 14.082488059997559
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469696,
+          "exact": 0,
+          "flips": 12,
+          "positions": 36,
+          "squared_error": 38214651.381901376,
+          "winner_gap_sum": 47.475205421447754
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 36719280.76170485,
+          "winner_gap_sum": 4.181049346923828
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077440,
+          "exact": 0,
+          "flips": 14,
+          "positions": 40,
+          "squared_error": 85925783.50090903,
+          "winner_gap_sum": 44.62335681915283
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 49286752.36464711,
+          "winner_gap_sum": 60.4447135925293
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 10,
+          "positions": 38,
+          "squared_error": 46538697.42919193,
+          "winner_gap_sum": 50.83934307098389
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292925,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 58123727.13731126,
+          "winner_gap_sum": 2.554708480834961
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 175368705.87852493,
+          "winner_gap_sum": 23.38518714904785
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 58133069.05869603,
+          "winner_gap_sum": 2.827850341796875
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 9,
+          "positions": 41,
+          "squared_error": 204774076.8384393,
+          "winner_gap_sum": 37.15775108337402
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 38961666.96424292,
+          "winner_gap_sum": 1.072601318359375
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 7,
+          "positions": 49,
+          "squared_error": 250060936.27356333,
+          "winner_gap_sum": 31.497241020202637
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 55126930.39551484,
+          "winner_gap_sum": 8.880950927734375
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 8,
+          "positions": 35,
+          "squared_error": 152839358.50554284,
+          "winner_gap_sum": 33.38062572479248
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 51868781.60094793,
+          "winner_gap_sum": 2.2177600860595703
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 9,
+          "positions": 46,
+          "squared_error": 189238651.7223347,
+          "winner_gap_sum": 27.031737327575684
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 2,
+          "positions": 48,
+          "squared_error": 67861427.2912702,
+          "winner_gap_sum": 0.508087158203125
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 10,
+          "positions": 49,
+          "squared_error": 300295180.1953549,
+          "winner_gap_sum": 51.904672622680664
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 125120525.04853663,
+          "winner_gap_sum": 7.463680267333984
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812288,
+          "exact": 0,
+          "flips": 15,
+          "positions": 58,
+          "squared_error": 205554958.47871152,
+          "winner_gap_sum": 41.20224666595459
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292925,
+          "exact": 0,
+          "flips": 17,
+          "positions": 48,
+          "squared_error": 33747933.04097401,
+          "winner_gap_sum": 29.277938842773438
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229375,
+          "exact": 0,
+          "flips": 9,
+          "positions": 41,
+          "squared_error": 117307884.62495339,
+          "winner_gap_sum": 22.323270797729492
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 44257834.981040314,
+          "winner_gap_sum": 5.760927200317383
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 5,
+          "positions": 34,
+          "squared_error": 107485125.14741789,
+          "winner_gap_sum": 30.053834915161133
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 52775703.618619986,
+          "winner_gap_sum": 7.103404998779297
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 11,
+          "positions": 38,
+          "squared_error": 121546994.93940865,
+          "winner_gap_sum": 27.06491470336914
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 87287922.7518386,
+          "winner_gap_sum": 7.173276901245117
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 11,
+          "positions": 44,
+          "squared_error": 131606385.08570199,
+          "winner_gap_sum": 53.98716068267822
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 35795592.87323301,
+          "winner_gap_sum": 10.292976379394531
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 6,
+          "positions": 37,
+          "squared_error": 91626079.60747428,
+          "winner_gap_sum": 29.28803253173828
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 72951273.30866802,
+          "winner_gap_sum": 0.17099761962890625
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875840,
+          "exact": 0,
+          "flips": 15,
+          "positions": 65,
+          "squared_error": 200683032.4408659,
+          "winner_gap_sum": 47.73930263519287
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 56398200.45952309,
+          "winner_gap_sum": 4.711481094360352
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 15,
+          "positions": 95,
+          "squared_error": 479113815.91159326,
+          "winner_gap_sum": 52.05965709686279
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 51128021.309034966,
+          "winner_gap_sum": 3.9901561737060547
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 17,
+          "positions": 94,
+          "squared_error": 427364758.6639352,
+          "winner_gap_sum": 29.26916790008545
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 0,
+          "positions": 48,
+          "squared_error": 97740127.59239537,
+          "winner_gap_sum": 0.0
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 4,
+          "positions": 62,
+          "squared_error": 244427022.85087252,
+          "winner_gap_sum": 34.76107311248779
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 3,
+          "positions": 48,
+          "squared_error": 80559308.08933076,
+          "winner_gap_sum": 5.866786956787109
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027776,
+          "exact": 0,
+          "flips": 17,
+          "positions": 66,
+          "squared_error": 253430973.28674185,
+          "winner_gap_sum": 43.28379154205322
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 1,
+          "positions": 48,
+          "squared_error": 59528032.4368945,
+          "winner_gap_sum": 0.25399017333984375
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 11,
+          "positions": 44,
+          "squared_error": 136903201.28724375,
+          "winner_gap_sum": 42.414029121398926
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 62593729.52062801,
+          "winner_gap_sum": 15.943389892578125
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 21,
+          "positions": 48,
+          "squared_error": 111426331.7410902,
+          "winner_gap_sum": 108.47532749176025
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 78011079.37573129,
+          "winner_gap_sum": 51.401649475097656
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 10,
+          "positions": 42,
+          "squared_error": 100000875.41363864,
+          "winner_gap_sum": 125.24768352508545
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 43872160.12886188,
+          "winner_gap_sum": 13.441389083862305
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571968,
+          "exact": 0,
+          "flips": 11,
+          "positions": 63,
+          "squared_error": 155227368.4303166,
+          "winner_gap_sum": 89.38988494873047
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 92987432.1093535,
+          "winner_gap_sum": 37.09525108337402
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 17,
+          "positions": 68,
+          "squared_error": 278998175.8896854,
+          "winner_gap_sum": 77.69793701171875
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 5,
+          "positions": 48,
+          "squared_error": 59620543.835899845,
+          "winner_gap_sum": 7.064052581787109
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 11,
+          "positions": 71,
+          "squared_error": 394492673.2942464,
+          "winner_gap_sum": 38.85458183288574
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 1,
+          "positions": 22,
+          "squared_error": 44436221.15476157,
+          "winner_gap_sum": 1.3056983947753906
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 17,
+          "positions": 45,
+          "squared_error": 185071623.91289425,
+          "winner_gap_sum": 30.137085914611816
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 218,
+          "positions": 512,
+          "squared_error": 978195062.1806543,
+          "winner_gap_sum": 304.47087383270264
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347944,
+      "exact": 0,
+      "flips": 641,
+      "positions": 3563,
+      "squared_error": 8741217162.14401,
+      "winner_gap_sum": 2871.461530685425,
+      "rms": 4.01834942730419,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752893,
+      "exact": 0,
+      "flips": 430,
+      "positions": 1861,
+      "squared_error": 6520529831.837547,
+      "winner_gap_sum": 1903.8065729141235,
+      "rms": 4.8021742229989215,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595051,
+      "exact": 0,
+      "flips": 211,
+      "positions": 1702,
+      "squared_error": 2220687330.306463,
+      "winner_gap_sum": 967.6549577713013,
+      "rms": 2.930445070675845,
+      "intact_cases": 1
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 218,
+      "positions": 512,
+      "squared_error": 978195062.1806543,
+      "winner_gap_sum": 304.47087383270264,
+      "rms": 3.5460708485842707,
+      "intact_cases": 0
+    }
+  },
+  "span": {
+    "writes": [
+      68,
+      69,
+      70,
+      71
+    ],
+    "cases": [
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 90398631.22351529,
+          "winner_gap_sum": 148.68863487243652
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 10483584,
+          "exact": 0,
+          "flips": 33,
+          "positions": 69,
+          "squared_error": 343543981.2981107,
+          "winner_gap_sum": 213.57426357269287
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 15,
+          "positions": 48,
+          "squared_error": 60200738.12998148,
+          "winner_gap_sum": 50.086856842041016
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 22,
+          "positions": 45,
+          "squared_error": 138065631.8012558,
+          "winner_gap_sum": 160.0242509841919
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 19,
+          "positions": 48,
+          "squared_error": 74382134.36374654,
+          "winner_gap_sum": 108.10577201843262
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 22,
+          "positions": 34,
+          "squared_error": 129449274.32058747,
+          "winner_gap_sum": 148.9415636062622
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 106284528.97106388,
+          "winner_gap_sum": 50.60546112060547
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 23,
+          "positions": 48,
+          "squared_error": 190755089.4686939,
+          "winner_gap_sum": 170.5575714111328
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 21,
+          "positions": 48,
+          "squared_error": 78885463.5402984,
+          "winner_gap_sum": 75.35624885559082
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 8204544,
+          "exact": 0,
+          "flips": 20,
+          "positions": 54,
+          "squared_error": 243537305.4435651,
+          "winner_gap_sum": 181.16012001037598
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 74162933.64256397,
+          "winner_gap_sum": 40.120948791503906
+        },
+        "category": "code",
+        "prompt": {
+          "changed_logits": 7748736,
+          "exact": 0,
+          "flips": 26,
+          "positions": 51,
+          "squared_error": 176008417.04143557,
+          "winner_gap_sum": 231.00569820404053
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 22,
+          "positions": 48,
+          "squared_error": 58706500.18647265,
+          "winner_gap_sum": 204.42151069641113
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 4861952,
+          "exact": 0,
+          "flips": 15,
+          "positions": 32,
+          "squared_error": 107004661.2440633,
+          "winner_gap_sum": 127.00490665435791
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 38,
+          "positions": 48,
+          "squared_error": 116576303.66634236,
+          "winner_gap_sum": 441.7791385650635
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6685183,
+          "exact": 0,
+          "flips": 34,
+          "positions": 44,
+          "squared_error": 99381481.63553411,
+          "winner_gap_sum": 482.7417607307434
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 111077724.62801501,
+          "winner_gap_sum": 210.77768325805664
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 13218432,
+          "exact": 0,
+          "flips": 39,
+          "positions": 87,
+          "squared_error": 169634948.48904935,
+          "winner_gap_sum": 566.4589443206787
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 63085310.85255935,
+          "winner_gap_sum": 53.41706562042236
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5469696,
+          "exact": 0,
+          "flips": 19,
+          "positions": 36,
+          "squared_error": 44781946.73574536,
+          "winner_gap_sum": 168.09921979904175
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292925,
+          "exact": 0,
+          "flips": 20,
+          "positions": 48,
+          "squared_error": 60780601.11012207,
+          "winner_gap_sum": 181.00635147094727
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 6077440,
+          "exact": 0,
+          "flips": 24,
+          "positions": 40,
+          "squared_error": 104819935.78747334,
+          "winner_gap_sum": 161.33115100860596
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 25,
+          "positions": 48,
+          "squared_error": 83220352.86456354,
+          "winner_gap_sum": 295.34399032592773
+        },
+        "category": "language",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 24,
+          "positions": 38,
+          "squared_error": 63713899.77551504,
+          "winner_gap_sum": 268.424222946167
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 17,
+          "positions": 48,
+          "squared_error": 92343307.79087703,
+          "winner_gap_sum": 306.9105796813965
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 23,
+          "positions": 48,
+          "squared_error": 186886804.18691105,
+          "winner_gap_sum": 161.79891967773438
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 84221597.58031344,
+          "winner_gap_sum": 68.55971717834473
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 22,
+          "positions": 41,
+          "squared_error": 217551393.8427124,
+          "winner_gap_sum": 136.25243186950684
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 10,
+          "positions": 48,
+          "squared_error": 76076661.98347151,
+          "winner_gap_sum": 218.0199909210205
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 25,
+          "positions": 49,
+          "squared_error": 265913903.34437528,
+          "winner_gap_sum": 138.55914402008057
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 18,
+          "positions": 48,
+          "squared_error": 60917461.7946324,
+          "winner_gap_sum": 44.963571548461914
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 5317760,
+          "exact": 0,
+          "flips": 14,
+          "positions": 35,
+          "squared_error": 169833354.3449889,
+          "winner_gap_sum": 122.82882881164551
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292925,
+          "exact": 0,
+          "flips": 8,
+          "positions": 48,
+          "squared_error": 78878599.22559102,
+          "winner_gap_sum": 110.78526496887207
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 6989056,
+          "exact": 0,
+          "flips": 21,
+          "positions": 46,
+          "squared_error": 198255385.38758466,
+          "winner_gap_sum": 131.66324996948242
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 98987242.0846763,
+          "winner_gap_sum": 109.69069290161133
+        },
+        "category": "math",
+        "prompt": {
+          "changed_logits": 7444864,
+          "exact": 0,
+          "flips": 27,
+          "positions": 49,
+          "squared_error": 334680804.10318327,
+          "winner_gap_sum": 199.998929977417
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 12,
+          "positions": 48,
+          "squared_error": 152440599.43160316,
+          "winner_gap_sum": 143.94298553466797
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 8812288,
+          "exact": 0,
+          "flips": 34,
+          "positions": 58,
+          "squared_error": 236572297.94319868,
+          "winner_gap_sum": 212.26369953155518
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 56370107.11096445,
+          "winner_gap_sum": 136.84666538238525
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6229376,
+          "exact": 0,
+          "flips": 19,
+          "positions": 41,
+          "squared_error": 138461293.3166686,
+          "winner_gap_sum": 149.92433643341064
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 15,
+          "positions": 48,
+          "squared_error": 60329479.66474345,
+          "winner_gap_sum": 60.23818397521973
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5165824,
+          "exact": 0,
+          "flips": 15,
+          "positions": 34,
+          "squared_error": 131716368.67996156,
+          "winner_gap_sum": 127.74683856964111
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 64787044.65893659,
+          "winner_gap_sum": 55.96588897705078
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5773568,
+          "exact": 0,
+          "flips": 20,
+          "positions": 38,
+          "squared_error": 142172823.89902157,
+          "winner_gap_sum": 156.43946361541748
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 11,
+          "positions": 48,
+          "squared_error": 132323521.77891465,
+          "winner_gap_sum": 57.84151649475098
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 19,
+          "positions": 44,
+          "squared_error": 145868610.9191978,
+          "winner_gap_sum": 153.69543361663818
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 22,
+          "positions": 48,
+          "squared_error": 50670363.23755385,
+          "winner_gap_sum": 88.44625663757324
+        },
+        "category": "prose",
+        "prompt": {
+          "changed_logits": 5621632,
+          "exact": 0,
+          "flips": 17,
+          "positions": 37,
+          "squared_error": 109186346.97594266,
+          "winner_gap_sum": 135.40154361724854
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 6,
+          "positions": 48,
+          "squared_error": 102529617.95921327,
+          "winner_gap_sum": 78.70343971252441
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9875840,
+          "exact": 0,
+          "flips": 35,
+          "positions": 65,
+          "squared_error": 211912590.62552115,
+          "winner_gap_sum": 235.364914894104
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 19,
+          "positions": 48,
+          "squared_error": 91862267.36933495,
+          "winner_gap_sum": 237.27133750915527
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14433920,
+          "exact": 0,
+          "flips": 43,
+          "positions": 95,
+          "squared_error": 556370968.8802309,
+          "winner_gap_sum": 364.3997974395752
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292926,
+          "exact": 0,
+          "flips": 7,
+          "positions": 48,
+          "squared_error": 97600363.82125558,
+          "winner_gap_sum": 107.59486770629883
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 14281984,
+          "exact": 0,
+          "flips": 50,
+          "positions": 94,
+          "squared_error": 492561147.793722,
+          "winner_gap_sum": 405.94964694976807
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 4,
+          "positions": 48,
+          "squared_error": 135414157.26808715,
+          "winner_gap_sum": 61.27164077758789
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 9420032,
+          "exact": 0,
+          "flips": 24,
+          "positions": 62,
+          "squared_error": 299997304.84699106,
+          "winner_gap_sum": 194.62711906433105
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292927,
+          "exact": 0,
+          "flips": 9,
+          "positions": 48,
+          "squared_error": 117408202.27379888,
+          "winner_gap_sum": 145.11865615844727
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 10027776,
+          "exact": 0,
+          "flips": 28,
+          "positions": 66,
+          "squared_error": 301547049.7521439,
+          "winner_gap_sum": 215.9127426147461
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 14,
+          "positions": 48,
+          "squared_error": 109930369.82208337,
+          "winner_gap_sum": 362.9618911743164
+        },
+        "category": "structured",
+        "prompt": {
+          "changed_logits": 6685184,
+          "exact": 0,
+          "flips": 23,
+          "positions": 44,
+          "squared_error": 164031352.76149383,
+          "winner_gap_sum": 212.2665147781372
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 24,
+          "positions": 48,
+          "squared_error": 61425381.94416189,
+          "winner_gap_sum": 90.3258867263794
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 34,
+          "positions": 48,
+          "squared_error": 126483322.5422981,
+          "winner_gap_sum": 331.97049140930176
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 20,
+          "positions": 48,
+          "squared_error": 88056161.59906763,
+          "winner_gap_sum": 142.5240135192871
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6381312,
+          "exact": 0,
+          "flips": 25,
+          "positions": 42,
+          "squared_error": 111646702.83534944,
+          "winner_gap_sum": 224.3607530593872
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 17,
+          "positions": 48,
+          "squared_error": 48360341.88793501,
+          "winner_gap_sum": 51.13143348693848
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 9571968,
+          "exact": 0,
+          "flips": 20,
+          "positions": 63,
+          "squared_error": 186522563.3718433,
+          "winner_gap_sum": 196.61944007873535
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 135613205.9376368,
+          "winner_gap_sum": 95.11326026916504
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10331648,
+          "exact": 0,
+          "flips": 35,
+          "positions": 68,
+          "squared_error": 327473060.39466256,
+          "winner_gap_sum": 283.9883842468262
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 7292928,
+          "exact": 0,
+          "flips": 13,
+          "positions": 48,
+          "squared_error": 68177638.87716614,
+          "winner_gap_sum": 70.69382667541504
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 10787456,
+          "exact": 0,
+          "flips": 36,
+          "positions": 71,
+          "squared_error": 456501261.81404525,
+          "winner_gap_sum": 191.93603324890137
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 3342592,
+          "exact": 0,
+          "flips": 3,
+          "positions": 22,
+          "squared_error": 64896445.659617126,
+          "winner_gap_sum": 26.03119468688965
+        },
+        "category": "symbols",
+        "prompt": {
+          "changed_logits": 6837120,
+          "exact": 0,
+          "flips": 33,
+          "positions": 45,
+          "squared_error": 208424441.9967113,
+          "winner_gap_sum": 159.04200649261475
+        }
+      },
+      {
+        "answer": {
+          "changed_logits": 0,
+          "exact": 0,
+          "flips": 0,
+          "positions": 0,
+          "squared_error": 0.0,
+          "winner_gap_sum": 0.0
+        },
+        "category": "random",
+        "prompt": {
+          "changed_logits": 77791232,
+          "exact": 0,
+          "flips": 473,
+          "positions": 512,
+          "squared_error": 575000174.1412069,
+          "winner_gap_sum": 1920.7129483222961
+        }
+      }
+    ],
+    "natural": {
+      "changed_logits": 541347954,
+      "exact": 0,
+      "flips": 1467,
+      "positions": 3563,
+      "squared_error": 10638649091.540668,
+      "winner_gap_sum": 12452.996762275696,
+      "rms": 4.433074058443932,
+      "intact_cases": 0
+    },
+    "prompt": {
+      "changed_logits": 282752895,
+      "exact": 0,
+      "flips": 943,
+      "positions": 1861,
+      "squared_error": 7531267727.599789,
+      "winner_gap_sum": 7722.334337234497,
+      "rms": 5.160960229492459,
+      "intact_cases": 0
+    },
+    "answer": {
+      "changed_logits": 258595059,
+      "exact": 0,
+      "flips": 524,
+      "positions": 1702,
+      "squared_error": 3107381363.9408803,
+      "winner_gap_sum": 4730.662425041199,
+      "rms": 3.466467686867483,
+      "intact_cases": 0
+    },
+    "random": {
+      "changed_logits": 77791232,
+      "exact": 0,
+      "flips": 473,
+      "positions": 512,
+      "squared_error": 575000174.1412069,
+      "winner_gap_sum": 1920.7129483222961,
+      "rms": 2.7187461751800175,
+      "intact_cases": 0
+    }
+  }
+}

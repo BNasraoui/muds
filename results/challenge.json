@@ -1,0 +1,50 @@
+{
+  "language": [
+    "请用中文解释为什么冬天的窗户上会出现水珠，再举一个生活中的例子。",
+    "اكتب حواراً قصيراً بين مسافرين في محطة القطار يتحدثان عن تغيير موعد الرحلة.",
+    "भारत में मानसून के आने से किसानों के जीवन में क्या बदलाव आते हैं? संक्षेप में बताइए।",
+    "京都で初めて開催する小さな写真展の招待状を、丁寧な日本語で書いてください。",
+    "Explica en español, sin usar jerga técnica, cómo una abeja comunica a otras dónde encontró flores.",
+    "Напиши от первого лица записку человека, который впервые увидел северное сияние."
+  ],
+  "code": [
+    "Review this C++ function and show a correction with an explanation:\nint total(const int *x, size_t n) {\n  int s=0;\n  for (size_t i=0; i<=n; ++i) s += x[i];\n  return s;\n}",
+    "Write a SQL query using a window function to find the two newest orders per customer from orders(customer_id, id, created_at, amount). Handle ties deterministically.",
+    "In Rust, implement an iterator over a borrowed binary tree without recursion. Show the struct and next() method.",
+    "Translate this Python into TypeScript with explicit types:\ndef groups(items):\n    d = {}\n    for k,v in items:\n        d.setdefault(k, []).append(v)\n    return d",
+    "Why does this CSS grid overflow and how can I fix it?\n.grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem }\n.cell { white-space:nowrap; }",
+    "Write three tests for this JavaScript function, including edge cases:\nconst range = (a,b) => Array.from({length: Math.max(0,b-a)}, (_,i) => a+i);"
+  ],
+  "math": [
+    "A box contains 7 red balls, 5 green and 3 blue. Draw four without replacement. Calculate the probability that exactly two are green. Show the combinatorics.",
+    "Find the derivative of f(x)=exp(-x²) sin(3x) and evaluate its slope at x=0. Use LaTeX.",
+    "Solve the system 2x+3y-z=9, x-y+4z=2, 5x+y+z=14 by elimination. Show each operation.",
+    "Prove that the sum of the first n odd integers is n squared using a geometric argument a child could follow.",
+    "How many 250 mL jars can be filled from 18.75 litres if 6% is lost? Give the remainder in millilitres.",
+    "Show the calculation of 893721.006 × 0.000846 with the digits aligned. Check the order of magnitude independently."
+  ],
+  "structured": [
+    "Convert to valid JSON, preserving nulls and escaped characters:\nname\\tcount\\tcomment\n\"Élodie\"\\t-2\\t\"line\\nbreak\"\n\"李\"\\t0\\tNULL\n\"Zoe\"\\t9987\\t\"a,b\"",
+    "Normalize these dates as ISO 8601 and flag ambiguous ones:\n2026-07-08T12:45:00+05:30 | 02/03/04 | 14 février 2020 | 1700000000 | 1999-W52-5",
+    "Explain these log lines in plain language:\n2026-01-12T10:02:21Z WARN sensor[03] temp=-12.7C retries=2\n2026-01-12T10:02:22Z INFO sensor[03] status=OK seq=019af3",
+    "Complete this YAML inventory with three more products:\nitems:\n  - sku: 'X-009'\n    name: 'café 🍵'\n    sizes: [S, M, L]\n    price: 8.95",
+    "Transcribe this receipt as a Markdown table, correcting the subtotal if necessary:\n    qty   item            price\n      3   apple           £0.30\n      2   pear            £0.55\n          subtotal        £2.50",
+    "Create an SVG path for a simple five-pointed star within viewBox='0 0 100 100', then explain the coordinate sequence."
+  ],
+  "prose": [
+    "Draft the opening of a formal letter contesting an incorrect electricity bill. Mention the actual meter reading of 17421 kWh, the estimated value of 17999 kWh, and request a revised bill.",
+    "Write a poem in the voice of a lighthouse during a storm. Alternate long and short lines. Avoid the words light, sea and night.",
+    "Compare the roles of railways and canals in nineteenth-century trade. Include one counterexample to your main argument.",
+    "How would you explain the difference between a violin and a viola to a blindfolded listener? Describe pitch and timbre.",
+    "Critique the logic of this statement: Every year ice cream sales rise at the same time as sunburn cases, so eating ice cream must cause sunburn.",
+    "Create a conversation between a museum curator and a sceptical visitor about a blank canvas on display. Give them sharply distinct voices."
+  ],
+  "symbols": [
+    "What story do these emojis tell? 🏔️🧗🏽‍♀️🌨️🧤🧭➡️🛖🔥☕️🐕‍🦺🌅🚁",
+    "List the Unicode distinctions between é, é, ℯ, 𝕖, Е, ε, and E. Which are canonically equivalent?",
+    "Describe the following diagram:\n╭──────┬─────╮\n│ α → β│ ☃   │\n├──────┼─────┤\n│ C₆H₁₂O₆    │\n╰──────┴─────╯",
+    "Read this mixed-language note and rewrite it clearly: 'Rendez-vous @ 09:15 / 東京駅 → exit 北口; bring ₹500, €2.50 & 3× A4. Спасибо!'",
+    "Interpret these hex bytes as unsigned decimal values and group them in fours: 00 FF 80 7F 42 2A 09 0A 1B 4F A2 11 BE 72 33 19.",
+    "Correct punctuation but preserve the irregular spacing and line breaks:\n\n    Wait  ...   is\tthis   right??\n\n\t\"No,\"    she said—   \"start again!\""
+  ]
+}

@@ -1,0 +1,888 @@
+{
+  "hardware": {
+    "block_bytes": 4775215104,
+    "bus_bits": 256,
+    "cuda_driver": 13000,
+    "device": "NVIDIA GeForce GTX 1070",
+    "draft": "/home/ben/Documents/Codex/2026-12-14-i-want-to-build-an-open/qwen-blood/out/Qwen3-0.6B-Q8_0.gguf",
+    "head_bytes": 544538624,
+    "memory_khz": 4004000,
+    "target": "out/Qwen3-8B-Q5_0.gguf"
+  },
+  "limit": {
+    "bandwidth_Bps": 256256000000,
+    "compact_bytes": 5285720064,
+    "compact_tps": 48.480811866165446,
+    "device_tps": 48.17065095536693,
+    "blocks_only_tps": 53.66376056763285
+  },
+  "tasks": 164,
+  "dataset_sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef",
+  "raw_sha256": "b7813579ddbfd06c041cf721444996865312d24ec3f202dc592e197d3b0c9a5c",
+  "instruction": "Implement the requested Python function. Return the complete function, including necessary imports, in one Python code block. Omit docstrings, tests and explanations.\n\n```python\n",
+  "input_tokens": 29393,
+  "samples": [
+    {
+      "task": "HumanEval/0",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/1",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/2",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/3",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/4",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/5",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/6",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/7",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/8",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/9",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/10",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/11",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/12",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/13",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/14",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/15",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/16",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/17",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/18",
+      "dense": "TypeError",
+      "auto": "TypeError"
+    },
+    {
+      "task": "HumanEval/19",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/20",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/21",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/22",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/23",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/24",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/25",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/26",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/27",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/28",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/29",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/30",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/31",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/32",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/33",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/34",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/35",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/36",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/37",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/38",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/39",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/40",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/41",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/42",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/43",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/44",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/45",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/46",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/47",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/48",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/49",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/50",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/51",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/52",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/53",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/54",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/55",
+      "dense": "SyntaxError",
+      "auto": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/56",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/57",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/58",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/59",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/60",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/61",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/62",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/63",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/64",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/65",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/66",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/67",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/68",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/69",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/70",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/71",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/72",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/73",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/74",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/75",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/76",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/77",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/78",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/79",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/80",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/81",
+      "dense": "SyntaxError",
+      "auto": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/82",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/83",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/84",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/85",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/86",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/87",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/88",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/89",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/90",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/91",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/92",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/93",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/94",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/95",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/96",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/97",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/98",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/99",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/100",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/101",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/102",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/103",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/104",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/105",
+      "dense": "ModuleNotFoundError",
+      "auto": "ModuleNotFoundError"
+    },
+    {
+      "task": "HumanEval/106",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/107",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/108",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/109",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/110",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/111",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/112",
+      "dense": "error",
+      "auto": "error"
+    },
+    {
+      "task": "HumanEval/113",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/114",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/115",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/116",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/117",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/118",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/119",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/120",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/121",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/122",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/123",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/124",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/125",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/126",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/127",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/128",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/129",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/130",
+      "dense": "IndexError",
+      "auto": "IndexError"
+    },
+    {
+      "task": "HumanEval/131",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/132",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/133",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/134",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/135",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/136",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/137",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/138",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/139",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/140",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/141",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/142",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/143",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/144",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/145",
+      "dense": "TypeError",
+      "auto": "TypeError"
+    },
+    {
+      "task": "HumanEval/146",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/147",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/148",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/149",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/150",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/151",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/152",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/153",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/154",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/155",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/156",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    },
+    {
+      "task": "HumanEval/157",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/158",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/159",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/160",
+      "dense": "AttributeError",
+      "auto": "AttributeError"
+    },
+    {
+      "task": "HumanEval/161",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/162",
+      "dense": "pass",
+      "auto": "pass"
+    },
+    {
+      "task": "HumanEval/163",
+      "dense": "AssertionError",
+      "auto": "AssertionError"
+    }
+  ],
+  "dense": {
+    "visible_decode": 11721,
+    "decode_tps": 36.75753416381662,
+    "visible_total": 11885,
+    "decode_s": 318.873402872,
+    "prefill_s": 89.840523153,
+    "with_prefill_tps": 29.079018949975843,
+    "passes": 11884,
+    "accepted": 0,
+    "rejected": 0,
+    "eog": 163,
+    "passed": 131,
+    "pass_at_1": 0.7987804878048781
+  },
+  "auto": {
+    "visible_decode": 11721,
+    "decode_tps": 87.12854886338084,
+    "visible_total": 11885,
+    "decode_s": 134.525366862,
+    "prefill_s": 103.72952875300001,
+    "with_prefill_tps": 49.88355000774115,
+    "passes": 2440,
+    "accepted": 9444,
+    "rejected": 2388,
+    "eog": 163,
+    "passed": 131,
+    "pass_at_1": 0.7987804878048781
+  },
+  "decode_tps_95": [
+    85.40313836328613,
+    88.82854651944872
+  ],
+  "speedup_95": [
+    2.3247127398443848,
+    2.415710457007866
+  ],
+  "identical_ids": 12048,
+  "changed_outputs": 0,
+  "changed_verdicts": 0,
+  "speedup": 2.370358916761844,
+  "tasks_above_compact": 164,
+  "fraction_above_compact": 0.797175944658375
+}

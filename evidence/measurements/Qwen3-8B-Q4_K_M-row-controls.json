@@ -1,0 +1,65 @@
+[
+  {
+    "layer": 2,
+    "words": 25165824,
+    "near": 6165118,
+    "random": 384954,
+    "zero": 1005558,
+    "paired": 2308230,
+    "increment_over_zero": 1945021
+  },
+  {
+    "layer": 3,
+    "words": 25165824,
+    "near": 4167576,
+    "random": 552526,
+    "zero": 1457521,
+    "paired": 1614860,
+    "increment_over_zero": 1081235
+  },
+  {
+    "layer": 4,
+    "words": 25165824,
+    "near": 2291144,
+    "random": 252656,
+    "zero": 1043809,
+    "paired": 837587,
+    "increment_over_zero": 476852
+  },
+  {
+    "layer": 5,
+    "words": 25165824,
+    "near": 1337900,
+    "random": 52843,
+    "zero": 155488,
+    "paired": 478403,
+    "increment_over_zero": 429068
+  },
+  {
+    "layer": 7,
+    "words": 25165824,
+    "near": 56948,
+    "random": 21381,
+    "zero": 58798,
+    "paired": 6383,
+    "increment_over_zero": 3446
+  },
+  {
+    "layer": 18,
+    "words": 25165824,
+    "near": 14582,
+    "random": 11849,
+    "zero": 19902,
+    "paired": 7660,
+    "increment_over_zero": 4355
+  },
+  {
+    "layer": 36,
+    "words": 25165824,
+    "near": 19425,
+    "random": 13053,
+    "zero": 24182,
+    "paired": 8622,
+    "increment_over_zero": 4638
+  }
+]

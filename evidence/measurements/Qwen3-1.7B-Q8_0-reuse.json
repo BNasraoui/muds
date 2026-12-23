@@ -1,0 +1,122 @@
+[
+  {
+    "phase": "fresh",
+    "ms": 555.212861,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 21.901807,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.171951,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 554.680556,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 21.919294,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.142769,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 555.451305,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 22.112279,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.139331,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 556.712388,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 22.323936,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.142025,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 558.128909,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 21.957927,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.138944,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  }
+]

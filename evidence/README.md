@@ -1,0 +1,71 @@
+# Replaying the Micro measurements
+
+These are snapshots, separate from the working files in `out/`. Run from
+the repository root with Python 3.12. No GPU or model download is needed
+to compare the recorded outputs or recompute the speedup.
+
+```sh
+python3 results/check_requests.py evidence/siblings-v1 --flash --compact
+python3 results/verify_speedup.py evidence/siblings-v1 evidence/baseline
+python3 results/quality-audit/probe.py evidence/quality-audit/quality-audit-v1.json
+```
+
+The first command regenerates the throughput chart. To re-execute the
+official tests, append `out/HumanEval.jsonl.gz` to that command. The
+[quality handoff](../results/quality-audit/HANDOFF.md) gives the pinned
+download, sandbox requirements and procedures for generating new results.
+Its ZIP instructions refer to the standalone handoff package.
+
+## What is here
+
+- `baseline/`: independent greedy reference, original fresh and prefix
+  requests, reports, and independently computed prefix lengths.
+- `wide-v1/`, `flash-v1/`, `tree-v1/`, `policy-v1/`, `simt-v1/`,
+  `panel-v1/`, `panels-v2/`, `siblings-v1/`: successive full-suite runs.
+  The last includes the original self-contained [proof ZIP](siblings-v1/proof.zip)
+  and a manifest to check the installed binaries with
+  `sha256sum -c evidence/siblings-v1/runtime.sha256`.
+- `pilots/`: tuning samples, excluded from full-suite timings.
+- `quality-audit/`: additional non-code comparisons and scorer controls.
+- [Non-code pilot](noncode-pilot-v1/README.md): separate whole-request
+  timings with and without multi-path verification.
+- `measurements/`, `attention/`, `gpu-probe/`: projection experiments,
+  model comparisons, kernel timings and the measured `stdlib.ids` list.
+
+## Local files and clean builds
+
+Git excludes `out/`, including weights, build tools, executables, cached
+downloads and large numerical traces. The original prepared checkout also
+keeps a local copy of the HumanEval archive there. See the
+[GPU build instructions](../gpu/README.md) and the
+[acceleration notes](../results/accelerated.md) for clean builds.
+
+On the prepared machine, `~/micro` and `~/qwen-blood` point to the same
+checkout. To use the preserved toolchain from its root in a new shell:
+
+```sh
+export CUDA_HOME="$PWD/out/local/gtx-toolkit"
+export NVCC="$CUDA_HOME/bin/nvcc"
+export PATH="$PWD/out/local/blood:$CUDA_HOME/bin:$PWD/out/local/qwen-tools/bin:$PATH"
+export PYTHONPATH="$PWD/out/local/qwen-tools${PYTHONPATH:+:$PYTHONPATH}"
+export LLAMA_CUDA_BUILD="$PWD/out/gtx-build"
+export LD_LIBRARY_PATH="$PWD/out/cuda/nvidia/cuda_nvrtc/lib:$CUDA_HOME/lib:$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+```
+
+The CUDA llama.cpp comparison uses the preserved `gtx-build/bin` libraries;
+add that directory first in `LD_LIBRARY_PATH` only for the comparison.
+The main build scripts default to `out/llama.cpp`, `out/build` and `out/cuda`.
+
+To seed a **new** checkout for `results/accelerate.py`, after building
+the engines and obtaining the model files, copy the original baseline
+and greedy logs into `out/` once:
+
+```sh
+mkdir -p out
+cp -n evidence/baseline/*-humaneval.json evidence/baseline/*.jsonl out/
+cp -n evidence/measurements/stdlib.ids out/
+```
+
+Use a new tag for each run. The benchmark compares the original log
+digests and rejects substituted baselines. Some archived headers refer
+to the original `qwen-blood` directory; verification uses model filenames.

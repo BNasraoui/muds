@@ -1,0 +1,26 @@
+[
+  {
+    "reference": "cpu",
+    "prompt": "coding",
+    "positions": 129,
+    "top1_agree": 127,
+    "min_cosine": 0.9946083104,
+    "mean_kl": 0.002304099287,
+    "replay_max_error": 0,
+    "split_max_error": 0,
+    "gpu_argmax_agree": 129,
+    "feedback_max_error": 0
+  },
+  {
+    "reference": "cpu",
+    "prompt": "long",
+    "positions": 129,
+    "top1_agree": 127,
+    "min_cosine": 0.8164750935,
+    "mean_kl": 0.09347070795,
+    "replay_max_error": 0,
+    "split_max_error": 0,
+    "gpu_argmax_agree": 129,
+    "feedback_max_error": 0
+  }
+]

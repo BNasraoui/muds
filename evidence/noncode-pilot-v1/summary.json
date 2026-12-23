@@ -1,0 +1,99 @@
+{
+  "source_sha256": "27c20f529b581284fcf3a96c86377b448566ffe5f2787cf15f2a23ea47e3a635",
+  "settings": "TAIL=1 SIMT=1 TUNED=1 COMPACT=1 TREE=16 TRIM=1 WIDTH=15 POLICY=0.8 SHUFFLE=1 PANEL=1 PANELS=7 SHORT=4096 LEXICON=16384 REPRICE=1 CARRY=20 PATHS=3 VOCAB=1 CONTEXT_PANEL=1 MAPPED_PANEL=1",
+  "runs": {
+    "original": {
+      "cmd": [
+        "out/request_bench",
+        "out/Qwen3-8B-Q5_0.gguf",
+        "out/Qwen3-0.6B-Q8_0.gguf",
+        "fresh"
+      ],
+      "binary_sha256": "ef26b3b702705ef928f3202aa0dedd5be85fec411deff528951eab20d02b4e6b",
+      "all": {
+        "visible": 981,
+        "tps": 34.62319741562733,
+        "wall_s": 28.333605017,
+        "passes": 455,
+        "prefill_s": 11.776080752,
+        "decode_s": 16.50493809,
+        "draft_s": 0.0,
+        "forks": 0,
+        "alternate": 0
+      },
+      "open": {
+        "visible": 768,
+        "tps": 55.64346618637727,
+        "wall_s": 13.802159582,
+        "passes": 371,
+        "prefill_s": 0.572465337,
+        "decode_s": 13.22213529,
+        "draft_s": 0.0,
+        "forks": 0,
+        "alternate": 0
+      }
+    },
+    "siblings": {
+      "cmd": [
+        "out/flash_server",
+        "out/Qwen3-8B-Q5_0.gguf",
+        "out/dflash-b16.q4",
+        "fresh"
+      ],
+      "binary_sha256": "b9a64f133ba1c6350453eb23f49d1a0b2e1ddd9411bd696d1f7fcc80befc15e5",
+      "all": {
+        "visible": 981,
+        "tps": 47.324287781477246,
+        "wall_s": 20.729313551,
+        "passes": 411,
+        "prefill_s": 5.103632387,
+        "decode_s": 15.568850514,
+        "draft_s": 2.29651169,
+        "forks": 383,
+        "alternate": 92
+      },
+      "open": {
+        "visible": 768,
+        "tps": 58.40050908605861,
+        "wall_s": 13.150570295,
+        "passes": 336,
+        "prefill_s": 0.249318243,
+        "decode_s": 12.893666066,
+        "draft_s": 1.906241085,
+        "forks": 334,
+        "alternate": 74
+      }
+    },
+    "linear": {
+      "cmd": [
+        "out/flash_server",
+        "out/Qwen3-8B-Q5_0.gguf",
+        "out/dflash-b16.q4",
+        "fresh"
+      ],
+      "binary_sha256": "b9a64f133ba1c6350453eb23f49d1a0b2e1ddd9411bd696d1f7fcc80befc15e5",
+      "all": {
+        "visible": 981,
+        "tps": 46.09857727367413,
+        "wall_s": 21.280483217,
+        "passes": 461,
+        "prefill_s": 5.134747939,
+        "decode_s": 16.091024353,
+        "draft_s": 2.533484356,
+        "forks": 0,
+        "alternate": 0
+      },
+      "open": {
+        "visible": 768,
+        "tps": 56.865972904334484,
+        "wall_s": 13.505440262,
+        "passes": 377,
+        "prefill_s": 0.251299939,
+        "decode_s": 13.246495247,
+        "draft_s": 2.104284957,
+        "forks": 0,
+        "alternate": 0
+      }
+    }
+  }
+}

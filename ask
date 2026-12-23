@@ -1,0 +1,68 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+usage() {
+    echo 'Usage: ./ask "question" [max-new-tokens] or ./ask --warm ["question"] [max-new-tokens]' >&2
+    exit 1
+}
+warm=no
+if [ "${1-}" = --warm ]; then
+    warm=yes
+    shift
+elif [ "${2-}" = --warm ]; then
+    warm=yes
+    first=$1
+    shift 2
+    set -- "$first" "$@"
+fi
+[ "$#" -le 2 ] || usage
+if [ "$warm" = yes ] && [ "$#" -le 1 ]; then
+    # Preserve ./ask --warm 384 as a cap, not a numeric first question.
+    case "${1-}" in
+        auto|'' ) set -- - "${1:-auto}" ;;
+        *[!0-9]*) ;;
+        *) set -- - "$1" ;;
+    esac
+fi
+[ "$#" -ge 1 ] || usage
+limit=${2:-auto}
+case "$limit" in
+    auto) ;;
+    *[!0-9]*|0) usage ;;
+esac
+case "${SIZE:-0.6B}" in
+    0.6B|1.7B|4B) quant=Q8_0 ;;
+    8B) quant=${QUANT:-Q5_0}
+        case "$quant" in Q5_0|Q4_K_M) ;; *) echo "Use QUANT=Q4_K_M or Q5_0" >&2; exit 1 ;; esac ;;
+    *) echo "SIZE must be 0.6B, 1.7B, 4B or 8B" >&2; exit 1 ;;
+esac
+case "${SPEC-0}" in
+    0|[1-7]|auto|hybrid) ;;
+    *) echo "Use SPEC=0 (off), auto, hybrid or 1..7 for 8B." >&2; exit 1 ;;
+esac
+model=${MODEL:-out/Qwen3-${SIZE:-0.6B}-$quant.gguf}
+if [ ! -f "$model" ]; then
+    echo "Missing $model. Run ./weights.sh ${SIZE:-0.6B} $quant first." >&2
+    exit 1
+fi
+if [ "${SPEC:-0}" != 0 ]; then
+    export MICRO_DRAFT="${MICRO_DRAFT:-out/Qwen3-0.6B-Q8_0.gguf}"
+    if [ ! -f "$MICRO_DRAFT" ]; then
+        echo "Missing draft $MICRO_DRAFT. Run ./weights.sh 0.6B first." >&2
+        exit 1
+    fi
+fi
+if [ "$warm" = yes ]; then
+    echo "One question per line. Ctrl-C cancels an answer. Ctrl-D quits." >&2
+    exec ./out/micro "$model" warm "$1" "$limit"
+fi
+# Qwen3's single-turn chat template with thinking disabled.
+prompt="<|im_start|>user
+$1<|im_end|>
+<|im_start|>assistant
+<think>
+
+</think>
+
+"
+exec ./out/micro "$model" generate "$prompt" "$limit"

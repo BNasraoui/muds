@@ -1,0 +1,6 @@
+Package {
+    name: "qwen"
+    src: "."
+    entry: "qwen.forward"
+    ffi: Ffi { symbols: ["qwen_forward", "qwen_mul", "qwen_attention", "qwen_pair"] }
+}

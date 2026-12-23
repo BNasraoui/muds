@@ -1,0 +1,3498 @@
+[
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 64,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      2400.491943359375,
+      2320.33203125,
+      2243.968017578125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1544.39599609375,
+      1548.0321044921875,
+      1554.8079833984375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1604.35205078125,
+      1600.2279052734375,
+      1596.0240478515625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1671.89599609375,
+      1671.0400390625,
+      1658.8800048828125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1658.3480224609375,
+      1659.239990234375,
+      1657.85595703125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 208,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_2_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2068.35205078125,
+      2068.424072265625,
+      2068.223876953125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 209,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_2_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2082.6640625,
+      2082.748046875,
+      2082.632080078125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 207,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_2_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2093.800048828125,
+      2093.18408203125,
+      2093.1240234375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 211,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_128_2_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2127.739990234375,
+      2127.360107421875,
+      2127.10400390625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_128_4_0",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2279.7958984375,
+      2282.239990234375,
+      2341.823974609375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_128_4_1",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2440.052001953125,
+      2440.02001953125,
+      2441.044189453125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_128_4_2",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2668.7919921875,
+      2669.568115234375,
+      2630.39990234375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_128_4_3",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2636.672119140625,
+      2643.451904296875,
+      2651.900146484375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1601.280029296875,
+      1606.85205078125,
+      1611.52001953125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1740.1119384765625,
+      1739.135986328125,
+      1711.18798828125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1655.1239013671875,
+      1655.531982421875,
+      1654.9119873046875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1639.6800537109375,
+      1641.343994140625,
+      1639.511962890625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1920.0,
+      1919.43603515625,
+      1920.1279296875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1853.4400634765625,
+      1853.5679931640625,
+      1854.97607421875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1885.823974609375,
+      1885.823974609375,
+      1885.43994140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1897.5679931640625,
+      1897.6920166015625,
+      1897.1839599609375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_128_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      2077.18408203125,
+      2077.568115234375,
+      2077.43994140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_128_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      2071.14404296875,
+      2070.7841796875,
+      2070.015869140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_128_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1875.072021484375,
+      1870.5479736328125,
+      1844.9920654296875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_128_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1842.427978515625,
+      1843.528076171875,
+      1841.7919921875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 64,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      1269.5799560546875,
+      1266.6519775390625,
+      1268.9281005859375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      718.7200317382812,
+      718.0599975585938,
+      719.0719604492188
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      734.3359985351562,
+      743.384033203125,
+      751.6160278320312
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      754.656005859375,
+      760.156005859375,
+      774.656005859375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      788.968017578125,
+      788.968017578125,
+      789.468017578125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 208,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_2_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      951.1680297851562,
+      950.083984375,
+      950.5280151367188
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 209,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_2_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      959.8720092773438,
+      959.7200317382812,
+      960.7080078125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 207,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_2_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      963.0280151367188,
+      956.2879638671875,
+      953.8359985351562
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 211,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_4_384_2_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      954.6080322265625,
+      955.9039916992188,
+      954.4760131835938
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_384_4_0",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1271.3880615234375,
+      1268.095947265625,
+      1269.0960693359375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_384_4_1",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1213.31201171875,
+      1221.7320556640625,
+      1220.85595703125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_384_4_2",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1260.907958984375,
+      1262.9840087890625,
+      1259.3319091796875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_16_2_384_4_3",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1258.239990234375,
+      1257.087890625,
+      1258.4840087890625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      779.3920288085938,
+      780.5440063476562,
+      779.6080322265625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      772.6079711914062,
+      807.5199584960938,
+      808.1920166015625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      809.8599853515625,
+      828.416015625,
+      844.2879638671875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      829.7960205078125,
+      829.31201171875,
+      828.751953125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      863.7440185546875,
+      864.2039794921875,
+      863.5599975585938
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      862.66796875,
+      862.66796875,
+      863.488037109375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      857.8519897460938,
+      858.1119995117188,
+      856.9359741210938
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      855.6799926757812,
+      854.9879760742188,
+      855.6480102539062
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_384_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      969.8160400390625,
+      971.135986328125,
+      971.7080078125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_384_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      956.5360107421875,
+      956.3599853515625,
+      892.89599609375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_384_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      850.0480346679688,
+      848.7680053710938,
+      849.343994140625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 64,
+      "name": "stripe_8_8_384_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      844.6320190429688,
+      843.219970703125,
+      844.7639770507812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 15,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      568.1920166015625,
+      577.3400268554688,
+      585.4719848632812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      437.3760070800781,
+      436.8639831542969,
+      437.072021484375
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      435.260009765625,
+      436.41998291015625,
+      435.0719909667969
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      476.7799987792969,
+      471.4759826660156,
+      475.00799560546875
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      494.96002197265625,
+      480.2559814453125,
+      488.552001953125
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 208,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_2_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      548.9920043945312,
+      548.196044921875,
+      548.0960083007812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 209,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_2_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      553.4719848632812,
+      553.7279663085938,
+      553.9439697265625
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 207,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_2_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      554.0800170898438,
+      554.6240234375,
+      554.6240234375
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 211,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_128_2_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      565.3359985351562,
+      564.095947265625,
+      564.5760498046875
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_128_4_0",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      594.656005859375,
+      594.531982421875,
+      594.3040161132812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_128_4_1",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      616.7760009765625,
+      622.0599975585938,
+      622.1920166015625
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_128_4_2",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      692.2239990234375,
+      697.7279663085938,
+      705.9199829101562
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_128_4_3",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      707.1959838867188,
+      707.0040283203125,
+      707.072021484375
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      638.1959838867188,
+      639.2999877929688,
+      638.1000366210938
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      632.9039916992188,
+      632.9560546875,
+      632.9600219726562
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      655.1719970703125,
+      654.8040161132812,
+      654.8479614257812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      657.6480102539062,
+      656.8280029296875,
+      650.7520141601562
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      453.2439880371094,
+      452.99200439453125,
+      452.99200439453125
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      457.8320007324219,
+      456.7879943847656,
+      456.6400146484375
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      444.5199890136719,
+      443.52001953125,
+      447.97198486328125
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      454.1440124511719,
+      455.89599609375,
+      456.1919860839844
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      514.2880249023438,
+      514.3880004882812,
+      514.176025390625
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      517.8880004882812,
+      517.3759765625,
+      518.0159912109375
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      515.2000122070312,
+      514.81201171875,
+      514.5239868164062
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      518.7839965820312,
+      518.4000244140625,
+      518.3880004882812
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_128_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      594.7839965820312,
+      594.7680053710938,
+      595.0440063476562
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_128_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      594.6480102539062,
+      594.9439697265625,
+      595.1520385742188
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_128_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      545.1520385742188,
+      544.7680053710938,
+      525.5
+    ]
+  },
+  {
+    "checked": 368640,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_128_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      521.4320068359375,
+      520.1240234375,
+      519.552001953125
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 15,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      318.5920104980469,
+      319.9320068359375,
+      318.9119873046875
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      241.27999877929688,
+      233.08799743652344,
+      236.6320037841797
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      238.9759979248047,
+      235.2480010986328,
+      233.82798767089844
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      264.1919860839844,
+      269.1400146484375,
+      254.70399475097656
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      257.02398681640625,
+      251.37600708007812,
+      259.9200134277344
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 208,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_2_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      295.0400085449219,
+      299.7760009765625,
+      298.9679870605469
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 209,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_2_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      295.1679992675781,
+      295.260009765625,
+      289.1319885253906
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 207,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_2_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      293.9599914550781,
+      293.24798583984375,
+      293.2239990234375
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 211,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_4_384_2_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      284.6199951171875,
+      282.3680114746094,
+      281.8559875488281
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_384_4_0",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      316.4159851074219,
+      316.4800109863281,
+      315.90399169921875
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_384_4_1",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      315.7760009765625,
+      317.1520080566406,
+      316.79998779296875
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_384_4_2",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      327.8680114746094,
+      327.5039978027344,
+      327.6199951171875
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_16_2_384_4_3",
+      "pack": "interleave",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      326.1440124511719,
+      327.39599609375,
+      327.1000061035156
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      297.0639953613281,
+      297.21600341796875,
+      296.3160095214844
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      298.2200012207031,
+      298.8680114746094,
+      297.85601806640625
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      296.2679748535156,
+      294.6400146484375,
+      296.0639953613281
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_12_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      295.5519714355469,
+      299.3600158691406,
+      299.7760009765625
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      223.87200927734375,
+      224.12799072265625,
+      224.97999572753906
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      223.87200927734375,
+      223.74400329589844,
+      223.2239990234375
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      222.65200805664062,
+      223.0399932861328,
+      226.16799926757812
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      223.61599731445312,
+      224.76800537109375,
+      224.9759979248047
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      241.66400146484375,
+      241.66000366210938,
+      242.01998901367188
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      240.51199340820312,
+      240.36000061035156,
+      240.94000244140625
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      244.0360107421875,
+      243.83999633789062,
+      243.83999633789062
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      242.94400024414062,
+      242.55999755859375,
+      242.55999755859375
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_384_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      273.61199951171875,
+      273.7919921875,
+      273.5360107421875
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_384_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      273.3999938964844,
+      273.26397705078125,
+      272.89599609375
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_384_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      265.0879821777344,
+      266.6239929199219,
+      265.47198486328125
+    ]
+  },
+  {
+    "checked": 61440,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 15,
+      "name": "stripe_8_8_384_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      265.0879821777344,
+      265.6000061035156,
+      264.8600158691406
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 11,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      583.552001953125,
+      568.5759887695312,
+      581.083984375
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      382.4639892578125,
+      382.85198974609375,
+      381.88800048828125
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      379.23602294921875,
+      380.3760070800781,
+      381.69598388671875
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      388.0879821777344,
+      389.343994140625,
+      389.0679931640625
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      391.42401123046875,
+      390.5279846191406,
+      391.0400085449219
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      471.4679870605469,
+      470.5039978027344,
+      470.6520080566406
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      473.468017578125,
+      473.5760192871094,
+      460.4159851074219
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      439.2960205078125,
+      439.6319885253906,
+      439.3559875488281
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      439.51202392578125,
+      439.1679992675781,
+      439.3599853515625
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      497.0160217285156,
+      496.3840026855469,
+      498.1080017089844
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      505.5999755859375,
+      505.8119812011719,
+      506.36798095703125
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      504.823974609375,
+      504.9319763183594,
+      504.3200378417969
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      507.7760314941406,
+      507.6280212402344,
+      508.1600036621094
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_128_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      575.4879760742188,
+      574.8480224609375,
+      575.2320556640625
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_128_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      576.89599609375,
+      576.511962890625,
+      576.488037109375
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_128_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      533.31201171875,
+      531.9960327148438,
+      533.6080322265625
+    ]
+  },
+  {
+    "checked": 270336,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_128_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      531.16796875,
+      530.780029296875,
+      530.2919921875
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 11,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      322.1679992675781,
+      322.2560119628906,
+      322.6880187988281
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      198.65599060058594,
+      197.96400451660156,
+      198.20399475097656
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      198.0919952392578,
+      197.49200439453125,
+      197.19200134277344
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      195.94000244140625,
+      196.86399841308594,
+      196.58399963378906
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_12_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 12,
+      "threads": 128
+    },
+    "us": [
+      195.83999633789062,
+      196.92799377441406,
+      196.9919891357422
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      221.31199645996094,
+      220.60400390625,
+      222.33599853515625
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      221.05599975585938,
+      220.89601135253906,
+      221.052001953125
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      218.5679931640625,
+      220.1599884033203,
+      219.26400756835938
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      219.13600158691406,
+      219.52000427246094,
+      219.52000427246094
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      235.13198852539062,
+      234.57199096679688,
+      234.8800048828125
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      232.82000732421875,
+      233.66400146484375,
+      232.31600952148438
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      239.09999084472656,
+      238.95199584960938,
+      239.48399353027344
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      238.0360107421875,
+      238.72000122070312,
+      237.93600463867188
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_384_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      267.2640075683594,
+      267.2359924316406,
+      268.2879943847656
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_384_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      267.843994140625,
+      266.9639892578125,
+      267.2640075683594
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_384_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      262.2720031738281,
+      262.50799560546875,
+      261.9800109863281
+    ]
+  },
+  {
+    "checked": 45056,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 11,
+      "name": "stripe_8_8_384_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      260.8639831542969,
+      262.0159912109375,
+      261.88800048828125
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 7,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      378.55999755859375,
+      378.7519836425781,
+      377.5480041503906
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      340.0279846191406,
+      339.82000732421875,
+      339.8399963378906
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      340.2959899902344,
+      340.7959899902344,
+      340.4639892578125
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      338.0480041503906,
+      338.0039978027344,
+      337.5199890136719
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      339.7120056152344,
+      339.5160217285156,
+      339.1999816894531
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      343.67999267578125,
+      343.552001953125,
+      343.1400146484375
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      343.8079833984375,
+      344.57598876953125,
+      341.69598388671875
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      344.31201171875,
+      343.67999267578125,
+      343.552001953125
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_128_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      344.1759948730469,
+      343.2439880371094,
+      343.2640075683594
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_128_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      400.7120056152344,
+      437.18402099609375,
+      412.5119934082031
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_128_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      437.5639953613281,
+      433.7919921875,
+      421.88800048828125
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_128_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      398.9720153808594,
+      388.20001220703125,
+      396.9280090332031
+    ]
+  },
+  {
+    "checked": 172032,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_128_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      412.2799987792969,
+      416.51202392578125,
+      421.6319885253906
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 7,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      221.95201110839844,
+      220.41600036621094,
+      221.37998962402344
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_4_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      182.7840118408203,
+      182.27200317382812,
+      182.12400817871094
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_4_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      182.4239959716797,
+      181.86000061035156,
+      181.73199462890625
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_4_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      184.65200805664062,
+      184.63600158691406,
+      183.552001953125
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_4_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      184.01600646972656,
+      183.66400146484375,
+      183.16799926757812
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_3_0",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      180.66799926757812,
+      180.3520050048828,
+      180.9320068359375
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_3_1",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      181.0760040283203,
+      181.37599182128906,
+      180.29600524902344
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_3_2",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      178.94400024414062,
+      179.51998901367188,
+      179.69200134277344
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 165,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_4_384_3_3",
+      "pack": "interleave",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      178.65599060058594,
+      179.58399963378906,
+      179.1999969482422
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_384_2_0",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      213.74400329589844,
+      217.04800415039062,
+      215.9199981689453
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 226,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_384_2_1",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      220.03201293945312,
+      217.03599548339844,
+      218.62399291992188
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 213,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_384_2_2",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      212.07200622558594,
+      211.71200561523438,
+      213.06399536132812
+    ]
+  },
+  {
+    "checked": 28672,
+    "local": 0,
+    "regs": 218,
+    "spec": {
+      "flip": true,
+      "layout": "align5",
+      "n": 7,
+      "name": "stripe_8_8_384_2_3",
+      "pack": "interleave",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      215.93600463867188,
+      213.1199951171875,
+      214.5279998779297
+    ]
+  }
+]

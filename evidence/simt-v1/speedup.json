@@ -1,0 +1,80 @@
+{
+  "fresh": {
+    "ratio": 1.745449056868298,
+    "doubled": false,
+    "budget_ns": 117725145182,
+    "ratio_95": [
+      1.7067935326647592,
+      1.7847987650990451
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 65536,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 12,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 1.0,
+      "draft_head": 6,
+      "simt": true,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 1.7709081466986698,
+    "baseline_sha256": "c2de38e41fa66c122a2695be8e3c28582d6c0a307299d875cbee0d14c625cfb1",
+    "candidate_sha256": "37edf1e61071ad6b6bad5e4f314ed44fc7b58dd4a1f27388e8002b4aa4567bd4",
+    "totals": {
+      "opening": 1164,
+      "passes": 1631,
+      "accepted": 10253,
+      "rejected": 7265,
+      "draft_ns": 16529208731,
+      "proposals": 15609
+    }
+  },
+  "prefix": {
+    "ratio": 1.6834944657735949,
+    "doubled": false,
+    "budget_ns": 109223802424,
+    "ratio_95": [
+      1.643715213378147,
+      1.7248227143672077
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 65536,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 12,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 1.0,
+      "draft_head": 6,
+      "simt": true,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 1.7193491313304166,
+    "baseline_sha256": "35c8c41c53e4c952970b4a62bdf1dab4de833c4d91788b253ca10d420265f917",
+    "candidate_sha256": "5c59876391da7b8982b9fb6f630d27a491d4b0a460b0155ad534d83c22bedc79",
+    "totals": {
+      "opening": 1164,
+      "passes": 1631,
+      "accepted": 10253,
+      "rejected": 7265,
+      "draft_ns": 17269267972,
+      "proposals": 15609
+    }
+  }
+}

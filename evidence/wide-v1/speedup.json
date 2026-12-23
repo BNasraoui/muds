@@ -1,0 +1,44 @@
+{
+  "fresh": {
+    "ratio": 1.2944001184490854,
+    "doubled": false,
+    "budget_ns": 117725145182,
+    "ratio_95": [
+      1.2816344942386664,
+      1.3075128697330798
+    ],
+    "wins": 164,
+    "including_startup_ratio": 1.320716609602066,
+    "baseline_sha256": "c2de38e41fa66c122a2695be8e3c28582d6c0a307299d875cbee0d14c625cfb1",
+    "candidate_sha256": "5bccc5c54e9d108faf5d2efd3b1f50f2a0720e0c1247f604f804aca3c62b863d",
+    "totals": {
+      "opening": 1164,
+      "passes": 2041,
+      "accepted": 9843,
+      "rejected": 3977,
+      "draft_ns": 30715374324,
+      "proposals": 11911
+    }
+  },
+  "prefix": {
+    "ratio": 1.2780502387614208,
+    "doubled": false,
+    "budget_ns": 109223802424,
+    "ratio_95": [
+      1.2636865006258395,
+      1.2925215642628016
+    ],
+    "wins": 164,
+    "including_startup_ratio": 1.3110383098964926,
+    "baseline_sha256": "35c8c41c53e4c952970b4a62bdf1dab4de833c4d91788b253ca10d420265f917",
+    "candidate_sha256": "8d26796cb3498a9bbda8c9b3d3a39d881d30006679f56babc3f16d38ab3a0a17",
+    "totals": {
+      "opening": 1164,
+      "passes": 2041,
+      "accepted": 9843,
+      "rejected": 4038,
+      "draft_ns": 31233963394,
+      "proposals": 11972
+    }
+  }
+}

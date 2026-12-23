@@ -1,0 +1,1109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1210 1250" width="1210" height="1250">
+<title>Qwen3-8B projection map</title>
+<rect width="100%" height="100%" fill="#f8faf9"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#17344a">
+<text x="38" y="48" font-size="30" font-weight="700">Qwen3-8B  /  Where 32 coordinates matter</text>
+<text x="38" y="78" font-size="14" font-weight="400">36 transformer layers   ·   3,563 held-out positions   ·   32 of 4,096 input coordinates (32 of 12,288 for down)</text>
+<text x="38" y="112" font-size="14" font-weight="700">Cell lower limit</text>
+<rect x="221" y="97" width="24" height="19" fill="#dfe6ec"><title>Scale: 0.0010%</title></rect>
+<text x="253" y="112" font-size="13" font-weight="400">>0%</text>
+<rect x="314" y="97" width="24" height="19" fill="#ceddea"><title>Scale: 1.0000%</title></rect>
+<text x="346" y="112" font-size="13" font-weight="400">1%</text>
+<rect x="407" y="97" width="24" height="19" fill="#aacee4"><title>Scale: 2.5000%</title></rect>
+<text x="439" y="112" font-size="13" font-weight="400">2.5%</text>
+<rect x="500" y="97" width="24" height="19" fill="#84becb"><title>Scale: 5.0000%</title></rect>
+<text x="532" y="112" font-size="13" font-weight="400">5%</text>
+<rect x="593" y="97" width="24" height="19" fill="#56aaad"><title>Scale: 10.0000%</title></rect>
+<text x="625" y="112" font-size="13" font-weight="400">10%</text>
+<rect x="686" y="97" width="24" height="19" fill="#21838c"><title>Scale: 20.0000%</title></rect>
+<text x="718" y="112" font-size="13" font-weight="400">20%</text>
+<rect x="779" y="97" width="24" height="19" fill="#145771"><title>Scale: 40.0000%</title></rect>
+<text x="811" y="112" font-size="13" font-weight="400">40%</text>
+<rect x="872" y="97" width="24" height="19" fill="#143758"><title>Scale: 70.0000%</title></rect>
+<text x="904" y="112" font-size="13" font-weight="400">70%</text>
+<rect x="965" y="97" width="24" height="19" fill="#111d3b"><title>Scale: 90.0000%</title></rect>
+<text x="997" y="112" font-size="13" font-weight="400">90%</text>
+<rect x="1058" y="97" width="24" height="19" fill="#fff"><title>Zero: 0.0000%</title></rect>
+<text x="1090" y="112" font-size="13" font-weight="400">Zero</text>
+<text x="38" y="155" font-size="19" font-weight="700">01    Weight energy in each matrix’s top 32 columns</text>
+<text x="225" y="180" font-size="12" font-weight="400">1</text>
+<text x="251" y="180" font-size="12" font-weight="400">2</text>
+<text x="277" y="180" font-size="12" font-weight="400">3</text>
+<text x="303" y="180" font-size="12" font-weight="400">4</text>
+<text x="329" y="180" font-size="12" font-weight="400">5</text>
+<text x="355" y="180" font-size="12" font-weight="400">6</text>
+<text x="381" y="180" font-size="12" font-weight="400">7</text>
+<text x="407" y="180" font-size="12" font-weight="400">8</text>
+<text x="433" y="180" font-size="12" font-weight="400">9</text>
+<text x="459" y="180" font-size="12" font-weight="400">10</text>
+<text x="485" y="180" font-size="12" font-weight="400">11</text>
+<text x="511" y="180" font-size="12" font-weight="400">12</text>
+<text x="537" y="180" font-size="12" font-weight="400">13</text>
+<text x="563" y="180" font-size="12" font-weight="400">14</text>
+<text x="589" y="180" font-size="12" font-weight="400">15</text>
+<text x="615" y="180" font-size="12" font-weight="400">16</text>
+<text x="641" y="180" font-size="12" font-weight="400">17</text>
+<text x="667" y="180" font-size="12" font-weight="400">18</text>
+<text x="693" y="180" font-size="12" font-weight="400">19</text>
+<text x="719" y="180" font-size="12" font-weight="400">20</text>
+<text x="745" y="180" font-size="12" font-weight="400">21</text>
+<text x="771" y="180" font-size="12" font-weight="400">22</text>
+<text x="797" y="180" font-size="12" font-weight="400">23</text>
+<text x="823" y="180" font-size="12" font-weight="400">24</text>
+<text x="849" y="180" font-size="12" font-weight="400">25</text>
+<text x="875" y="180" font-size="12" font-weight="400">26</text>
+<text x="901" y="180" font-size="12" font-weight="400">27</text>
+<text x="927" y="180" font-size="12" font-weight="400">28</text>
+<text x="953" y="180" font-size="12" font-weight="400">29</text>
+<text x="979" y="180" font-size="12" font-weight="400">30</text>
+<text x="1005" y="180" font-size="12" font-weight="400">31</text>
+<text x="1031" y="180" font-size="12" font-weight="400">32</text>
+<text x="1057" y="180" font-size="12" font-weight="400">33</text>
+<text x="1083" y="180" font-size="12" font-weight="400">34</text>
+<text x="1109" y="180" font-size="12" font-weight="400">35</text>
+<text x="1135" y="180" font-size="12" font-weight="400">36</text>
+<text x="38" y="205" font-size="14" font-weight="400">Q   /   Q4_K_M</text>
+<rect x="221" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 1: 2.9635%</title></rect>
+<rect x="247" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 2: 8.1276%</title></rect>
+<rect x="273" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 3: 3.3938%</title></rect>
+<rect x="299" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 4: 4.6025%</title></rect>
+<rect x="325" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 5: 3.3313%</title></rect>
+<rect x="351" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 6: 3.3798%</title></rect>
+<rect x="377" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 7: 4.1512%</title></rect>
+<rect x="403" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 8: 5.7443%</title></rect>
+<rect x="429" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 9: 5.6056%</title></rect>
+<rect x="455" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 10: 4.7287%</title></rect>
+<rect x="481" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 11: 5.8914%</title></rect>
+<rect x="507" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 12: 6.7207%</title></rect>
+<rect x="533" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 13: 4.9675%</title></rect>
+<rect x="559" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 14: 4.0388%</title></rect>
+<rect x="585" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 15: 3.4411%</title></rect>
+<rect x="611" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 16: 4.7591%</title></rect>
+<rect x="637" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 17: 4.4893%</title></rect>
+<rect x="663" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 18: 3.3968%</title></rect>
+<rect x="689" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 19: 4.3419%</title></rect>
+<rect x="715" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 20: 4.3265%</title></rect>
+<rect x="741" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 21: 3.4582%</title></rect>
+<rect x="767" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 22: 3.3465%</title></rect>
+<rect x="793" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 23: 4.3389%</title></rect>
+<rect x="819" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 24: 4.8110%</title></rect>
+<rect x="845" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 25: 2.7876%</title></rect>
+<rect x="871" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 26: 4.0626%</title></rect>
+<rect x="897" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 27: 3.4119%</title></rect>
+<rect x="923" y="190" width="24" height="19" fill="#ceddea"><title>Q   /   Q4_K_M / layer 28: 2.3428%</title></rect>
+<rect x="949" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 29: 2.8587%</title></rect>
+<rect x="975" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 30: 2.6610%</title></rect>
+<rect x="1001" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 31: 2.9411%</title></rect>
+<rect x="1027" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 32: 4.0122%</title></rect>
+<rect x="1053" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 33: 3.5959%</title></rect>
+<rect x="1079" y="190" width="24" height="19" fill="#84becb"><title>Q   /   Q4_K_M / layer 34: 5.7947%</title></rect>
+<rect x="1105" y="190" width="24" height="19" fill="#aacee4"><title>Q   /   Q4_K_M / layer 35: 3.4682%</title></rect>
+<rect x="1131" y="190" width="24" height="19" fill="#ceddea"><title>Q   /   Q4_K_M / layer 36: 2.4405%</title></rect>
+<text x="38" y="226" font-size="14" font-weight="400">Q   /   Q5_0</text>
+<rect x="221" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 1: 2.9825%</title></rect>
+<rect x="247" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 2: 8.1721%</title></rect>
+<rect x="273" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 3: 3.4131%</title></rect>
+<rect x="299" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 4: 4.6323%</title></rect>
+<rect x="325" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 5: 3.3497%</title></rect>
+<rect x="351" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 6: 3.3995%</title></rect>
+<rect x="377" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 7: 4.1752%</title></rect>
+<rect x="403" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 8: 5.7762%</title></rect>
+<rect x="429" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 9: 5.6370%</title></rect>
+<rect x="455" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 10: 4.7560%</title></rect>
+<rect x="481" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 11: 5.9205%</title></rect>
+<rect x="507" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 12: 6.7561%</title></rect>
+<rect x="533" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 13: 4.9957%</title></rect>
+<rect x="559" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 14: 4.0637%</title></rect>
+<rect x="585" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 15: 3.4595%</title></rect>
+<rect x="611" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 16: 4.7881%</title></rect>
+<rect x="637" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 17: 4.5155%</title></rect>
+<rect x="663" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 18: 3.4172%</title></rect>
+<rect x="689" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 19: 4.3682%</title></rect>
+<rect x="715" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 20: 4.3529%</title></rect>
+<rect x="741" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 21: 3.4787%</title></rect>
+<rect x="767" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 22: 3.3672%</title></rect>
+<rect x="793" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 23: 4.3664%</title></rect>
+<rect x="819" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 24: 4.8395%</title></rect>
+<rect x="845" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 25: 2.8034%</title></rect>
+<rect x="871" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 26: 4.0873%</title></rect>
+<rect x="897" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 27: 3.4316%</title></rect>
+<rect x="923" y="211" width="24" height="19" fill="#ceddea"><title>Q   /   Q5_0 / layer 28: 2.3558%</title></rect>
+<rect x="949" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 29: 2.8753%</title></rect>
+<rect x="975" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 30: 2.6777%</title></rect>
+<rect x="1001" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 31: 2.9560%</title></rect>
+<rect x="1027" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 32: 4.0352%</title></rect>
+<rect x="1053" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 33: 3.6142%</title></rect>
+<rect x="1079" y="211" width="24" height="19" fill="#84becb"><title>Q   /   Q5_0 / layer 34: 5.8261%</title></rect>
+<rect x="1105" y="211" width="24" height="19" fill="#aacee4"><title>Q   /   Q5_0 / layer 35: 3.4866%</title></rect>
+<rect x="1131" y="211" width="24" height="19" fill="#ceddea"><title>Q   /   Q5_0 / layer 36: 2.4553%</title></rect>
+<text x="38" y="253" font-size="14" font-weight="400">K   /   Q4_K_M</text>
+<rect x="221" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 1: 3.9507%</title></rect>
+<rect x="247" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 2: 9.8365%</title></rect>
+<rect x="273" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 3: 4.4620%</title></rect>
+<rect x="299" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 4: 5.4519%</title></rect>
+<rect x="325" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 5: 3.8515%</title></rect>
+<rect x="351" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 6: 4.8054%</title></rect>
+<rect x="377" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 7: 5.6363%</title></rect>
+<rect x="403" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 8: 5.9245%</title></rect>
+<rect x="429" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 9: 5.8268%</title></rect>
+<rect x="455" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 10: 4.7593%</title></rect>
+<rect x="481" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 11: 6.0156%</title></rect>
+<rect x="507" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 12: 7.2632%</title></rect>
+<rect x="533" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 13: 5.1379%</title></rect>
+<rect x="559" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 14: 3.9439%</title></rect>
+<rect x="585" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 15: 3.7662%</title></rect>
+<rect x="611" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 16: 5.4500%</title></rect>
+<rect x="637" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 17: 5.6701%</title></rect>
+<rect x="663" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 18: 4.4048%</title></rect>
+<rect x="689" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 19: 5.7555%</title></rect>
+<rect x="715" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 20: 6.0374%</title></rect>
+<rect x="741" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 21: 4.9511%</title></rect>
+<rect x="767" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 22: 5.4540%</title></rect>
+<rect x="793" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 23: 5.6868%</title></rect>
+<rect x="819" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 24: 7.9318%</title></rect>
+<rect x="845" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 25: 4.4801%</title></rect>
+<rect x="871" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 26: 5.5810%</title></rect>
+<rect x="897" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 27: 4.8975%</title></rect>
+<rect x="923" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 28: 3.3259%</title></rect>
+<rect x="949" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 29: 4.5890%</title></rect>
+<rect x="975" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 30: 3.9004%</title></rect>
+<rect x="1001" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 31: 3.8782%</title></rect>
+<rect x="1027" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 32: 5.6413%</title></rect>
+<rect x="1053" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 33: 4.8612%</title></rect>
+<rect x="1079" y="238" width="24" height="19" fill="#84becb"><title>K   /   Q4_K_M / layer 34: 7.0327%</title></rect>
+<rect x="1105" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 35: 4.6890%</title></rect>
+<rect x="1131" y="238" width="24" height="19" fill="#aacee4"><title>K   /   Q4_K_M / layer 36: 3.3878%</title></rect>
+<text x="38" y="274" font-size="14" font-weight="400">K   /   Q5_0</text>
+<rect x="221" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 1: 3.9754%</title></rect>
+<rect x="247" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 2: 9.8862%</title></rect>
+<rect x="273" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 3: 4.4842%</title></rect>
+<rect x="299" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 4: 5.4855%</title></rect>
+<rect x="325" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 5: 3.8730%</title></rect>
+<rect x="351" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 6: 4.8337%</title></rect>
+<rect x="377" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 7: 5.6714%</title></rect>
+<rect x="403" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 8: 5.9565%</title></rect>
+<rect x="429" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 9: 5.8585%</title></rect>
+<rect x="455" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 10: 4.7831%</title></rect>
+<rect x="481" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 11: 6.0455%</title></rect>
+<rect x="507" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 12: 7.3008%</title></rect>
+<rect x="533" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 13: 5.1680%</title></rect>
+<rect x="559" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 14: 3.9671%</title></rect>
+<rect x="585" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 15: 3.7879%</title></rect>
+<rect x="611" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 16: 5.4827%</title></rect>
+<rect x="637" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 17: 5.7047%</title></rect>
+<rect x="663" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 18: 4.4326%</title></rect>
+<rect x="689" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 19: 5.7885%</title></rect>
+<rect x="715" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 20: 6.0723%</title></rect>
+<rect x="741" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 21: 4.9818%</title></rect>
+<rect x="767" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 22: 5.4834%</title></rect>
+<rect x="793" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 23: 5.7198%</title></rect>
+<rect x="819" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 24: 7.9717%</title></rect>
+<rect x="845" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 25: 4.5054%</title></rect>
+<rect x="871" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 26: 5.6147%</title></rect>
+<rect x="897" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 27: 4.9264%</title></rect>
+<rect x="923" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 28: 3.3456%</title></rect>
+<rect x="949" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 29: 4.6123%</title></rect>
+<rect x="975" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 30: 3.9219%</title></rect>
+<rect x="1001" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 31: 3.8957%</title></rect>
+<rect x="1027" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 32: 5.6690%</title></rect>
+<rect x="1053" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 33: 4.8839%</title></rect>
+<rect x="1079" y="259" width="24" height="19" fill="#84becb"><title>K   /   Q5_0 / layer 34: 7.0689%</title></rect>
+<rect x="1105" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 35: 4.7145%</title></rect>
+<rect x="1131" y="259" width="24" height="19" fill="#aacee4"><title>K   /   Q5_0 / layer 36: 3.4100%</title></rect>
+<text x="38" y="301" font-size="14" font-weight="400">V   /   Q4_K_M</text>
+<rect x="221" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 1: 1.5395%</title></rect>
+<rect x="247" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 2: 2.7744%</title></rect>
+<rect x="273" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 3: 1.2950%</title></rect>
+<rect x="299" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 4: 1.6023%</title></rect>
+<rect x="325" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 5: 1.3501%</title></rect>
+<rect x="351" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 6: 1.7617%</title></rect>
+<rect x="377" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 7: 2.9309%</title></rect>
+<rect x="403" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 8: 1.3073%</title></rect>
+<rect x="429" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 9: 1.1219%</title></rect>
+<rect x="455" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 10: 1.1684%</title></rect>
+<rect x="481" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 11: 1.1282%</title></rect>
+<rect x="507" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 12: 1.1120%</title></rect>
+<rect x="533" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 13: 1.4101%</title></rect>
+<rect x="559" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 14: 1.1425%</title></rect>
+<rect x="585" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 15: 1.2705%</title></rect>
+<rect x="611" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 16: 1.3602%</title></rect>
+<rect x="637" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 17: 1.4649%</title></rect>
+<rect x="663" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 18: 1.2280%</title></rect>
+<rect x="689" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 19: 1.1611%</title></rect>
+<rect x="715" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 20: 1.2572%</title></rect>
+<rect x="741" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 21: 1.3829%</title></rect>
+<rect x="767" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 22: 1.9473%</title></rect>
+<rect x="793" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 23: 2.0215%</title></rect>
+<rect x="819" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 24: 2.5922%</title></rect>
+<rect x="845" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 25: 4.9570%</title></rect>
+<rect x="871" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 26: 2.0108%</title></rect>
+<rect x="897" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 27: 2.1729%</title></rect>
+<rect x="923" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 28: 2.3439%</title></rect>
+<rect x="949" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 29: 1.8852%</title></rect>
+<rect x="975" y="286" width="24" height="19" fill="#84becb"><title>V   /   Q4_K_M / layer 30: 6.5507%</title></rect>
+<rect x="1001" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 31: 3.4264%</title></rect>
+<rect x="1027" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 32: 4.9585%</title></rect>
+<rect x="1053" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 33: 4.9143%</title></rect>
+<rect x="1079" y="286" width="24" height="19" fill="#84becb"><title>V   /   Q4_K_M / layer 34: 7.5170%</title></rect>
+<rect x="1105" y="286" width="24" height="19" fill="#aacee4"><title>V   /   Q4_K_M / layer 35: 3.5467%</title></rect>
+<rect x="1131" y="286" width="24" height="19" fill="#ceddea"><title>V   /   Q4_K_M / layer 36: 1.5846%</title></rect>
+<text x="38" y="322" font-size="14" font-weight="400">V   /   Q5_0</text>
+<rect x="221" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 1: 1.5372%</title></rect>
+<rect x="247" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 2: 2.7696%</title></rect>
+<rect x="273" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 3: 1.2937%</title></rect>
+<rect x="299" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 4: 1.5996%</title></rect>
+<rect x="325" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 5: 1.3546%</title></rect>
+<rect x="351" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 6: 1.7713%</title></rect>
+<rect x="377" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 7: 2.9212%</title></rect>
+<rect x="403" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 8: 1.3126%</title></rect>
+<rect x="429" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 9: 1.1234%</title></rect>
+<rect x="455" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 10: 1.1673%</title></rect>
+<rect x="481" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 11: 1.1296%</title></rect>
+<rect x="507" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 12: 1.1150%</title></rect>
+<rect x="533" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 13: 1.4080%</title></rect>
+<rect x="559" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 14: 1.1457%</title></rect>
+<rect x="585" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 15: 1.2746%</title></rect>
+<rect x="611" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 16: 1.3585%</title></rect>
+<rect x="637" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 17: 1.4711%</title></rect>
+<rect x="663" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 18: 1.2318%</title></rect>
+<rect x="689" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 19: 1.1599%</title></rect>
+<rect x="715" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 20: 1.2616%</title></rect>
+<rect x="741" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 21: 1.3875%</title></rect>
+<rect x="767" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 22: 1.9419%</title></rect>
+<rect x="793" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 23: 2.0289%</title></rect>
+<rect x="819" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 24: 2.6035%</title></rect>
+<rect x="845" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 25: 4.9385%</title></rect>
+<rect x="871" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 26: 2.0194%</title></rect>
+<rect x="897" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 27: 2.1839%</title></rect>
+<rect x="923" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 28: 2.3407%</title></rect>
+<rect x="949" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 29: 1.8968%</title></rect>
+<rect x="975" y="307" width="24" height="19" fill="#84becb"><title>V   /   Q5_0 / layer 30: 6.5878%</title></rect>
+<rect x="1001" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 31: 3.4151%</title></rect>
+<rect x="1027" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 32: 4.9457%</title></rect>
+<rect x="1053" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 33: 4.9024%</title></rect>
+<rect x="1079" y="307" width="24" height="19" fill="#84becb"><title>V   /   Q5_0 / layer 34: 7.4961%</title></rect>
+<rect x="1105" y="307" width="24" height="19" fill="#aacee4"><title>V   /   Q5_0 / layer 35: 3.5371%</title></rect>
+<rect x="1131" y="307" width="24" height="19" fill="#ceddea"><title>V   /   Q5_0 / layer 36: 1.5835%</title></rect>
+<text x="38" y="349" font-size="14" font-weight="400">O   /   Q4_K_M</text>
+<rect x="221" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 1: 1.5374%</title></rect>
+<rect x="247" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 2: 1.1893%</title></rect>
+<rect x="273" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 3: 1.1412%</title></rect>
+<rect x="299" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 4: 1.2189%</title></rect>
+<rect x="325" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 5: 1.0188%</title></rect>
+<rect x="351" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 6: 1.1176%</title></rect>
+<rect x="377" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 7: 1.3318%</title></rect>
+<rect x="403" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 8: 1.1557%</title></rect>
+<rect x="429" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 9: 1.0978%</title></rect>
+<rect x="455" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 10: 1.2316%</title></rect>
+<rect x="481" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 11: 1.6150%</title></rect>
+<rect x="507" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 12: 1.2164%</title></rect>
+<rect x="533" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 13: 1.2883%</title></rect>
+<rect x="559" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 14: 1.2601%</title></rect>
+<rect x="585" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 15: 1.3515%</title></rect>
+<rect x="611" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 16: 1.2376%</title></rect>
+<rect x="637" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 17: 1.5031%</title></rect>
+<rect x="663" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 18: 1.3573%</title></rect>
+<rect x="689" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 19: 1.3310%</title></rect>
+<rect x="715" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 20: 1.5121%</title></rect>
+<rect x="741" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 21: 1.4083%</title></rect>
+<rect x="767" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 22: 1.3513%</title></rect>
+<rect x="793" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 23: 1.4929%</title></rect>
+<rect x="819" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 24: 1.6650%</title></rect>
+<rect x="845" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 25: 1.9276%</title></rect>
+<rect x="871" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 26: 1.2462%</title></rect>
+<rect x="897" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 27: 1.3558%</title></rect>
+<rect x="923" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 28: 1.3758%</title></rect>
+<rect x="949" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 29: 1.1536%</title></rect>
+<rect x="975" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 30: 1.3717%</title></rect>
+<rect x="1001" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 31: 1.2796%</title></rect>
+<rect x="1027" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 32: 1.1949%</title></rect>
+<rect x="1053" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 33: 1.2232%</title></rect>
+<rect x="1079" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 34: 1.2204%</title></rect>
+<rect x="1105" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 35: 1.2434%</title></rect>
+<rect x="1131" y="334" width="24" height="19" fill="#ceddea"><title>O   /   Q4_K_M / layer 36: 1.4542%</title></rect>
+<text x="38" y="370" font-size="14" font-weight="400">O   /   Q5_0</text>
+<rect x="221" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 1: 1.5412%</title></rect>
+<rect x="247" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 2: 1.1908%</title></rect>
+<rect x="273" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 3: 1.1434%</title></rect>
+<rect x="299" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 4: 1.2211%</title></rect>
+<rect x="325" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 5: 1.0212%</title></rect>
+<rect x="351" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 6: 1.1194%</title></rect>
+<rect x="377" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 7: 1.3339%</title></rect>
+<rect x="403" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 8: 1.1571%</title></rect>
+<rect x="429" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 9: 1.0996%</title></rect>
+<rect x="455" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 10: 1.2335%</title></rect>
+<rect x="481" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 11: 1.6177%</title></rect>
+<rect x="507" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 12: 1.2183%</title></rect>
+<rect x="533" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 13: 1.2907%</title></rect>
+<rect x="559" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 14: 1.2627%</title></rect>
+<rect x="585" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 15: 1.3526%</title></rect>
+<rect x="611" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 16: 1.2399%</title></rect>
+<rect x="637" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 17: 1.5049%</title></rect>
+<rect x="663" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 18: 1.3582%</title></rect>
+<rect x="689" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 19: 1.3322%</title></rect>
+<rect x="715" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 20: 1.5142%</title></rect>
+<rect x="741" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 21: 1.4081%</title></rect>
+<rect x="767" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 22: 1.3542%</title></rect>
+<rect x="793" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 23: 1.4953%</title></rect>
+<rect x="819" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 24: 1.6669%</title></rect>
+<rect x="845" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 25: 1.9282%</title></rect>
+<rect x="871" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 26: 1.2469%</title></rect>
+<rect x="897" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 27: 1.3560%</title></rect>
+<rect x="923" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 28: 1.3775%</title></rect>
+<rect x="949" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 29: 1.1551%</title></rect>
+<rect x="975" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 30: 1.3746%</title></rect>
+<rect x="1001" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 31: 1.2807%</title></rect>
+<rect x="1027" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 32: 1.1964%</title></rect>
+<rect x="1053" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 33: 1.2243%</title></rect>
+<rect x="1079" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 34: 1.2238%</title></rect>
+<rect x="1105" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 35: 1.2439%</title></rect>
+<rect x="1131" y="355" width="24" height="19" fill="#ceddea"><title>O   /   Q5_0 / layer 36: 1.4566%</title></rect>
+<text x="38" y="397" font-size="14" font-weight="400">GATE   /   Q4_K_M</text>
+<rect x="221" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 1: 1.6348%</title></rect>
+<rect x="247" y="382" width="24" height="19" fill="#145771"><title>GATE   /   Q4_K_M / layer 2: 61.3691%</title></rect>
+<rect x="273" y="382" width="24" height="19" fill="#145771"><title>GATE   /   Q4_K_M / layer 3: 64.6843%</title></rect>
+<rect x="299" y="382" width="24" height="19" fill="#145771"><title>GATE   /   Q4_K_M / layer 4: 50.1233%</title></rect>
+<rect x="325" y="382" width="24" height="19" fill="#21838c"><title>GATE   /   Q4_K_M / layer 5: 22.2622%</title></rect>
+<rect x="351" y="382" width="24" height="19" fill="#56aaad"><title>GATE   /   Q4_K_M / layer 6: 11.1751%</title></rect>
+<rect x="377" y="382" width="24" height="19" fill="#21838c"><title>GATE   /   Q4_K_M / layer 7: 35.8715%</title></rect>
+<rect x="403" y="382" width="24" height="19" fill="#56aaad"><title>GATE   /   Q4_K_M / layer 8: 12.0552%</title></rect>
+<rect x="429" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 9: 2.0732%</title></rect>
+<rect x="455" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 10: 2.7534%</title></rect>
+<rect x="481" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 11: 2.8456%</title></rect>
+<rect x="507" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 12: 2.3930%</title></rect>
+<rect x="533" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 13: 2.9468%</title></rect>
+<rect x="559" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 14: 2.7414%</title></rect>
+<rect x="585" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 15: 2.5119%</title></rect>
+<rect x="611" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 16: 2.5020%</title></rect>
+<rect x="637" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 17: 2.1548%</title></rect>
+<rect x="663" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 18: 2.7096%</title></rect>
+<rect x="689" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 19: 2.2941%</title></rect>
+<rect x="715" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 20: 2.2964%</title></rect>
+<rect x="741" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 21: 2.2876%</title></rect>
+<rect x="767" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 22: 2.4014%</title></rect>
+<rect x="793" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 23: 2.4091%</title></rect>
+<rect x="819" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 24: 2.6633%</title></rect>
+<rect x="845" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 25: 2.6348%</title></rect>
+<rect x="871" y="382" width="24" height="19" fill="#aacee4"><title>GATE   /   Q4_K_M / layer 26: 2.5768%</title></rect>
+<rect x="897" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 27: 2.2538%</title></rect>
+<rect x="923" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 28: 2.2043%</title></rect>
+<rect x="949" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 29: 2.4800%</title></rect>
+<rect x="975" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 30: 2.4504%</title></rect>
+<rect x="1001" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 31: 2.0568%</title></rect>
+<rect x="1027" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 32: 2.0147%</title></rect>
+<rect x="1053" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 33: 2.2876%</title></rect>
+<rect x="1079" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 34: 2.0699%</title></rect>
+<rect x="1105" y="382" width="24" height="19" fill="#ceddea"><title>GATE   /   Q4_K_M / layer 35: 2.3881%</title></rect>
+<rect x="1131" y="382" width="24" height="19" fill="#84becb"><title>GATE   /   Q4_K_M / layer 36: 6.6541%</title></rect>
+<text x="38" y="418" font-size="14" font-weight="400">GATE   /   Q5_0</text>
+<rect x="221" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 1: 1.6430%</title></rect>
+<rect x="247" y="403" width="24" height="19" fill="#145771"><title>GATE   /   Q5_0 / layer 2: 61.4137%</title></rect>
+<rect x="273" y="403" width="24" height="19" fill="#145771"><title>GATE   /   Q5_0 / layer 3: 64.7281%</title></rect>
+<rect x="299" y="403" width="24" height="19" fill="#145771"><title>GATE   /   Q5_0 / layer 4: 50.1819%</title></rect>
+<rect x="325" y="403" width="24" height="19" fill="#21838c"><title>GATE   /   Q5_0 / layer 5: 22.3199%</title></rect>
+<rect x="351" y="403" width="24" height="19" fill="#56aaad"><title>GATE   /   Q5_0 / layer 6: 11.2207%</title></rect>
+<rect x="377" y="403" width="24" height="19" fill="#21838c"><title>GATE   /   Q5_0 / layer 7: 35.8509%</title></rect>
+<rect x="403" y="403" width="24" height="19" fill="#56aaad"><title>GATE   /   Q5_0 / layer 8: 12.0866%</title></rect>
+<rect x="429" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 9: 2.0860%</title></rect>
+<rect x="455" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 10: 2.7716%</title></rect>
+<rect x="481" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 11: 2.8646%</title></rect>
+<rect x="507" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 12: 2.4091%</title></rect>
+<rect x="533" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 13: 2.9665%</title></rect>
+<rect x="559" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 14: 2.7600%</title></rect>
+<rect x="585" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 15: 2.5291%</title></rect>
+<rect x="611" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 16: 2.5188%</title></rect>
+<rect x="637" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 17: 2.1695%</title></rect>
+<rect x="663" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 18: 2.7275%</title></rect>
+<rect x="689" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 19: 2.3085%</title></rect>
+<rect x="715" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 20: 2.3108%</title></rect>
+<rect x="741" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 21: 2.3023%</title></rect>
+<rect x="767" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 22: 2.4171%</title></rect>
+<rect x="793" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 23: 2.4250%</title></rect>
+<rect x="819" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 24: 2.6815%</title></rect>
+<rect x="845" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 25: 2.6531%</title></rect>
+<rect x="871" y="403" width="24" height="19" fill="#aacee4"><title>GATE   /   Q5_0 / layer 26: 2.5950%</title></rect>
+<rect x="897" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 27: 2.2701%</title></rect>
+<rect x="923" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 28: 2.2202%</title></rect>
+<rect x="949" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 29: 2.4980%</title></rect>
+<rect x="975" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 30: 2.4686%</title></rect>
+<rect x="1001" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 31: 2.0713%</title></rect>
+<rect x="1027" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 32: 2.0274%</title></rect>
+<rect x="1053" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 33: 2.3032%</title></rect>
+<rect x="1079" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 34: 2.0835%</title></rect>
+<rect x="1105" y="403" width="24" height="19" fill="#ceddea"><title>GATE   /   Q5_0 / layer 35: 2.4044%</title></rect>
+<rect x="1131" y="403" width="24" height="19" fill="#84becb"><title>GATE   /   Q5_0 / layer 36: 6.6996%</title></rect>
+<text x="38" y="445" font-size="14" font-weight="400">UP   /   Q4_K_M</text>
+<rect x="221" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 1: 1.2908%</title></rect>
+<rect x="247" y="430" width="24" height="19" fill="#21838c"><title>UP   /   Q4_K_M / layer 2: 32.2726%</title></rect>
+<rect x="273" y="430" width="24" height="19" fill="#145771"><title>UP   /   Q4_K_M / layer 3: 46.0264%</title></rect>
+<rect x="299" y="430" width="24" height="19" fill="#21838c"><title>UP   /   Q4_K_M / layer 4: 22.6380%</title></rect>
+<rect x="325" y="430" width="24" height="19" fill="#84becb"><title>UP   /   Q4_K_M / layer 5: 5.1220%</title></rect>
+<rect x="351" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 6: 1.1309%</title></rect>
+<rect x="377" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 7: 1.7492%</title></rect>
+<rect x="403" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 8: 1.0160%</title></rect>
+<rect x="429" y="430" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q4_K_M / layer 9: 0.8772%</title></rect>
+<rect x="455" y="430" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q4_K_M / layer 10: 0.8949%</title></rect>
+<rect x="481" y="430" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q4_K_M / layer 11: 0.9804%</title></rect>
+<rect x="507" y="430" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q4_K_M / layer 12: 0.9739%</title></rect>
+<rect x="533" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 13: 1.1813%</title></rect>
+<rect x="559" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 14: 1.1328%</title></rect>
+<rect x="585" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 15: 1.0320%</title></rect>
+<rect x="611" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 16: 1.0777%</title></rect>
+<rect x="637" y="430" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q4_K_M / layer 17: 0.9572%</title></rect>
+<rect x="663" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 18: 1.1360%</title></rect>
+<rect x="689" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 19: 1.0570%</title></rect>
+<rect x="715" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 20: 1.2371%</title></rect>
+<rect x="741" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 21: 1.0447%</title></rect>
+<rect x="767" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 22: 1.0777%</title></rect>
+<rect x="793" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 23: 1.1919%</title></rect>
+<rect x="819" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 24: 1.3033%</title></rect>
+<rect x="845" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 25: 1.2815%</title></rect>
+<rect x="871" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 26: 1.2128%</title></rect>
+<rect x="897" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 27: 1.0246%</title></rect>
+<rect x="923" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 28: 1.0336%</title></rect>
+<rect x="949" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 29: 1.1743%</title></rect>
+<rect x="975" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 30: 1.1334%</title></rect>
+<rect x="1001" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 31: 1.0641%</title></rect>
+<rect x="1027" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 32: 1.0932%</title></rect>
+<rect x="1053" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 33: 1.2628%</title></rect>
+<rect x="1079" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 34: 1.2645%</title></rect>
+<rect x="1105" y="430" width="24" height="19" fill="#ceddea"><title>UP   /   Q4_K_M / layer 35: 1.7778%</title></rect>
+<rect x="1131" y="430" width="24" height="19" fill="#84becb"><title>UP   /   Q4_K_M / layer 36: 5.2975%</title></rect>
+<text x="38" y="466" font-size="14" font-weight="400">UP   /   Q5_0</text>
+<rect x="221" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 1: 1.2960%</title></rect>
+<rect x="247" y="451" width="24" height="19" fill="#21838c"><title>UP   /   Q5_0 / layer 2: 32.3273%</title></rect>
+<rect x="273" y="451" width="24" height="19" fill="#145771"><title>UP   /   Q5_0 / layer 3: 50.0857%</title></rect>
+<rect x="299" y="451" width="24" height="19" fill="#21838c"><title>UP   /   Q5_0 / layer 4: 22.6779%</title></rect>
+<rect x="325" y="451" width="24" height="19" fill="#84becb"><title>UP   /   Q5_0 / layer 5: 5.1396%</title></rect>
+<rect x="351" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 6: 1.1338%</title></rect>
+<rect x="377" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 7: 1.7571%</title></rect>
+<rect x="403" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 8: 1.0176%</title></rect>
+<rect x="429" y="451" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q5_0 / layer 9: 0.8784%</title></rect>
+<rect x="455" y="451" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q5_0 / layer 10: 0.8958%</title></rect>
+<rect x="481" y="451" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q5_0 / layer 11: 0.9824%</title></rect>
+<rect x="507" y="451" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q5_0 / layer 12: 0.9759%</title></rect>
+<rect x="533" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 13: 1.1847%</title></rect>
+<rect x="559" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 14: 1.1359%</title></rect>
+<rect x="585" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 15: 1.0342%</title></rect>
+<rect x="611" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 16: 1.0806%</title></rect>
+<rect x="637" y="451" width="24" height="19" fill="#dfe6ec"><title>UP   /   Q5_0 / layer 17: 0.9588%</title></rect>
+<rect x="663" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 18: 1.1396%</title></rect>
+<rect x="689" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 19: 1.0594%</title></rect>
+<rect x="715" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 20: 1.2400%</title></rect>
+<rect x="741" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 21: 1.0472%</title></rect>
+<rect x="767" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 22: 1.0809%</title></rect>
+<rect x="793" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 23: 1.1962%</title></rect>
+<rect x="819" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 24: 1.3087%</title></rect>
+<rect x="845" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 25: 1.2866%</title></rect>
+<rect x="871" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 26: 1.2176%</title></rect>
+<rect x="897" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 27: 1.0276%</title></rect>
+<rect x="923" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 28: 1.0363%</title></rect>
+<rect x="949" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 29: 1.1785%</title></rect>
+<rect x="975" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 30: 1.1374%</title></rect>
+<rect x="1001" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 31: 1.0675%</title></rect>
+<rect x="1027" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 32: 1.0968%</title></rect>
+<rect x="1053" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 33: 1.2673%</title></rect>
+<rect x="1079" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 34: 1.2696%</title></rect>
+<rect x="1105" y="451" width="24" height="19" fill="#ceddea"><title>UP   /   Q5_0 / layer 35: 1.7873%</title></rect>
+<rect x="1131" y="451" width="24" height="19" fill="#84becb"><title>UP   /   Q5_0 / layer 36: 5.3276%</title></rect>
+<text x="38" y="493" font-size="14" font-weight="400">DOWN   /   Q4_K_M</text>
+<rect x="221" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 1: 0.5482%</title></rect>
+<rect x="247" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 2: 1.5676%</title></rect>
+<rect x="273" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 3: 1.2781%</title></rect>
+<rect x="299" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 4: 0.8717%</title></rect>
+<rect x="325" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 5: 0.5509%</title></rect>
+<rect x="351" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 6: 0.5973%</title></rect>
+<rect x="377" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 7: 2.2554%</title></rect>
+<rect x="403" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 8: 0.6162%</title></rect>
+<rect x="429" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 9: 0.5964%</title></rect>
+<rect x="455" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 10: 0.6876%</title></rect>
+<rect x="481" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 11: 0.6881%</title></rect>
+<rect x="507" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 12: 0.5316%</title></rect>
+<rect x="533" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 13: 0.6779%</title></rect>
+<rect x="559" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 14: 1.0795%</title></rect>
+<rect x="585" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 15: 0.6757%</title></rect>
+<rect x="611" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 16: 0.9584%</title></rect>
+<rect x="637" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 17: 0.8347%</title></rect>
+<rect x="663" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 18: 0.6661%</title></rect>
+<rect x="689" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 19: 1.0084%</title></rect>
+<rect x="715" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 20: 1.0155%</title></rect>
+<rect x="741" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 21: 0.7141%</title></rect>
+<rect x="767" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 22: 0.7865%</title></rect>
+<rect x="793" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 23: 0.8530%</title></rect>
+<rect x="819" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 24: 0.8525%</title></rect>
+<rect x="845" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 25: 0.9095%</title></rect>
+<rect x="871" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 26: 1.0211%</title></rect>
+<rect x="897" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 27: 1.0066%</title></rect>
+<rect x="923" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 28: 1.3263%</title></rect>
+<rect x="949" y="478" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q4_K_M / layer 29: 1.1216%</title></rect>
+<rect x="975" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 30: 0.7822%</title></rect>
+<rect x="1001" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 31: 0.8498%</title></rect>
+<rect x="1027" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 32: 0.7629%</title></rect>
+<rect x="1053" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 33: 0.7049%</title></rect>
+<rect x="1079" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 34: 0.6457%</title></rect>
+<rect x="1105" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 35: 0.8346%</title></rect>
+<rect x="1131" y="478" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q4_K_M / layer 36: 0.8674%</title></rect>
+<text x="38" y="514" font-size="14" font-weight="400">DOWN   /   Q5_0</text>
+<rect x="221" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 1: 0.5478%</title></rect>
+<rect x="247" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 2: 1.5649%</title></rect>
+<rect x="273" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 3: 1.2757%</title></rect>
+<rect x="299" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 4: 0.8708%</title></rect>
+<rect x="325" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 5: 0.5524%</title></rect>
+<rect x="351" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 6: 0.5987%</title></rect>
+<rect x="377" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 7: 2.2518%</title></rect>
+<rect x="403" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 8: 0.6177%</title></rect>
+<rect x="429" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 9: 0.5980%</title></rect>
+<rect x="455" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 10: 0.6869%</title></rect>
+<rect x="481" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 11: 0.6902%</title></rect>
+<rect x="507" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 12: 0.5333%</title></rect>
+<rect x="533" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 13: 0.6773%</title></rect>
+<rect x="559" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 14: 1.0822%</title></rect>
+<rect x="585" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 15: 0.6781%</title></rect>
+<rect x="611" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 16: 0.9571%</title></rect>
+<rect x="637" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 17: 0.8389%</title></rect>
+<rect x="663" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 18: 0.6681%</title></rect>
+<rect x="689" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 19: 1.0065%</title></rect>
+<rect x="715" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 20: 1.0174%</title></rect>
+<rect x="741" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 21: 0.7160%</title></rect>
+<rect x="767" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 22: 0.7855%</title></rect>
+<rect x="793" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 23: 0.8556%</title></rect>
+<rect x="819" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 24: 0.8547%</title></rect>
+<rect x="845" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 25: 0.9077%</title></rect>
+<rect x="871" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 26: 1.0233%</title></rect>
+<rect x="897" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 27: 1.0099%</title></rect>
+<rect x="923" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 28: 1.3230%</title></rect>
+<rect x="949" y="499" width="24" height="19" fill="#ceddea"><title>DOWN   /   Q5_0 / layer 29: 1.1246%</title></rect>
+<rect x="975" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 30: 0.7862%</title></rect>
+<rect x="1001" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 31: 0.8493%</title></rect>
+<rect x="1027" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 32: 0.7623%</title></rect>
+<rect x="1053" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 33: 0.7040%</title></rect>
+<rect x="1079" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 34: 0.6451%</title></rect>
+<rect x="1105" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 35: 0.8338%</title></rect>
+<rect x="1131" y="499" width="24" height="19" fill="#dfe6ec"><title>DOWN   /   Q5_0 / layer 36: 0.8667%</title></rect>
+<text x="38" y="546" font-size="14" font-weight="400">Each row gets equal weight. This is a fraction of squared length, not explained output variance.</text>
+<text x="38" y="588" font-size="19" font-weight="700">02    Input energy captured by 32 coordinates chosen on calibration inputs</text>
+<text x="225" y="613" font-size="12" font-weight="400">1</text>
+<text x="251" y="613" font-size="12" font-weight="400">2</text>
+<text x="277" y="613" font-size="12" font-weight="400">3</text>
+<text x="303" y="613" font-size="12" font-weight="400">4</text>
+<text x="329" y="613" font-size="12" font-weight="400">5</text>
+<text x="355" y="613" font-size="12" font-weight="400">6</text>
+<text x="381" y="613" font-size="12" font-weight="400">7</text>
+<text x="407" y="613" font-size="12" font-weight="400">8</text>
+<text x="433" y="613" font-size="12" font-weight="400">9</text>
+<text x="459" y="613" font-size="12" font-weight="400">10</text>
+<text x="485" y="613" font-size="12" font-weight="400">11</text>
+<text x="511" y="613" font-size="12" font-weight="400">12</text>
+<text x="537" y="613" font-size="12" font-weight="400">13</text>
+<text x="563" y="613" font-size="12" font-weight="400">14</text>
+<text x="589" y="613" font-size="12" font-weight="400">15</text>
+<text x="615" y="613" font-size="12" font-weight="400">16</text>
+<text x="641" y="613" font-size="12" font-weight="400">17</text>
+<text x="667" y="613" font-size="12" font-weight="400">18</text>
+<text x="693" y="613" font-size="12" font-weight="400">19</text>
+<text x="719" y="613" font-size="12" font-weight="400">20</text>
+<text x="745" y="613" font-size="12" font-weight="400">21</text>
+<text x="771" y="613" font-size="12" font-weight="400">22</text>
+<text x="797" y="613" font-size="12" font-weight="400">23</text>
+<text x="823" y="613" font-size="12" font-weight="400">24</text>
+<text x="849" y="613" font-size="12" font-weight="400">25</text>
+<text x="875" y="613" font-size="12" font-weight="400">26</text>
+<text x="901" y="613" font-size="12" font-weight="400">27</text>
+<text x="927" y="613" font-size="12" font-weight="400">28</text>
+<text x="953" y="613" font-size="12" font-weight="400">29</text>
+<text x="979" y="613" font-size="12" font-weight="400">30</text>
+<text x="1005" y="613" font-size="12" font-weight="400">31</text>
+<text x="1031" y="613" font-size="12" font-weight="400">32</text>
+<text x="1057" y="613" font-size="12" font-weight="400">33</text>
+<text x="1083" y="613" font-size="12" font-weight="400">34</text>
+<text x="1109" y="613" font-size="12" font-weight="400">35</text>
+<text x="1135" y="613" font-size="12" font-weight="400">36</text>
+<text x="38" y="638" font-size="14" font-weight="400">QKV   /   Q4_K_M</text>
+<rect x="221" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 1: 14.2221%</title></rect>
+<rect x="247" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 2: 11.0018%</title></rect>
+<rect x="273" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 3: 12.2381%</title></rect>
+<rect x="299" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 4: 11.7793%</title></rect>
+<rect x="325" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 5: 11.0640%</title></rect>
+<rect x="351" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 6: 13.2752%</title></rect>
+<rect x="377" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 7: 12.0472%</title></rect>
+<rect x="403" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 8: 11.4421%</title></rect>
+<rect x="429" y="623" width="24" height="19" fill="#84becb"><title>QKV   /   Q4_K_M / layer 9: 9.3741%</title></rect>
+<rect x="455" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 10: 12.0134%</title></rect>
+<rect x="481" y="623" width="24" height="19" fill="#84becb"><title>QKV   /   Q4_K_M / layer 11: 9.5210%</title></rect>
+<rect x="507" y="623" width="24" height="19" fill="#84becb"><title>QKV   /   Q4_K_M / layer 12: 7.6342%</title></rect>
+<rect x="533" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 13: 13.4725%</title></rect>
+<rect x="559" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 14: 14.7876%</title></rect>
+<rect x="585" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 15: 18.5265%</title></rect>
+<rect x="611" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 16: 13.8015%</title></rect>
+<rect x="637" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 17: 12.3098%</title></rect>
+<rect x="663" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 18: 15.2194%</title></rect>
+<rect x="689" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 19: 12.5273%</title></rect>
+<rect x="715" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 20: 13.9857%</title></rect>
+<rect x="741" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 21: 16.8619%</title></rect>
+<rect x="767" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 22: 16.2557%</title></rect>
+<rect x="793" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 23: 15.0893%</title></rect>
+<rect x="819" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 24: 11.3279%</title></rect>
+<rect x="845" y="623" width="24" height="19" fill="#21838c"><title>QKV   /   Q4_K_M / layer 25: 20.6538%</title></rect>
+<rect x="871" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 26: 11.9588%</title></rect>
+<rect x="897" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 27: 13.8178%</title></rect>
+<rect x="923" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 28: 19.4380%</title></rect>
+<rect x="949" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 29: 18.0055%</title></rect>
+<rect x="975" y="623" width="24" height="19" fill="#21838c"><title>QKV   /   Q4_K_M / layer 30: 22.1405%</title></rect>
+<rect x="1001" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 31: 17.8271%</title></rect>
+<rect x="1027" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 32: 15.9802%</title></rect>
+<rect x="1053" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 33: 17.9521%</title></rect>
+<rect x="1079" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 34: 15.4935%</title></rect>
+<rect x="1105" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 35: 17.7033%</title></rect>
+<rect x="1131" y="623" width="24" height="19" fill="#56aaad"><title>QKV   /   Q4_K_M / layer 36: 14.2568%</title></rect>
+<text x="38" y="659" font-size="14" font-weight="400">QKV   /   Q5_0</text>
+<rect x="221" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 1: 14.2903%</title></rect>
+<rect x="247" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 2: 11.0837%</title></rect>
+<rect x="273" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 3: 12.2022%</title></rect>
+<rect x="299" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 4: 11.7476%</title></rect>
+<rect x="325" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 5: 11.1283%</title></rect>
+<rect x="351" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 6: 13.2745%</title></rect>
+<rect x="377" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 7: 12.0125%</title></rect>
+<rect x="403" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 8: 11.4703%</title></rect>
+<rect x="429" y="644" width="24" height="19" fill="#84becb"><title>QKV   /   Q5_0 / layer 9: 9.3777%</title></rect>
+<rect x="455" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 10: 11.9499%</title></rect>
+<rect x="481" y="644" width="24" height="19" fill="#84becb"><title>QKV   /   Q5_0 / layer 11: 9.5501%</title></rect>
+<rect x="507" y="644" width="24" height="19" fill="#84becb"><title>QKV   /   Q5_0 / layer 12: 7.6543%</title></rect>
+<rect x="533" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 13: 13.2837%</title></rect>
+<rect x="559" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 14: 14.8303%</title></rect>
+<rect x="585" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 15: 18.5654%</title></rect>
+<rect x="611" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 16: 13.8321%</title></rect>
+<rect x="637" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 17: 12.2735%</title></rect>
+<rect x="663" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 18: 15.1856%</title></rect>
+<rect x="689" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 19: 12.5201%</title></rect>
+<rect x="715" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 20: 13.9145%</title></rect>
+<rect x="741" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 21: 16.7397%</title></rect>
+<rect x="767" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 22: 16.3055%</title></rect>
+<rect x="793" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 23: 15.1648%</title></rect>
+<rect x="819" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 24: 11.6152%</title></rect>
+<rect x="845" y="644" width="24" height="19" fill="#21838c"><title>QKV   /   Q5_0 / layer 25: 20.7472%</title></rect>
+<rect x="871" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 26: 12.1097%</title></rect>
+<rect x="897" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 27: 13.8483%</title></rect>
+<rect x="923" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 28: 19.2013%</title></rect>
+<rect x="949" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 29: 17.9642%</title></rect>
+<rect x="975" y="644" width="24" height="19" fill="#21838c"><title>QKV   /   Q5_0 / layer 30: 22.1037%</title></rect>
+<rect x="1001" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 31: 17.8123%</title></rect>
+<rect x="1027" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 32: 15.9635%</title></rect>
+<rect x="1053" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 33: 17.9160%</title></rect>
+<rect x="1079" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 34: 15.4717%</title></rect>
+<rect x="1105" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 35: 17.8171%</title></rect>
+<rect x="1131" y="644" width="24" height="19" fill="#56aaad"><title>QKV   /   Q5_0 / layer 36: 14.3454%</title></rect>
+<text x="38" y="686" font-size="14" font-weight="400">O   /   Q4_K_M</text>
+<rect x="221" y="671" width="24" height="19" fill="#21838c"><title>O   /   Q4_K_M / layer 1: 26.1079%</title></rect>
+<rect x="247" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 2: 13.3403%</title></rect>
+<rect x="273" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 3: 6.5253%</title></rect>
+<rect x="299" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 4: 7.4873%</title></rect>
+<rect x="325" y="671" width="24" height="19" fill="#aacee4"><title>O   /   Q4_K_M / layer 5: 4.6247%</title></rect>
+<rect x="351" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 6: 6.8451%</title></rect>
+<rect x="377" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 7: 7.7294%</title></rect>
+<rect x="403" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 8: 8.0013%</title></rect>
+<rect x="429" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 9: 9.7061%</title></rect>
+<rect x="455" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 10: 11.0193%</title></rect>
+<rect x="481" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 11: 10.6016%</title></rect>
+<rect x="507" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 12: 10.6200%</title></rect>
+<rect x="533" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 13: 12.5174%</title></rect>
+<rect x="559" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 14: 15.5667%</title></rect>
+<rect x="585" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 15: 11.2065%</title></rect>
+<rect x="611" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 16: 16.3453%</title></rect>
+<rect x="637" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 17: 13.1713%</title></rect>
+<rect x="663" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 18: 15.6250%</title></rect>
+<rect x="689" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 19: 15.7505%</title></rect>
+<rect x="715" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 20: 13.1322%</title></rect>
+<rect x="741" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 21: 17.4838%</title></rect>
+<rect x="767" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 22: 17.3441%</title></rect>
+<rect x="793" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 23: 10.0471%</title></rect>
+<rect x="819" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 24: 9.3687%</title></rect>
+<rect x="845" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 25: 12.0479%</title></rect>
+<rect x="871" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 26: 12.7705%</title></rect>
+<rect x="897" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 27: 13.3196%</title></rect>
+<rect x="923" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 28: 10.9391%</title></rect>
+<rect x="949" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 29: 9.7606%</title></rect>
+<rect x="975" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 30: 11.1430%</title></rect>
+<rect x="1001" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 31: 14.2023%</title></rect>
+<rect x="1027" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 32: 9.0638%</title></rect>
+<rect x="1053" y="671" width="24" height="19" fill="#84becb"><title>O   /   Q4_K_M / layer 33: 7.9615%</title></rect>
+<rect x="1079" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 34: 14.7099%</title></rect>
+<rect x="1105" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 35: 18.6465%</title></rect>
+<rect x="1131" y="671" width="24" height="19" fill="#56aaad"><title>O   /   Q4_K_M / layer 36: 13.8643%</title></rect>
+<text x="38" y="707" font-size="14" font-weight="400">O   /   Q5_0</text>
+<rect x="221" y="692" width="24" height="19" fill="#21838c"><title>O   /   Q5_0 / layer 1: 25.9888%</title></rect>
+<rect x="247" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 2: 13.2771%</title></rect>
+<rect x="273" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 3: 6.4969%</title></rect>
+<rect x="299" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 4: 7.4061%</title></rect>
+<rect x="325" y="692" width="24" height="19" fill="#aacee4"><title>O   /   Q5_0 / layer 5: 4.6447%</title></rect>
+<rect x="351" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 6: 6.6198%</title></rect>
+<rect x="377" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 7: 7.4852%</title></rect>
+<rect x="403" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 8: 7.7863%</title></rect>
+<rect x="429" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 9: 9.4558%</title></rect>
+<rect x="455" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 10: 10.7685%</title></rect>
+<rect x="481" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 11: 10.6755%</title></rect>
+<rect x="507" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 12: 10.4686%</title></rect>
+<rect x="533" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 13: 12.9114%</title></rect>
+<rect x="559" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 14: 15.5984%</title></rect>
+<rect x="585" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 15: 11.3717%</title></rect>
+<rect x="611" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 16: 16.4526%</title></rect>
+<rect x="637" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 17: 13.5470%</title></rect>
+<rect x="663" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 18: 15.7712%</title></rect>
+<rect x="689" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 19: 15.9246%</title></rect>
+<rect x="715" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 20: 13.6974%</title></rect>
+<rect x="741" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 21: 17.7139%</title></rect>
+<rect x="767" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 22: 17.3302%</title></rect>
+<rect x="793" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 23: 10.3946%</title></rect>
+<rect x="819" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 24: 9.5415%</title></rect>
+<rect x="845" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 25: 12.2620%</title></rect>
+<rect x="871" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 26: 12.9448%</title></rect>
+<rect x="897" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 27: 13.3815%</title></rect>
+<rect x="923" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 28: 11.2218%</title></rect>
+<rect x="949" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 29: 10.3857%</title></rect>
+<rect x="975" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 30: 11.7778%</title></rect>
+<rect x="1001" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 31: 14.2185%</title></rect>
+<rect x="1027" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 32: 9.0893%</title></rect>
+<rect x="1053" y="692" width="24" height="19" fill="#84becb"><title>O   /   Q5_0 / layer 33: 7.8911%</title></rect>
+<rect x="1079" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 34: 14.7008%</title></rect>
+<rect x="1105" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 35: 19.0741%</title></rect>
+<rect x="1131" y="692" width="24" height="19" fill="#56aaad"><title>O   /   Q5_0 / layer 36: 13.4900%</title></rect>
+<text x="38" y="734" font-size="14" font-weight="400">Gate + up   /   Q4_K_M</text>
+<rect x="221" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 1: 7.6104%</title></rect>
+<rect x="247" y="719" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q4_K_M / layer 2: 37.5324%</title></rect>
+<rect x="273" y="719" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q4_K_M / layer 3: 31.0960%</title></rect>
+<rect x="299" y="719" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q4_K_M / layer 4: 27.6063%</title></rect>
+<rect x="325" y="719" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q4_K_M / layer 5: 24.7226%</title></rect>
+<rect x="351" y="719" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q4_K_M / layer 6: 23.6127%</title></rect>
+<rect x="377" y="719" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q4_K_M / layer 7: 3.1032%</title></rect>
+<rect x="403" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 8: 8.6315%</title></rect>
+<rect x="429" y="719" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q4_K_M / layer 9: 4.7017%</title></rect>
+<rect x="455" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 10: 5.2261%</title></rect>
+<rect x="481" y="719" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q4_K_M / layer 11: 4.7014%</title></rect>
+<rect x="507" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 12: 5.1755%</title></rect>
+<rect x="533" y="719" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q4_K_M / layer 13: 4.9319%</title></rect>
+<rect x="559" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 14: 5.7043%</title></rect>
+<rect x="585" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 15: 7.5459%</title></rect>
+<rect x="611" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 16: 7.2148%</title></rect>
+<rect x="637" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 17: 8.9908%</title></rect>
+<rect x="663" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 18: 6.8293%</title></rect>
+<rect x="689" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 19: 7.5437%</title></rect>
+<rect x="715" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 20: 7.9657%</title></rect>
+<rect x="741" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 21: 7.9480%</title></rect>
+<rect x="767" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 22: 8.1407%</title></rect>
+<rect x="793" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 23: 9.7251%</title></rect>
+<rect x="819" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 24: 8.6329%</title></rect>
+<rect x="845" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 25: 8.7021%</title></rect>
+<rect x="871" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 26: 7.9673%</title></rect>
+<rect x="897" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 27: 9.1537%</title></rect>
+<rect x="923" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 28: 8.8643%</title></rect>
+<rect x="949" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 29: 7.6001%</title></rect>
+<rect x="975" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 30: 7.2000%</title></rect>
+<rect x="1001" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 31: 7.6609%</title></rect>
+<rect x="1027" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 32: 7.5296%</title></rect>
+<rect x="1053" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 33: 7.0358%</title></rect>
+<rect x="1079" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 34: 9.1893%</title></rect>
+<rect x="1105" y="719" width="24" height="19" fill="#56aaad"><title>Gate + up   /   Q4_K_M / layer 35: 10.1958%</title></rect>
+<rect x="1131" y="719" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q4_K_M / layer 36: 5.4870%</title></rect>
+<text x="38" y="755" font-size="14" font-weight="400">Gate + up   /   Q5_0</text>
+<rect x="221" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 1: 7.6859%</title></rect>
+<rect x="247" y="740" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q5_0 / layer 2: 37.6165%</title></rect>
+<rect x="273" y="740" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q5_0 / layer 3: 31.1994%</title></rect>
+<rect x="299" y="740" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q5_0 / layer 4: 27.6099%</title></rect>
+<rect x="325" y="740" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q5_0 / layer 5: 24.7735%</title></rect>
+<rect x="351" y="740" width="24" height="19" fill="#21838c"><title>Gate + up   /   Q5_0 / layer 6: 23.5504%</title></rect>
+<rect x="377" y="740" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q5_0 / layer 7: 3.0921%</title></rect>
+<rect x="403" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 8: 8.5662%</title></rect>
+<rect x="429" y="740" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q5_0 / layer 9: 4.6940%</title></rect>
+<rect x="455" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 10: 5.2279%</title></rect>
+<rect x="481" y="740" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q5_0 / layer 11: 4.7155%</title></rect>
+<rect x="507" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 12: 5.1790%</title></rect>
+<rect x="533" y="740" width="24" height="19" fill="#aacee4"><title>Gate + up   /   Q5_0 / layer 13: 4.9484%</title></rect>
+<rect x="559" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 14: 5.7244%</title></rect>
+<rect x="585" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 15: 7.5819%</title></rect>
+<rect x="611" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 16: 7.2487%</title></rect>
+<rect x="637" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 17: 9.0774%</title></rect>
+<rect x="663" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 18: 6.8381%</title></rect>
+<rect x="689" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 19: 7.5684%</title></rect>
+<rect x="715" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 20: 7.9908%</title></rect>
+<rect x="741" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 21: 7.9628%</title></rect>
+<rect x="767" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 22: 8.1623%</title></rect>
+<rect x="793" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 23: 9.7729%</title></rect>
+<rect x="819" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 24: 8.6634%</title></rect>
+<rect x="845" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 25: 8.7224%</title></rect>
+<rect x="871" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 26: 7.9891%</title></rect>
+<rect x="897" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 27: 9.1826%</title></rect>
+<rect x="923" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 28: 8.9056%</title></rect>
+<rect x="949" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 29: 7.6264%</title></rect>
+<rect x="975" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 30: 7.2078%</title></rect>
+<rect x="1001" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 31: 7.7304%</title></rect>
+<rect x="1027" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 32: 7.5663%</title></rect>
+<rect x="1053" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 33: 7.0536%</title></rect>
+<rect x="1079" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 34: 9.0895%</title></rect>
+<rect x="1105" y="740" width="24" height="19" fill="#56aaad"><title>Gate + up   /   Q5_0 / layer 35: 10.2128%</title></rect>
+<rect x="1131" y="740" width="24" height="19" fill="#84becb"><title>Gate + up   /   Q5_0 / layer 36: 5.3264%</title></rect>
+<text x="38" y="782" font-size="14" font-weight="400">Down   /   Q4_K_M</text>
+<rect x="221" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 1: 4.8542%</title></rect>
+<rect x="247" y="767" width="24" height="19" fill="#84becb"><title>Down   /   Q4_K_M / layer 2: 7.5602%</title></rect>
+<rect x="273" y="767" width="24" height="19" fill="#84becb"><title>Down   /   Q4_K_M / layer 3: 5.9230%</title></rect>
+<rect x="299" y="767" width="24" height="19" fill="#84becb"><title>Down   /   Q4_K_M / layer 4: 7.1152%</title></rect>
+<rect x="325" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 5: 3.3492%</title></rect>
+<rect x="351" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 6: 2.9875%</title></rect>
+<rect x="377" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 7: 2.2119%</title></rect>
+<rect x="403" y="767" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q4_K_M / layer 8: 0.7871%</title></rect>
+<rect x="429" y="767" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q4_K_M / layer 9: 0.4723%</title></rect>
+<rect x="455" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 10: 1.2717%</title></rect>
+<rect x="481" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 11: 2.3781%</title></rect>
+<rect x="507" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 12: 1.2563%</title></rect>
+<rect x="533" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 13: 2.3676%</title></rect>
+<rect x="559" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 14: 1.8433%</title></rect>
+<rect x="585" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 15: 2.1213%</title></rect>
+<rect x="611" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 16: 2.5098%</title></rect>
+<rect x="637" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 17: 1.1265%</title></rect>
+<rect x="663" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 18: 2.3270%</title></rect>
+<rect x="689" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 19: 2.8937%</title></rect>
+<rect x="715" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 20: 2.0429%</title></rect>
+<rect x="741" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 21: 2.4221%</title></rect>
+<rect x="767" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 22: 1.2579%</title></rect>
+<rect x="793" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 23: 1.7775%</title></rect>
+<rect x="819" y="767" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q4_K_M / layer 24: 0.6607%</title></rect>
+<rect x="845" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 25: 2.1299%</title></rect>
+<rect x="871" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 26: 1.3289%</title></rect>
+<rect x="897" y="767" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q4_K_M / layer 27: 0.8225%</title></rect>
+<rect x="923" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 28: 1.6905%</title></rect>
+<rect x="949" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 29: 1.5197%</title></rect>
+<rect x="975" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 30: 2.3813%</title></rect>
+<rect x="1001" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 31: 1.7157%</title></rect>
+<rect x="1027" y="767" width="24" height="19" fill="#ceddea"><title>Down   /   Q4_K_M / layer 32: 2.0811%</title></rect>
+<rect x="1053" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 33: 2.5216%</title></rect>
+<rect x="1079" y="767" width="24" height="19" fill="#aacee4"><title>Down   /   Q4_K_M / layer 34: 4.5622%</title></rect>
+<rect x="1105" y="767" width="24" height="19" fill="#84becb"><title>Down   /   Q4_K_M / layer 35: 5.0608%</title></rect>
+<rect x="1131" y="767" width="24" height="19" fill="#56aaad"><title>Down   /   Q4_K_M / layer 36: 13.9152%</title></rect>
+<text x="38" y="803" font-size="14" font-weight="400">Down   /   Q5_0</text>
+<rect x="221" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 1: 4.8750%</title></rect>
+<rect x="247" y="788" width="24" height="19" fill="#84becb"><title>Down   /   Q5_0 / layer 2: 7.5716%</title></rect>
+<rect x="273" y="788" width="24" height="19" fill="#84becb"><title>Down   /   Q5_0 / layer 3: 6.3446%</title></rect>
+<rect x="299" y="788" width="24" height="19" fill="#84becb"><title>Down   /   Q5_0 / layer 4: 6.9992%</title></rect>
+<rect x="325" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 5: 3.3762%</title></rect>
+<rect x="351" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 6: 3.0695%</title></rect>
+<rect x="377" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 7: 2.0498%</title></rect>
+<rect x="403" y="788" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q5_0 / layer 8: 0.7556%</title></rect>
+<rect x="429" y="788" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q5_0 / layer 9: 0.5482%</title></rect>
+<rect x="455" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 10: 1.2518%</title></rect>
+<rect x="481" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 11: 2.3434%</title></rect>
+<rect x="507" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 12: 1.2949%</title></rect>
+<rect x="533" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 13: 2.3958%</title></rect>
+<rect x="559" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 14: 1.8532%</title></rect>
+<rect x="585" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 15: 2.2594%</title></rect>
+<rect x="611" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 16: 2.5240%</title></rect>
+<rect x="637" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 17: 1.1111%</title></rect>
+<rect x="663" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 18: 2.2297%</title></rect>
+<rect x="689" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 19: 2.9545%</title></rect>
+<rect x="715" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 20: 1.9651%</title></rect>
+<rect x="741" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 21: 2.5118%</title></rect>
+<rect x="767" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 22: 1.2853%</title></rect>
+<rect x="793" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 23: 1.8555%</title></rect>
+<rect x="819" y="788" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q5_0 / layer 24: 0.4292%</title></rect>
+<rect x="845" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 25: 2.1512%</title></rect>
+<rect x="871" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 26: 1.2663%</title></rect>
+<rect x="897" y="788" width="24" height="19" fill="#dfe6ec"><title>Down   /   Q5_0 / layer 27: 0.7804%</title></rect>
+<rect x="923" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 28: 1.7306%</title></rect>
+<rect x="949" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 29: 1.5438%</title></rect>
+<rect x="975" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 30: 2.3659%</title></rect>
+<rect x="1001" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 31: 1.7513%</title></rect>
+<rect x="1027" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 32: 2.0384%</title></rect>
+<rect x="1053" y="788" width="24" height="19" fill="#ceddea"><title>Down   /   Q5_0 / layer 33: 2.4725%</title></rect>
+<rect x="1079" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 34: 4.5418%</title></rect>
+<rect x="1105" y="788" width="24" height="19" fill="#aacee4"><title>Down   /   Q5_0 / layer 35: 4.9882%</title></rect>
+<rect x="1131" y="788" width="24" height="19" fill="#56aaad"><title>Down   /   Q5_0 / layer 36: 14.0228%</title></rect>
+<text x="38" y="835" font-size="14" font-weight="400">Q, K and V share an input; gate and up share another. Attention output and down use layer-local coordinates.</text>
+<text x="38" y="877" font-size="19" font-weight="700">03    Gate/up pairs passing the zero test with the true group peak supplied</text>
+<text x="225" y="902" font-size="12" font-weight="400">1</text>
+<text x="251" y="902" font-size="12" font-weight="400">2</text>
+<text x="277" y="902" font-size="12" font-weight="400">3</text>
+<text x="303" y="902" font-size="12" font-weight="400">4</text>
+<text x="329" y="902" font-size="12" font-weight="400">5</text>
+<text x="355" y="902" font-size="12" font-weight="400">6</text>
+<text x="381" y="902" font-size="12" font-weight="400">7</text>
+<text x="407" y="902" font-size="12" font-weight="400">8</text>
+<text x="433" y="902" font-size="12" font-weight="400">9</text>
+<text x="459" y="902" font-size="12" font-weight="400">10</text>
+<text x="485" y="902" font-size="12" font-weight="400">11</text>
+<text x="511" y="902" font-size="12" font-weight="400">12</text>
+<text x="537" y="902" font-size="12" font-weight="400">13</text>
+<text x="563" y="902" font-size="12" font-weight="400">14</text>
+<text x="589" y="902" font-size="12" font-weight="400">15</text>
+<text x="615" y="902" font-size="12" font-weight="400">16</text>
+<text x="641" y="902" font-size="12" font-weight="400">17</text>
+<text x="667" y="902" font-size="12" font-weight="400">18</text>
+<text x="693" y="902" font-size="12" font-weight="400">19</text>
+<text x="719" y="902" font-size="12" font-weight="400">20</text>
+<text x="745" y="902" font-size="12" font-weight="400">21</text>
+<text x="771" y="902" font-size="12" font-weight="400">22</text>
+<text x="797" y="902" font-size="12" font-weight="400">23</text>
+<text x="823" y="902" font-size="12" font-weight="400">24</text>
+<text x="849" y="902" font-size="12" font-weight="400">25</text>
+<text x="875" y="902" font-size="12" font-weight="400">26</text>
+<text x="901" y="902" font-size="12" font-weight="400">27</text>
+<text x="927" y="902" font-size="12" font-weight="400">28</text>
+<text x="953" y="902" font-size="12" font-weight="400">29</text>
+<text x="979" y="902" font-size="12" font-weight="400">30</text>
+<text x="1005" y="902" font-size="12" font-weight="400">31</text>
+<text x="1031" y="902" font-size="12" font-weight="400">32</text>
+<text x="1057" y="902" font-size="12" font-weight="400">33</text>
+<text x="1083" y="902" font-size="12" font-weight="400">34</text>
+<text x="1109" y="902" font-size="12" font-weight="400">35</text>
+<text x="1135" y="902" font-size="12" font-weight="400">36</text>
+<text x="38" y="927" font-size="14" font-weight="400">32 cols   /   Q4_K_M</text>
+<rect x="221" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 1: 0.0000%</title></rect>
+<rect x="247" y="912" width="24" height="19" fill="#ceddea"><title>32 cols   /   Q4_K_M / layer 2: 2.0565%</title></rect>
+<rect x="273" y="912" width="24" height="19" fill="#56aaad"><title>32 cols   /   Q4_K_M / layer 3: 14.6181%</title></rect>
+<rect x="299" y="912" width="24" height="19" fill="#84becb"><title>32 cols   /   Q4_K_M / layer 4: 9.1200%</title></rect>
+<rect x="325" y="912" width="24" height="19" fill="#dfe6ec"><title>32 cols   /   Q4_K_M / layer 5: 0.0067%</title></rect>
+<rect x="351" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 6: 0.0000%</title></rect>
+<rect x="377" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 7: 0.0000%</title></rect>
+<rect x="403" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 8: 0.0000%</title></rect>
+<rect x="429" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 9: 0.0000%</title></rect>
+<rect x="455" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 10: 0.0000%</title></rect>
+<rect x="481" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 11: 0.0000%</title></rect>
+<rect x="507" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 12: 0.0000%</title></rect>
+<rect x="533" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 13: 0.0000%</title></rect>
+<rect x="559" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 14: 0.0000%</title></rect>
+<rect x="585" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 15: 0.0000%</title></rect>
+<rect x="611" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 16: 0.0000%</title></rect>
+<rect x="637" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 17: 0.0000%</title></rect>
+<rect x="663" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 18: 0.0000%</title></rect>
+<rect x="689" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 19: 0.0000%</title></rect>
+<rect x="715" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 20: 0.0000%</title></rect>
+<rect x="741" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 21: 0.0000%</title></rect>
+<rect x="767" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 22: 0.0000%</title></rect>
+<rect x="793" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 23: 0.0000%</title></rect>
+<rect x="819" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 24: 0.0000%</title></rect>
+<rect x="845" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 25: 0.0000%</title></rect>
+<rect x="871" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 26: 0.0000%</title></rect>
+<rect x="897" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 27: 0.0000%</title></rect>
+<rect x="923" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 28: 0.0000%</title></rect>
+<rect x="949" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 29: 0.0000%</title></rect>
+<rect x="975" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 30: 0.0000%</title></rect>
+<rect x="1001" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 31: 0.0000%</title></rect>
+<rect x="1027" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 32: 0.0000%</title></rect>
+<rect x="1053" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 33: 0.0000%</title></rect>
+<rect x="1079" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 34: 0.0000%</title></rect>
+<rect x="1105" y="912" width="24" height="19" fill="#fff"><title>32 cols   /   Q4_K_M / layer 35: 0.0000%</title></rect>
+<rect x="1131" y="912" width="24" height="19" fill="#dfe6ec"><title>32 cols   /   Q4_K_M / layer 36: 0.0062%</title></rect>
+<text x="38" y="948" font-size="14" font-weight="400">32 cols   /   Q5_0</text>
+<rect x="221" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 1: 0.0000%</title></rect>
+<rect x="247" y="933" width="24" height="19" fill="#ceddea"><title>32 cols   /   Q5_0 / layer 2: 2.2286%</title></rect>
+<rect x="273" y="933" width="24" height="19" fill="#56aaad"><title>32 cols   /   Q5_0 / layer 3: 19.0746%</title></rect>
+<rect x="299" y="933" width="24" height="19" fill="#56aaad"><title>32 cols   /   Q5_0 / layer 4: 10.8324%</title></rect>
+<rect x="325" y="933" width="24" height="19" fill="#dfe6ec"><title>32 cols   /   Q5_0 / layer 5: 0.0075%</title></rect>
+<rect x="351" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 6: 0.0000%</title></rect>
+<rect x="377" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 7: 0.0000%</title></rect>
+<rect x="403" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 8: 0.0000%</title></rect>
+<rect x="429" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 9: 0.0000%</title></rect>
+<rect x="455" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 10: 0.0000%</title></rect>
+<rect x="481" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 11: 0.0000%</title></rect>
+<rect x="507" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 12: 0.0000%</title></rect>
+<rect x="533" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 13: 0.0000%</title></rect>
+<rect x="559" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 14: 0.0000%</title></rect>
+<rect x="585" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 15: 0.0000%</title></rect>
+<rect x="611" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 16: 0.0000%</title></rect>
+<rect x="637" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 17: 0.0000%</title></rect>
+<rect x="663" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 18: 0.0000%</title></rect>
+<rect x="689" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 19: 0.0000%</title></rect>
+<rect x="715" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 20: 0.0000%</title></rect>
+<rect x="741" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 21: 0.0000%</title></rect>
+<rect x="767" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 22: 0.0000%</title></rect>
+<rect x="793" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 23: 0.0000%</title></rect>
+<rect x="819" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 24: 0.0000%</title></rect>
+<rect x="845" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 25: 0.0000%</title></rect>
+<rect x="871" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 26: 0.0000%</title></rect>
+<rect x="897" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 27: 0.0000%</title></rect>
+<rect x="923" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 28: 0.0000%</title></rect>
+<rect x="949" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 29: 0.0000%</title></rect>
+<rect x="975" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 30: 0.0000%</title></rect>
+<rect x="1001" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 31: 0.0000%</title></rect>
+<rect x="1027" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 32: 0.0000%</title></rect>
+<rect x="1053" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 33: 0.0000%</title></rect>
+<rect x="1079" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 34: 0.0000%</title></rect>
+<rect x="1105" y="933" width="24" height="19" fill="#fff"><title>32 cols   /   Q5_0 / layer 35: 0.0000%</title></rect>
+<rect x="1131" y="933" width="24" height="19" fill="#dfe6ec"><title>32 cols   /   Q5_0 / layer 36: 0.0065%</title></rect>
+<text x="38" y="975" font-size="14" font-weight="400">128 cols   /   Q4_K_M</text>
+<rect x="221" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 1: 0.0000%</title></rect>
+<rect x="247" y="960" width="24" height="19" fill="#aacee4"><title>128 cols   /   Q4_K_M / layer 2: 2.8298%</title></rect>
+<rect x="273" y="960" width="24" height="19" fill="#56aaad"><title>128 cols   /   Q4_K_M / layer 3: 19.1953%</title></rect>
+<rect x="299" y="960" width="24" height="19" fill="#56aaad"><title>128 cols   /   Q4_K_M / layer 4: 12.3364%</title></rect>
+<rect x="325" y="960" width="24" height="19" fill="#dfe6ec"><title>128 cols   /   Q4_K_M / layer 5: 0.0232%</title></rect>
+<rect x="351" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 6: 0.0000%</title></rect>
+<rect x="377" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 7: 0.0000%</title></rect>
+<rect x="403" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 8: 0.0000%</title></rect>
+<rect x="429" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 9: 0.0000%</title></rect>
+<rect x="455" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 10: 0.0000%</title></rect>
+<rect x="481" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 11: 0.0000%</title></rect>
+<rect x="507" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 12: 0.0000%</title></rect>
+<rect x="533" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 13: 0.0000%</title></rect>
+<rect x="559" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 14: 0.0000%</title></rect>
+<rect x="585" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 15: 0.0000%</title></rect>
+<rect x="611" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 16: 0.0000%</title></rect>
+<rect x="637" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 17: 0.0000%</title></rect>
+<rect x="663" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 18: 0.0000%</title></rect>
+<rect x="689" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 19: 0.0000%</title></rect>
+<rect x="715" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 20: 0.0000%</title></rect>
+<rect x="741" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 21: 0.0000%</title></rect>
+<rect x="767" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 22: 0.0000%</title></rect>
+<rect x="793" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 23: 0.0000%</title></rect>
+<rect x="819" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 24: 0.0000%</title></rect>
+<rect x="845" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 25: 0.0000%</title></rect>
+<rect x="871" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 26: 0.0000%</title></rect>
+<rect x="897" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 27: 0.0000%</title></rect>
+<rect x="923" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 28: 0.0000%</title></rect>
+<rect x="949" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 29: 0.0000%</title></rect>
+<rect x="975" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 30: 0.0000%</title></rect>
+<rect x="1001" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 31: 0.0000%</title></rect>
+<rect x="1027" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 32: 0.0000%</title></rect>
+<rect x="1053" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 33: 0.0000%</title></rect>
+<rect x="1079" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 34: 0.0000%</title></rect>
+<rect x="1105" y="960" width="24" height="19" fill="#fff"><title>128 cols   /   Q4_K_M / layer 35: 0.0000%</title></rect>
+<rect x="1131" y="960" width="24" height="19" fill="#dfe6ec"><title>128 cols   /   Q4_K_M / layer 36: 0.0128%</title></rect>
+<text x="38" y="996" font-size="14" font-weight="400">128 cols   /   Q5_0</text>
+<rect x="221" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 1: 0.0000%</title></rect>
+<rect x="247" y="981" width="24" height="19" fill="#aacee4"><title>128 cols   /   Q5_0 / layer 2: 3.1669%</title></rect>
+<rect x="273" y="981" width="24" height="19" fill="#21838c"><title>128 cols   /   Q5_0 / layer 3: 25.2388%</title></rect>
+<rect x="299" y="981" width="24" height="19" fill="#56aaad"><title>128 cols   /   Q5_0 / layer 4: 15.0055%</title></rect>
+<rect x="325" y="981" width="24" height="19" fill="#dfe6ec"><title>128 cols   /   Q5_0 / layer 5: 0.0240%</title></rect>
+<rect x="351" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 6: 0.0000%</title></rect>
+<rect x="377" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 7: 0.0000%</title></rect>
+<rect x="403" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 8: 0.0000%</title></rect>
+<rect x="429" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 9: 0.0000%</title></rect>
+<rect x="455" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 10: 0.0000%</title></rect>
+<rect x="481" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 11: 0.0000%</title></rect>
+<rect x="507" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 12: 0.0000%</title></rect>
+<rect x="533" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 13: 0.0000%</title></rect>
+<rect x="559" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 14: 0.0000%</title></rect>
+<rect x="585" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 15: 0.0000%</title></rect>
+<rect x="611" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 16: 0.0000%</title></rect>
+<rect x="637" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 17: 0.0000%</title></rect>
+<rect x="663" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 18: 0.0000%</title></rect>
+<rect x="689" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 19: 0.0000%</title></rect>
+<rect x="715" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 20: 0.0000%</title></rect>
+<rect x="741" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 21: 0.0000%</title></rect>
+<rect x="767" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 22: 0.0000%</title></rect>
+<rect x="793" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 23: 0.0000%</title></rect>
+<rect x="819" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 24: 0.0000%</title></rect>
+<rect x="845" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 25: 0.0000%</title></rect>
+<rect x="871" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 26: 0.0000%</title></rect>
+<rect x="897" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 27: 0.0000%</title></rect>
+<rect x="923" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 28: 0.0000%</title></rect>
+<rect x="949" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 29: 0.0000%</title></rect>
+<rect x="975" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 30: 0.0000%</title></rect>
+<rect x="1001" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 31: 0.0000%</title></rect>
+<rect x="1027" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 32: 0.0000%</title></rect>
+<rect x="1053" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 33: 0.0000%</title></rect>
+<rect x="1079" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 34: 0.0000%</title></rect>
+<rect x="1105" y="981" width="24" height="19" fill="#fff"><title>128 cols   /   Q5_0 / layer 35: 0.0000%</title></rect>
+<rect x="1131" y="981" width="24" height="19" fill="#dfe6ec"><title>128 cols   /   Q5_0 / layer 36: 0.0135%</title></rect>
+<text x="38" y="1028" font-size="14" font-weight="400">Offline diagnostic: every row is eligible. Runtime must also compute anchors, bounds and fallback rows.</text>
+<text x="38" y="1075" font-size="19" font-weight="700">04    Vocabulary projection</text>
+<text x="38" y="1107" font-size="14" font-weight="400">Q4_K_M    /    weight 2.01%      input 59.17%      rows ruled out with known winner: 5,906,077 of 541,347,968</text>
+<text x="38" y="1131" font-size="14" font-weight="400">Q5_0    /    weight 2.01%      input 59.20%      rows ruled out with known winner: 5,897,486 of 541,347,968</text>
+<text x="38" y="1176" font-size="15" font-weight="700">Most frequent Q4 input coordinates across 72 residual-stream sites (zero-based ID : appearances)</text>
+<text x="38" y="1208" font-size="14" font-weight="400">994 : 58      822 : 56      233 : 54      2276 : 54      3010 : 53      3666 : 52      3828 : 49      2624 : 46      1214 : 44</text>
+</g></svg>

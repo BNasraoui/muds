@@ -1,0 +1,122 @@
+[
+  {
+    "phase": "fresh",
+    "ms": 241.183743,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 12.600825,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.201735,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 242.075059,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 9.995914,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.170789,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 242.660076,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 9.96714,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.1762,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 245.668978,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 9.95607,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.140307,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  },
+  {
+    "phase": "fresh",
+    "ms": 242.792863,
+    "cached": false,
+    "prompt": 512,
+    "reused": 0,
+    "text": " dog"
+  },
+  {
+    "phase": "suffix",
+    "ms": 9.955023,
+    "cached": false,
+    "prompt": 512,
+    "reused": 505,
+    "text": " cow"
+  },
+  {
+    "phase": "repeat",
+    "ms": 0.13928,
+    "cached": true,
+    "prompt": 512,
+    "reused": 512,
+    "text": " dog"
+  }
+]

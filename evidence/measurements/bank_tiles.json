@@ -1,0 +1,4170 @@
+[
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 64,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      2321.6640625,
+      2368.447998046875,
+      2383.61181640625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      1788.6639404296875,
+      1791.587890625,
+      1821.760009765625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1798.27197265625,
+      1797.8880615234375,
+      1797.1199951171875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      2131.968017578125,
+      2116.06787109375,
+      2117.18017578125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1942.77197265625,
+      1943.4239501953125,
+      1933.43994140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      1886.592041015625,
+      1887.5679931640625,
+      1887.8719482421875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1689.4320068359375,
+      1689.2879638671875,
+      1689.028076171875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1860.4119873046875,
+      1866.595947265625,
+      1863.5360107421875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1696.76806640625,
+      1700.8599853515625,
+      1692.031982421875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1725.944091796875,
+      1728.3800048828125,
+      1725.5479736328125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1608.0640869140625,
+      1612.5439453125,
+      1614.1519775390625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1822.028076171875,
+      1822.4639892578125,
+      1822.6640625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1723.0040283203125,
+      1722.6239013671875,
+      1723.008056640625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      2187.2080078125,
+      2186.9599609375,
+      2185.856201171875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      2167.16796875,
+      2167.419921875,
+      2157.820068359375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      2041.176025390625,
+      2039.1400146484375,
+      2040.028076171875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      2009.1519775390625,
+      2009.2000732421875,
+      2008.1639404296875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      1860.5679931640625,
+      1860.471923828125,
+      1860.7239990234375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      1848.447998046875,
+      1848.6640625,
+      1848.320068359375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      2015.8719482421875,
+      2021.4600830078125,
+      2037.47607421875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      2034.6241455078125,
+      2034.944091796875,
+      2034.5439453125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      2177.7919921875,
+      2176.384033203125,
+      2177.504150390625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      2123.267822265625,
+      2122.9638671875,
+      2105.47216796875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      1934.3359375,
+      1935.1839599609375,
+      1934.8079833984375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      1870.719970703125,
+      1870.31201171875,
+      1870.968017578125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      2388.087890625,
+      2341.760009765625,
+      2370.424072265625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      2175.744140625,
+      2176.239990234375,
+      2175.316162109375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      2398.3359375,
+      2397.823974609375,
+      2397.252197265625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      2237.7998046875,
+      2237.152099609375,
+      2237.696044921875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      2710.635986328125,
+      2710.088134765625,
+      2710.975830078125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      2237.56787109375,
+      2214.656005859375,
+      2243.6640625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      2996.328125,
+      2999.656005859375,
+      2996.736083984375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2841.72802734375,
+      2745.72802734375,
+      2747.13623046875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      2561.1279296875,
+      2562.176025390625,
+      2593.280029296875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      2492.907958984375,
+      2454.739990234375,
+      2430.7119140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      3087.488037109375,
+      3086.9560546875,
+      3086.847900390625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      3067.39208984375,
+      3033.535888671875,
+      3018.968017578125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 64,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      1261.6719970703125,
+      1262.583984375,
+      1256.0640869140625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      867.83203125,
+      867.0679931640625,
+      867.135986328125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      828.9240112304688,
+      838.9119873046875,
+      859.6480102539062
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      958.7160034179688,
+      973.9519653320312,
+      997.1199951171875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      900.7359619140625,
+      900.864013671875,
+      899.8359985351562
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      934.6439819335938,
+      934.9120483398438,
+      934.9120483398438
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      875.7760009765625,
+      875.115966796875,
+      875.2639770507812
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      889.8519897460938,
+      889.72802734375,
+      891.1320190429688
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      881.3719482421875,
+      872.5759887695312,
+      871.552001953125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      861.2520141601562,
+      858.6239624023438,
+      861.4400024414062
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      792.0640258789062,
+      791.6799926757812,
+      792.947998046875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      885.760009765625,
+      860.0320434570312,
+      858.3560180664062
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      857.2880249023438,
+      856.447998046875,
+      857.6599731445312
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      972.927978515625,
+      973.1480102539062,
+      973.0399780273438
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      967.4119873046875,
+      967.2960205078125,
+      966.656005859375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      920.3159790039062,
+      921.0240478515625,
+      920.9600219726562
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      908.02001953125,
+      908.219970703125,
+      907.760009765625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      926.0800170898438,
+      927.8720092773438,
+      926.7200317382812
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      887.156005859375,
+      886.3999633789062,
+      888.3800048828125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      927.6160278320312,
+      927.583984375,
+      927.7439575195312
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      910.9760131835938,
+      912.7560424804688,
+      912.3479614257812
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      995.6640014648438,
+      994.9320068359375,
+      995.66796875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      959.9559936523438,
+      960.7680053710938,
+      961.02001953125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      937.0880126953125,
+      937.3040161132812,
+      936.9599609375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      896.6400146484375,
+      893.5679931640625,
+      888.447998046875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      1148.7879638671875,
+      1148.416015625,
+      1147.904052734375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      1040.3759765625,
+      1040.2559814453125,
+      1039.4879150390625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      1178.239990234375,
+      1177.343994140625,
+      1177.719970703125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      1069.1719970703125,
+      1069.31201171875,
+      1069.1839599609375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      1216.3759765625,
+      1216.0,
+      1216.6400146484375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      1105.988037109375,
+      1106.4320068359375,
+      1106.4959716796875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1513.8280029296875,
+      1514.488037109375,
+      1513.968017578125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "shift_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1508.72802734375,
+      1510.9119873046875,
+      1510.0159912109375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1309.823974609375,
+      1315.199951171875,
+      1309.135986328125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "sign_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1282.27197265625,
+      1273.8560791015625,
+      1233.243896484375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1849.5999755859375,
+      1849.4720458984375,
+      1849.343994140625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 64,
+      "name": "part_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1856.2559814453125,
+      1854.7999267578125,
+      1855.60400390625
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 8,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      428.37200927734375,
+      420.5799865722656,
+      417.1319885253906
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      343.9360046386719,
+      343.8079833984375,
+      343.76800537109375
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      345.33599853515625,
+      344.1280212402344,
+      344.6520080566406
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      347.2080078125,
+      347.26397705078125,
+      347.5199890136719
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      350.08001708984375,
+      350.16400146484375,
+      349.0400085449219
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      338.55999755859375,
+      339.7920227050781,
+      339.0480041503906
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      340.447998046875,
+      340.447998046875,
+      341.63201904296875
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      435.5719909667969,
+      402.55999755859375,
+      421.6319885253906
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      421.49200439453125,
+      424.32000732421875,
+      424.32000732421875
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      387.0360107421875,
+      390.9119873046875,
+      391.0400085449219
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      417.02398681640625,
+      381.44000244140625,
+      378.6919860839844
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      408.8320007324219,
+      396.5320129394531,
+      419.26397705078125
+    ]
+  },
+  {
+    "checked": 196608,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      403.39599609375,
+      401.7640075683594,
+      388.38800048828125
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 8,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      235.98001098632812,
+      234.8400115966797,
+      236.03199768066406
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      187.39199829101562,
+      188.40399169921875,
+      187.49600219726562
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      190.41600036621094,
+      190.17599487304688,
+      188.6479949951172
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      187.6479949951172,
+      186.8800048828125,
+      187.21200561523438
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      188.16000366210938,
+      188.16000366210938,
+      189.12799072265625
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      185.343994140625,
+      184.7639923095703,
+      186.24000549316406
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      187.38800048828125,
+      185.98399353027344,
+      187.2639923095703
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      234.11199951171875,
+      236.00399780273438,
+      233.98399353027344
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      237.82398986816406,
+      234.8800048828125,
+      234.46800231933594
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      210.66400146484375,
+      210.39999389648438,
+      211.1959991455078
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      210.0439910888672,
+      210.94000244140625,
+      212.36399841308594
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      225.4080047607422,
+      224.89599609375,
+      225.5
+    ]
+  },
+  {
+    "checked": 32768,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 8,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      227.64801025390625,
+      225.7239990234375,
+      227.71200561523438
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 4,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      329.7279968261719,
+      329.7279968261719,
+      329.21600341796875
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      332.1360168457031,
+      331.7760009765625,
+      330.8480224609375
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      332.76800537109375,
+      332.2879943847656,
+      331.8719787597656
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      330.7519836425781,
+      330.572021484375,
+      330.583984375
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      330.70001220703125,
+      331.135986328125,
+      330.4960021972656
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      328.447998046875,
+      328.57598876953125,
+      328.6440124511719
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      329.156005859375,
+      329.9840087890625,
+      329.052001953125
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      326.1199951171875,
+      325.760009765625,
+      325.760009765625
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      326.1440124511719,
+      326.23199462890625,
+      326.0160217285156
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      328.447998046875,
+      328.0119934082031,
+      328.0639953613281
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      331.1319885253906,
+      328.57598876953125,
+      328.9319763183594
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      326.52801513671875,
+      326.5159912109375,
+      326.4000244140625
+    ]
+  },
+  {
+    "checked": 98304,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      327.1679992675781,
+      327.1600036621094,
+      327.1239929199219
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 4,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      174.59201049804688,
+      174.66400146484375,
+      174.8040008544922
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      171.0080108642578,
+      171.37600708007812,
+      171.90399169921875
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      172.6719970703125,
+      172.53201293945312,
+      171.7760009765625
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      170.7519989013672,
+      171.09201049804688,
+      171.0760040283203
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      170.7519989013672,
+      171.4600067138672,
+      170.62400817871094
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      170.24000549316406,
+      169.73599243164062,
+      169.8280029296875
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      170.18798828125,
+      170.22799682617188,
+      169.98399353027344
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      171.0080108642578,
+      170.59600830078125,
+      170.5919952392578
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      171.7760009765625,
+      171.0080108642578,
+      171.2639923095703
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      174.45599365234375,
+      174.58399963378906,
+      173.6959991455078
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      174.97601318359375,
+      175.4879913330078,
+      174.9320068359375
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      174.3000030517578,
+      174.2080078125,
+      173.27999877929688
+    ]
+  },
+  {
+    "checked": 16384,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 4,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      174.33599853515625,
+      174.9639892578125,
+      174.44000244140625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 16,
+      "name": "dense",
+      "r": 4,
+      "slot": 2,
+      "t": 8
+    },
+    "us": [
+      668.3719482421875,
+      677.1199951171875,
+      644.9319458007812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      472.927978515625,
+      473.5920104980469,
+      472.9599914550781
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      465.10400390625,
+      464.8919982910156,
+      464.3320007324219
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      535.7760009765625,
+      542.4039916992188,
+      542.1799926757812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      528.1280517578125,
+      529.1119995117188,
+      534.3999633789062
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      475.1239929199219,
+      474.083984375,
+      475.1199951171875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_8_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      461.416015625,
+      461.8160095214844,
+      461.1759948730469
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      489.9840087890625,
+      490.4440002441406,
+      490.2400207519531
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      497.66400146484375,
+      505.3439636230469,
+      498.6880187988281
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      472.4119873046875,
+      471.5400085449219,
+      469.6319885253906
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      467.5360107421875,
+      466.5359802246094,
+      467.0559997558594
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      574.5400390625,
+      525.39599609375,
+      541.5679931640625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_16_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      604.1279907226562,
+      601.0880126953125,
+      621.1799926757812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      619.6199951171875,
+      617.6000366210938,
+      619.0079956054688
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      607.092041015625,
+      607.1959838867188,
+      607.0960083007812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      580.8600463867188,
+      580.7359619140625,
+      581.4559936523438
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      573.823974609375,
+      572.6199951171875,
+      573.531982421875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      544.89599609375,
+      545.2799682617188,
+      545.7919921875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_8_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      532.5760498046875,
+      532.9800415039062,
+      532.6439819335938
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      547.9599609375,
+      547.7120361328125,
+      542.656005859375
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 161,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      528.1079711914062,
+      527.9759521484375,
+      527.8400268554688
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      563.6640014648438,
+      564.095947265625,
+      563.2000122070312
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      563.9119873046875,
+      566.7839965820312,
+      567.384033203125
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      516.7120361328125,
+      518.2200317382812,
+      519.0360107421875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_4_128",
+      "pack": "repack",
+      "r": 8,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      514.2359619140625,
+      514.5599975585938,
+      514.4280395507812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      595.2680053710938,
+      595.7120361328125,
+      594.9439697265625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      573.5679931640625,
+      574.2080078125,
+      573.5679931640625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      631.2680053710938,
+      630.6520385742188,
+      630.7839965820312
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      613.0560302734375,
+      614.7720336914062,
+      614.4000244140625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      645.4480590820312,
+      645.6320190429688,
+      646.5280151367188
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_4_128",
+      "pack": "repack",
+      "r": 4,
+      "slot": 2,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      624.8679809570312,
+      625.0960083007812,
+      624.5120239257812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      806.5999755859375,
+      807.6799926757812,
+      810.364013671875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      815.2319946289062,
+      813.5480346679688,
+      815.739990234375
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      681.0879516601562,
+      680.0159912109375,
+      679.1319580078125
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      681.4719848632812,
+      681.7119750976562,
+      681.0879516601562
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      1159.66796875,
+      1159.552001953125,
+      1158.8759765625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_2_16_128",
+      "pack": "repack",
+      "r": 2,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1160.0560302734375,
+      1160.9599609375,
+      1156.35205078125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 0,
+    "spec": {
+      "n": 16,
+      "name": "dense",
+      "r": 4,
+      "slot": 3,
+      "t": 8
+    },
+    "us": [
+      323.1759948730469,
+      322.7559814453125,
+      323.531982421875
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      234.7519989013672,
+      234.7519989013672,
+      234.70401000976562
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      235.13600158691406,
+      234.7519989013672,
+      235.07598876953125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      257.7919921875,
+      259.0719909667969,
+      258.5279846191406
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 132,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      254.0800018310547,
+      255.2320098876953,
+      254.84400939941406
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      231.16799926757812,
+      229.88800048828125,
+      230.65599060058594
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_8_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      229.10800170898438,
+      227.9119873046875,
+      226.3040008544922
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      293.760009765625,
+      290.8160095214844,
+      294.2480163574219
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 167,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      295.5519714355469,
+      299.11199951171875,
+      301.6920166015625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      260.99200439453125,
+      258.94000244140625,
+      259.968017578125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      265.4519958496094,
+      264.80401611328125,
+      265.16400146484375
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      306.4239807128906,
+      307.2920227050781,
+      308.73199462890625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_16_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      306.6880187988281,
+      307.28399658203125,
+      307.156005859375
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      281.1600036621094,
+      280.7039794921875,
+      281.5559997558594
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 224,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      275.84002685546875,
+      275.4560241699219,
+      275.4280090332031
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      264.7039794921875,
+      265.85198974609375,
+      264.780029296875
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 221,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      263.5039978027344,
+      263.0039978027344,
+      262.5
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 64
+    },
+    "us": [
+      270.4200134277344,
+      269.0559997558594,
+      268.8800048828125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 216,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_8_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 8,
+      "threads": 128
+    },
+    "us": [
+      263.50799560546875,
+      263.6600036621094,
+      263.8080139160156
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      264.0199890136719,
+      262.9120178222656,
+      264.0039978027344
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 163,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      262.12799072265625,
+      261.1159973144531,
+      261.88800048828125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      270.2040100097656,
+      264.57598876953125,
+      264.3199768066406
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      262.26800537109375,
+      262.656005859375,
+      262.7760009765625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      248.41200256347656,
+      248.06399536132812,
+      247.90798950195312
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 164,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_8_4_384",
+      "pack": "repack",
+      "r": 8,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      247.88800048828125,
+      247.41600036621094,
+      248.2679901123047
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      282.6239929199219,
+      282.6239929199219,
+      282.4960021972656
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      276.6080017089844,
+      280.7039794921875,
+      280.94000244140625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      307.072021484375,
+      306.8079833984375,
+      306.9320068359375
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 98,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      293.88800048828125,
+      293.5039978027344,
+      293.6319885253906
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 64
+    },
+    "us": [
+      318.4640197753906,
+      318.50799560546875,
+      318.1719970703125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 100,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_4_4_384",
+      "pack": "repack",
+      "r": 4,
+      "slot": 3,
+      "t": 4,
+      "threads": 128
+    },
+    "us": [
+      309.3520202636719,
+      309.2440185546875,
+      308.99200439453125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      497.4079895019531,
+      497.4800109863281,
+      498.1759948730469
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "shift_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      504.1919860839844,
+      503.1039733886719,
+      504.2840270996094
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      354.0199890136719,
+      355.7120056152344,
+      354.176025390625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 96,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "sign_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      359.239990234375,
+      358.260009765625,
+      358.61199951171875
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 64
+    },
+    "us": [
+      590.552001953125,
+      590.0760498046875,
+      590.8200073242188
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 80,
+    "spec": {
+      "flip": true,
+      "layout": "group_bank",
+      "n": 16,
+      "name": "part_2_16_384",
+      "pack": "repack",
+      "r": 2,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      590.0800170898438,
+      590.656005859375,
+      589.9519653320312
+    ]
+  }
+]

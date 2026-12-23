@@ -1,0 +1,2018 @@
+[
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1166.9720458984375,
+      1169.7921142578125,
+      1168.6400146484375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1172.864013671875,
+      1173.760009765625,
+      1173.7039794921875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 24,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1472.8720703125,
+      1473.3759765625,
+      1521.52001953125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1750.4959716796875,
+      1749.8759765625,
+      1749.248046875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1437.27197265625,
+      1405.8040771484375,
+      1404.52392578125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1532.7999267578125,
+      1535.3599853515625,
+      1537.152099609375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1746.3040771484375,
+      1800.1279296875,
+      1778.1759033203125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_4_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1755.2200927734375,
+      1753.3399658203125,
+      1754.112060546875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1126.528076171875,
+      1127.3599853515625,
+      1127.6160888671875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1150.3360595703125,
+      1149.823974609375,
+      1150.4281005859375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1355.52001953125,
+      1356.2879638671875,
+      1357.656005859375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1611.10400390625,
+      1586.303955078125,
+      1585.2520751953125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1405.3118896484375,
+      1404.4920654296875,
+      1405.43994140625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1455.5560302734375,
+      1455.1839599609375,
+      1454.8360595703125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1742.2080078125,
+      1736.76806640625,
+      1737.083984375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_8_2_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1759.447998046875,
+      1734.0159912109375,
+      1735.552001953125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1314.5,
+      1312.1279296875,
+      1311.98388671875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1279.31591796875,
+      1283.8399658203125,
+      1282.9439697265625
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 162,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1302.9119873046875,
+      1304.447998046875,
+      1303.4080810546875
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 158,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1315.7119140625,
+      1292.66796875,
+      1269.6319580078125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1406.592041015625,
+      1403.4520263671875,
+      1405.1680908203125
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1347.7120361328125,
+      1345.736083984375,
+      1344.89599609375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1423.488037109375,
+      1423.6160888671875,
+      1423.23193359375
+    ]
+  },
+  {
+    "checked": 1572864,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_128_4_3_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1418.112060546875,
+      1465.72802734375,
+      1437.52392578125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      541.3119506835938,
+      541.7879638671875,
+      540.9240112304688
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      570.1119995117188,
+      579.7239990234375,
+      579.9319458007812
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 24,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      712.3200073242188,
+      719.10400390625,
+      728.447998046875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1124.6080322265625,
+      1124.7359619140625,
+      1123.7119140625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      861.2440185546875,
+      861.6959838867188,
+      860.800048828125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1187.6719970703125,
+      1188.5400390625,
+      1186.927978515625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1265.02392578125,
+      1264.47998046875,
+      1265.6519775390625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_4_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      1309.052001953125,
+      1286.35205078125,
+      1261.052001953125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      577.5360107421875,
+      581.6959838867188,
+      578.3920288085938
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      559.7319946289062,
+      558.719970703125,
+      560.8599853515625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      715.9039916992188,
+      718.8479614257812,
+      716.2879638671875
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1090.14404296875,
+      1092.471923828125,
+      1088.1240234375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      924.5440063476562,
+      921.343994140625,
+      923.1240234375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1090.3040771484375,
+      1086.8480224609375,
+      1087.72802734375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1286.3399658203125,
+      1284.5679931640625,
+      1284.6080322265625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_8_2_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      1306.2039794921875,
+      1278.9599609375,
+      1281.7239990234375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      612.9920043945312,
+      613.572021484375,
+      610.8159790039062
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      595.8399658203125,
+      596.6079711914062,
+      594.3920288085938
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 162,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      608.511962890625,
+      620.239990234375,
+      617.676025390625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 158,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      602.1119995117188,
+      605.6519775390625,
+      618.7520141601562
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      672.7639770507812,
+      673.280029296875,
+      676.6080322265625
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      652.800048828125,
+      654.2839965820312,
+      653.3079833984375
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      725.3760375976562,
+      726.0159912109375,
+      728.02001953125
+    ]
+  },
+  {
+    "checked": 262144,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 64,
+      "name": "occupy_384_4_3_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      712.1920166015625,
+      711.4240112304688,
+      699.1360473632812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      348.7879943847656,
+      351.23199462890625,
+      349.78399658203125
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      370.0479736328125,
+      369.00799560546875,
+      368.7559814453125
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 24,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      474.19598388671875,
+      433.5359802246094,
+      431.87200927734375
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      764.9119873046875,
+      764.2839965820312,
+      764.031982421875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      479.3039855957031,
+      479.10400390625,
+      480.3840026855469
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      762.7520141601562,
+      765.64404296875,
+      769.6080322265625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      850.68798828125,
+      852.56396484375,
+      850.2760009765625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_4_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      814.3359985351562,
+      814.2079467773438,
+      815.81201171875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      353.61199951171875,
+      353.1239929199219,
+      352.5119934082031
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      356.95599365234375,
+      352.5,
+      353.219970703125
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      538.843994140625,
+      538.9959716796875,
+      539.2640380859375
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      767.2319946289062,
+      767.4840087890625,
+      765.5679931640625
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      640.9840087890625,
+      644.9920043945312,
+      638.8040161132812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      823.8080444335938,
+      776.1920166015625,
+      800.0
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      848.0,
+      850.2560424804688,
+      848.89599609375
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_8_2_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      842.4959716796875,
+      840.7040405273438,
+      843.2639770507812
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      355.55999755859375,
+      355.3280029296875,
+      353.7920227050781
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      355.7760009765625,
+      354.427978515625,
+      354.0
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 162,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      364.54400634765625,
+      364.5240173339844,
+      367.6759948730469
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 158,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      367.4880065917969,
+      365.79998779296875,
+      366.4360046386719
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      379.5199890136719,
+      378.4960021972656,
+      379.23602294921875
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      374.9119873046875,
+      378.6239929199219,
+      377.5320129394531
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      408.0359802246094,
+      410.20001220703125,
+      409.7279968261719
+    ]
+  },
+  {
+    "checked": 393216,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_128_4_3_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 2,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      431.1720275878906,
+      429.52001953125,
+      422.07598876953125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      193.9199981689453,
+      191.8560028076172,
+      192.447998046875
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      193.91200256347656,
+      194.4320068359375,
+      193.15199279785156
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 24,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      237.28799438476562,
+      237.82398986816406,
+      236.92799377441406
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      386.9200134277344,
+      387.3280029296875,
+      386.51202392578125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      289.66400146484375,
+      289.02398681640625,
+      291.5840148925781
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 16,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      446.0799865722656,
+      397.0240173339844,
+      398.6759948730469
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      455.9960021972656,
+      434.02001953125,
+      431.10400390625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_4_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      411.7760009765625,
+      413.635986328125,
+      412.927978515625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      197.61599731445312,
+      197.75999450683594,
+      197.37599182128906
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      198.49200439453125,
+      197.88800048828125,
+      197.50399780273438
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      269.69598388671875,
+      268.92401123046875,
+      270.97601318359375
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      390.9560241699219,
+      392.96002197265625,
+      393.9720153808594
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      336.20001220703125,
+      337.1520080566406,
+      338.1719970703125
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      407.04400634765625,
+      409.2159729003906,
+      407.7879943847656
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      456.57598876953125,
+      457.0879821777344,
+      456.94000244140625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 8,
+    "regs": 128,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_8_2_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 256
+    },
+    "us": [
+      448.9599914550781,
+      450.6880187988281,
+      450.5240173339844
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_0",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      187.52000427246094,
+      189.82400512695312,
+      188.16000366210938
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 143,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_1",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      189.6840057373047,
+      190.2080078125,
+      189.5399932861328
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 162,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_2",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      192.89599609375,
+      192.63999938964844,
+      192.10400390625
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 158,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_3",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      196.15599060058594,
+      198.40000915527344,
+      198.11599731445312
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_4",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      202.24000549316406,
+      203.52000427246094,
+      203.39199829101562
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 166,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_5",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      204.11599731445312,
+      199.4239959716797,
+      200.76400756835938
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_6",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      227.8000030517578,
+      222.5919952392578,
+      224.74000549316406
+    ]
+  },
+  {
+    "checked": 65536,
+    "local": 0,
+    "regs": 168,
+    "spec": {
+      "flip": true,
+      "layout": "align_vec",
+      "n": 16,
+      "name": "occupy_384_4_3_7",
+      "pack": "input_16",
+      "r": 4,
+      "slot": 3,
+      "t": 16,
+      "threads": 128
+    },
+    "us": [
+      253.4399871826172,
+      253.26800537109375,
+      252.4119873046875
+    ]
+  }
+]

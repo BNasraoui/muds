@@ -1,0 +1,96 @@
+{
+  "fresh": {
+    "ratio": 2.0115603763396495,
+    "doubled": true,
+    "budget_ns": 117725145182,
+    "ratio_95": [
+      1.963150381615804,
+      2.0612987621309626
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 4096,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 16,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 0.800000011920929,
+      "draft_head": 6,
+      "simt": true,
+      "carry": 20.0,
+      "shuffle": true,
+      "lexicon": 16384,
+      "stage": false,
+      "panel": true,
+      "panels": 7,
+      "reprice": true,
+      "fuse": false,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 2.034473773177864,
+    "baseline_sha256": "c2de38e41fa66c122a2695be8e3c28582d6c0a307299d875cbee0d14c625cfb1",
+    "candidate_sha256": "950d7c818eabd41f3311ad61a9c0fd277f94b71ccbd546f4d787e2101e845541",
+    "totals": {
+      "opening": 1164,
+      "passes": 1541,
+      "accepted": 10343,
+      "rejected": 11808,
+      "draft_ns": 9885953446,
+      "proposals": 20242
+    }
+  },
+  "prefix": {
+    "ratio": 1.986118322204,
+    "doubled": false,
+    "budget_ns": 109223802424,
+    "ratio_95": [
+      1.9360617131774336,
+      2.0372309743865187
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 4096,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 16,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 0.800000011920929,
+      "draft_head": 6,
+      "simt": true,
+      "carry": 20.0,
+      "shuffle": true,
+      "lexicon": 16384,
+      "stage": false,
+      "panel": true,
+      "panels": 7,
+      "reprice": true,
+      "fuse": false,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 2.0194566493352393,
+    "baseline_sha256": "35c8c41c53e4c952970b4a62bdf1dab4de833c4d91788b253ca10d420265f917",
+    "candidate_sha256": "857569680153e0bd149469d223e0beb6892307aedf7e5fdacf7624ed38c4655c",
+    "totals": {
+      "opening": 1164,
+      "passes": 1541,
+      "accepted": 10343,
+      "rejected": 11808,
+      "draft_ns": 10023690370,
+      "proposals": 20242
+    }
+  }
+}

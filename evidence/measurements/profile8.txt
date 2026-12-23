@@ -1,0 +1,27 @@
+Checkpoint out/Qwen3-8B-Q4_K_M.gguf, projection bytes 4851433472
+depth=96 batch=1 full_ms=24.9559 projection_ms=23.211 weight_GB/s=194.4 projection_GB/s=209.014
+depth=96 batch=2 full_ms=25.1805 projection_ms=23.2548 weight_GB/s=192.666 projection_GB/s=208.621
+depth=96 batch=4 full_ms=27.8911 projection_ms=24.5279 weight_GB/s=173.942 projection_GB/s=197.793
+depth=96 batch=6 full_ms=30.9292 projection_ms=27.7105 weight_GB/s=156.856 projection_GB/s=175.076
+depth=96 batch=8 full_ms=36.203 projection_ms=32.2628 weight_GB/s=134.006 projection_GB/s=150.372
+depth=512 batch=1 full_ms=26.037 projection_ms=23.2136 weight_GB/s=186.329 projection_GB/s=208.991
+depth=512 batch=2 full_ms=26.3823 projection_ms=23.2479 weight_GB/s=183.889 projection_GB/s=208.683
+depth=512 batch=4 full_ms=30.5371 projection_ms=24.5348 weight_GB/s=158.87 projection_GB/s=197.737
+depth=512 batch=6 full_ms=33.9126 projection_ms=27.733 weight_GB/s=143.057 projection_GB/s=174.934
+depth=512 batch=8 full_ms=40.5687 projection_ms=32.2648 weight_GB/s=119.586 projection_GB/s=150.363
+Checkpoint out/Qwen3-0.6B-Q8_0.gguf, projection bytes 633233408
+depth=96 batch=1 full_ms=3.82982 projection_ms=3.16826 weight_GB/s=165.343 projection_GB/s=199.868
+depth=96 batch=2 full_ms=7.23763 projection_ms=6.63741 weight_GB/s=87.4918 projection_GB/s=95.4037
+depth=512 batch=1 full_ms=4.67149 projection_ms=3.17133 weight_GB/s=135.553 projection_GB/s=199.675
+depth=512 batch=2 full_ms=8.10605 projection_ms=6.65805 weight_GB/s=78.1186 projection_GB/s=95.108
+Checkpoint out/Qwen3-8B-Q5_0.gguf, projection bytes 5319753728
+depth=96 batch=1 full_ms=26.3849 projection_ms=24.6822 weight_GB/s=201.621 projection_GB/s=215.53
+depth=96 batch=2 full_ms=26.942 projection_ms=25.1197 weight_GB/s=197.452 projection_GB/s=211.776
+depth=96 batch=4 full_ms=28.9167 projection_ms=26.0941 weight_GB/s=183.968 projection_GB/s=203.868
+depth=96 batch=6 full_ms=30.217 projection_ms=27.5876 weight_GB/s=176.052 projection_GB/s=192.831
+depth=96 batch=8 full_ms=36.6731 projection_ms=33.2493 weight_GB/s=145.059 projection_GB/s=159.996
+depth=512 batch=1 full_ms=27.4545 projection_ms=24.6801 weight_GB/s=193.766 projection_GB/s=215.548
+depth=512 batch=2 full_ms=28.1585 projection_ms=25.1185 weight_GB/s=188.922 projection_GB/s=211.786
+depth=512 batch=4 full_ms=31.5696 projection_ms=26.1007 weight_GB/s=168.509 projection_GB/s=203.816
+depth=512 batch=6 full_ms=33.2022 projection_ms=27.5999 weight_GB/s=160.223 projection_GB/s=192.746
+depth=512 batch=8 full_ms=41.0705 projection_ms=33.2232 weight_GB/s=129.527 projection_GB/s=160.122

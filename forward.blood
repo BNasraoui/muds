@@ -1,0 +1,152 @@
+namespace qwen;
+
+// Qwen3-0.6B: 16 query heads share 8 KV heads, 128 channels per head.
+// A projection slot identifies one matrix in the read-only GGUF model.
+extern service Kernel {
+    fn mul(slot: u64, x: [f32], mut y: [f32], count: u64) = "qwen_mul";
+    fn attention(start: u64, q: [f32], keys: [f32], values: [f32], mut y: [f32]) -> u32 = "qwen_attention";
+}
+
+priv const D: u64 = 1024;
+priv const Q: u64 = 2048;
+priv const FF: u64 = 3072;
+priv const CTX: u64 = 1024;
+
+@overflow(wrap)
+priv fn norm(x: [f32], w: [f32], mut y: [f32]) {
+    let sum: f64 = 0.0
+    for j in 0..x.len() { sum += (x[j] * x[j]).to_f64() }
+    let scale: f32 = 1.0 / ((sum.to_f32() / x.len().to_f32()) + 1e-6).sqrt()
+    for j in 0..x.len() { y[j] = x[j] * scale * w[j] }
+}
+
+@overflow(wrap)
+priv fn heads(mut x: [f32], weights: [f32], phase: [f32]) {
+    let tmp = [0.0f32; 128]
+    for h in 0..(x.len() / 128) {
+        let base = h * 128
+        norm(x[base..base + 128], weights, mut tmp)
+        for j in 0..64 {
+            let cs = phase[j * 2]
+            let sn = phase[j * 2 + 1]
+            x[base + j] = tmp[j] * cs - tmp[j + 64] * sn
+            x[base + j + 64] = tmp[j] * sn + tmp[j + 64] * cs
+        }
+    }
+}
+
+priv fn scaled(dot: simd<f32, 4>) -> f32 {
+    let d = std.simd.f32x4.to_array(dot)
+    (d[0] + d[1] + d[2] + d[3]) * 0.08838834764831845f32
+}
+
+@overflow(wrap)
+priv fn softmax_sum(mut scores: [f32], peak: f32) -> f32 {
+    let total: f32 = 0.0
+    for score in mut scores {
+        score = (score - peak).exp()
+        total += score
+    }
+    total
+}
+
+// Two query heads share each KV head. Keep the original four-lane dot
+// reduction order; the independent value channels can use all eight lanes.
+@export("qwen_pair")
+@overflow(wrap)
+pub fn pair(count: u64, q: [f32], keys: [f32], values: [f32], mut y: [f32]) -> u32 {
+    if count == 0 || count > CTX || q.len() != 256 || y.len() != 256 { return 0 }
+    let a = [0.0f32; 1024]
+    let b = [0.0f32; 1024]
+    let peak_a = std.f32.NEG_INFINITY
+    let peak_b = std.f32.NEG_INFINITY
+    for p in 0..count {
+        let k = keys[p * 128..p * 128 + 128]
+        let da = std.simd.f32x4.splat(0.0)
+        let db = std.simd.f32x4.splat(0.0)
+        for i in 0..32 {
+            let v = std.simd.f32x4.load_slice(k, 4 * i)
+            da = da + std.simd.f32x4.load_slice(q, 4 * i) * v
+            db = db + std.simd.f32x4.load_slice(q, 128 + 4 * i) * v
+        }
+        a[p] = scaled(da)
+        b[p] = scaled(db)
+        peak_a = peak_a.max(a[p])
+        peak_b = peak_b.max(b[p])
+    }
+    let total_a = softmax_sum(mut a[0..count], peak_a)
+    let total_b = softmax_sum(mut b[0..count], peak_b)
+    for i in 0..256 { y[i] = 0.0 }
+    for p in 0..count {
+        let va = std.simd.f32x8.splat(a[p] / total_a)
+        let vb = std.simd.f32x8.splat(b[p] / total_b)
+        let row = values[p * 128..p * 128 + 128]
+        for i in 0..16 {
+            let v = std.simd.f32x8.load_slice(row, 8 * i)
+            let ya = std.simd.f32x8.load_slice(y, 8 * i)
+            let yb = std.simd.f32x8.load_slice(y, 128 + 8 * i)
+            std.simd.f32x8.store_slice(ya + v * va, mut y, 8 * i)
+            std.simd.f32x8.store_slice(yb + v * vb, mut y, 128 + 8 * i)
+        }
+    }
+    1
+}
+
+// x starts with the dequantized embeddings. Only the last input needs logits.
+// Cache positions before start are shared; all later positions are overwritten.
+@export("qwen_forward")
+@overflow(wrap)
+pub fn forward(start: u64, n: u64, weights: [f32], phase: [f32],
+    mut keys: [f32], mut values: [f32], mut x: [f32], mut tmp: [f32],
+    mut q: [f32], mut ctx: [f32], mut gate: [f32], mut up: [f32],
+    mut logits: [f32]) -> u32 needs { Kernel } {
+    if n == 0 || n > 64 || start > CTX - n { return 0 }
+    for layer in 0..28 {
+        let slot = layer * 7
+        let w = D + layer * 2304
+        let base = layer * CTX * D
+        let end = base + CTX * D
+        for i in 0..n {
+            let j = i * D
+            norm(x[j..j + D], weights[w..w + D], mut tmp[j..j + D])
+        }
+        Kernel.mul(slot, tmp, mut q, n)
+        // Use the idle FFN buffers for the token-major projections. Store KV
+        // by head so attention streams 512-byte rows without a 4 KiB stride.
+        Kernel.mul(slot + 1, tmp, mut gate, n)
+        Kernel.mul(slot + 2, tmp, mut up, n)
+        for i in 0..n {
+            let r = (start + i) * 128
+            let j = i * D
+            heads(mut gate[j..j + D], weights[w + 1152..w + 1280], phase[r..r + 128])
+            heads(mut q[i * Q..(i + 1) * Q], weights[w + D..w + 1152], phase[r..r + 128])
+            for h in 0..8 {
+                let src = j + h * 128
+                let dst = base + h * CTX * 128 + r
+                std.slice.copy_from(mut keys[dst..dst + 128], gate[src..src + 128])
+                std.slice.copy_from(mut values[dst..dst + 128], up[src..src + 128])
+            }
+        }
+        if Kernel.attention(start, q[0..n * Q], keys[base..end], values[base..end],
+            mut ctx[0..n * Q]) == 0 { return 0 }
+        Kernel.mul(slot + 3, ctx, mut tmp, n)
+        for j in 0..(n * D) { x[j] += tmp[j] }
+        for i in 0..n {
+            let j = i * D
+            norm(x[j..j + D], weights[w + 1280..w + 2304], mut tmp[j..j + D])
+        }
+        Kernel.mul(slot + 4, tmp, mut gate, n)
+        Kernel.mul(slot + 5, tmp, mut up, n)
+        for j in 0..(n * FF) {
+            let g = gate[j]
+            gate[j] = (g / (1.0 + (-g).exp())) * up[j]
+        }
+        Kernel.mul(slot + 6, gate, mut tmp, n)
+        for j in 0..(n * D) { x[j] += tmp[j] }
+    }
+    if logits.len() != 0 {
+        norm(x[(n - 1) * D..n * D], weights[0..D], mut tmp[0..D])
+        Kernel.mul(196, tmp, mut logits, 1)
+    }
+    1
+}

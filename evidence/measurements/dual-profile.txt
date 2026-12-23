@@ -1,0 +1,5 @@
+Checkpoint out/Qwen3-0.6B-Q8_0.gguf, projection bytes 633233408
+depth=96 batch=1 full_ms=3.84019 projection_ms=3.17235 weight_GB/s=164.896 projection_GB/s=199.61
+depth=96 batch=2 full_ms=4.49142 projection_ms=3.81491 weight_GB/s=140.987 projection_GB/s=165.989
+depth=512 batch=1 full_ms=4.76211 projection_ms=3.19766 weight_GB/s=132.973 projection_GB/s=198.03
+depth=512 batch=2 full_ms=5.5255 projection_ms=3.81936 weight_GB/s=114.602 projection_GB/s=165.796

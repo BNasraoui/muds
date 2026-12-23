@@ -1,0 +1,538 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="760" viewBox="0 0 1160 760">
+<title>HumanEval: Qwen3-8B Q5_0 on a GTX 1070</title>
+<rect width="100%" height="100%" fill="#f7f9f8"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="52" y="46" fill="#007766" font-size="15" text-anchor="start" font-weight="700">MICRO     /     QWEN3-8B  Q5_0     /     GTX 1070</text>
+<text x="1108" y="46" fill="#52697a" font-size="15" text-anchor="end" font-weight="400">HumanEval    •    164 paired tasks    •    single sequence</text>
+<text x="52" y="103" fill="#122f42" font-size="32" text-anchor="start" font-weight="700">2.37× decode speed, identical generated tokens</text>
+<text x="52" y="138" fill="#122f42" font-size="18" text-anchor="start" font-weight="400">12,048 matching IDs including stops. Both runs passed 131/164 tasks (79.9%).</text>
+<path d="M52 164 L1108 164" fill="none" stroke="#c7d3d6" />
+<text x="52" y="197" fill="#52697a" font-size="16" text-anchor="start" font-weight="700">Greedy</text>
+<text x="52" y="236" fill="#52697a" font-size="25" text-anchor="start" font-weight="700">36.76 tok/s</text>
+<text x="314" y="197" fill="#af431b" font-size="16" text-anchor="start" font-weight="700">One-sweep estimate</text>
+<text x="314" y="236" fill="#af431b" font-size="25" text-anchor="start" font-weight="700">48.48 tok/s</text>
+<text x="592" y="197" fill="#007766" font-size="16" text-anchor="start" font-weight="700">Verified draft</text>
+<text x="592" y="236" fill="#007766" font-size="25" text-anchor="start" font-weight="700">87.13 tok/s</text>
+<text x="862" y="197" fill="#122f42" font-size="16" text-anchor="start" font-weight="700">Including prefill</text>
+<text x="862" y="236" fill="#122f42" font-size="25" text-anchor="start" font-weight="700">49.88 tok/s</text>
+<text x="52" y="294" fill="#122f42" font-size="18" text-anchor="start" font-weight="700">Visible decode tokens per second, by HumanEval task ID</text>
+<text x="833" y="294" fill="#52697a" font-size="15" text-anchor="start" font-weight="700">●  Greedy</text>
+<text x="947" y="294" fill="#007766" font-size="15" text-anchor="start" font-weight="700">●  Verified draft</text>
+<path d="M92 592.0 L1092 592.0" fill="none" stroke="#d7e1e3" />
+<text x="81" y="597.0" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">0</text>
+<path d="M92 538.6 L1092 538.6" fill="none" stroke="#d7e1e3" />
+<text x="81" y="543.6" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">25</text>
+<path d="M92 485.2 L1092 485.2" fill="none" stroke="#d7e1e3" />
+<text x="81" y="490.2" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">50</text>
+<path d="M92 431.8 L1092 431.8" fill="none" stroke="#d7e1e3" />
+<text x="81" y="436.8" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">75</text>
+<path d="M92 378.4 L1092 378.4" fill="none" stroke="#d7e1e3" />
+<text x="81" y="383.4" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">100</text>
+<path d="M92 325.0 L1092 325.0" fill="none" stroke="#d7e1e3" />
+<text x="81" y="330.0" fill="#52697a" font-size="13" text-anchor="end" font-weight="400">125</text>
+<path d="M92.0 512.8850862230107 L92.0 357.42173585562625" fill="none" stroke="#bed5d2" />
+<text x="92.0" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">0</text>
+<circle cx="92.0" cy="512.8850862230107" r="2.6" fill="#52697a"><title>HumanEval/0: 37.04 tok/s</title></circle>
+<circle cx="92.0" cy="357.42173585562625" r="2.6" fill="#007766"><title>HumanEval/0: 109.82 tok/s</title></circle>
+<path d="M98.13496932515338 512.4833472828668 L98.13496932515338 395.6634585942786" fill="none" stroke="#bed5d2" />
+<circle cx="98.13496932515338" cy="512.4833472828668" r="2.6" fill="#52697a"><title>HumanEval/1: 37.23 tok/s</title></circle>
+<circle cx="98.13496932515338" cy="395.6634585942786" r="2.6" fill="#007766"><title>HumanEval/1: 91.92 tok/s</title></circle>
+<path d="M104.26993865030676 513.7735768362384 L104.26993865030676 386.98052277811723" fill="none" stroke="#bed5d2" />
+<circle cx="104.26993865030676" cy="513.7735768362384" r="2.6" fill="#52697a"><title>HumanEval/2: 36.62 tok/s</title></circle>
+<circle cx="104.26993865030676" cy="386.98052277811723" r="2.6" fill="#007766"><title>HumanEval/2: 95.98 tok/s</title></circle>
+<path d="M110.40490797546012 513.1016554146609 L110.40490797546012 355.7390329833855" fill="none" stroke="#bed5d2" />
+<circle cx="110.40490797546012" cy="513.1016554146609" r="2.6" fill="#52697a"><title>HumanEval/3: 36.94 tok/s</title></circle>
+<circle cx="110.40490797546012" cy="355.7390329833855" r="2.6" fill="#007766"><title>HumanEval/3: 110.61 tok/s</title></circle>
+<path d="M116.5398773006135 512.9287539754263 L116.5398773006135 356.7068698687219" fill="none" stroke="#bed5d2" />
+<circle cx="116.5398773006135" cy="512.9287539754263" r="2.6" fill="#52697a"><title>HumanEval/4: 37.02 tok/s</title></circle>
+<circle cx="116.5398773006135" cy="356.7068698687219" r="2.6" fill="#007766"><title>HumanEval/4: 110.16 tok/s</title></circle>
+<path d="M122.67484662576688 512.906101423935 L122.67484662576688 358.5728240606592" fill="none" stroke="#bed5d2" />
+<circle cx="122.67484662576688" cy="512.906101423935" r="2.6" fill="#52697a"><title>HumanEval/5: 37.03 tok/s</title></circle>
+<circle cx="122.67484662576688" cy="358.5728240606592" r="2.6" fill="#007766"><title>HumanEval/5: 109.28 tok/s</title></circle>
+<path d="M128.80981595092024 512.5218375990871 L128.80981595092024 377.03671348827663" fill="none" stroke="#bed5d2" />
+<circle cx="128.80981595092024" cy="512.5218375990871" r="2.6" fill="#52697a"><title>HumanEval/6: 37.21 tok/s</title></circle>
+<circle cx="128.80981595092024" cy="377.03671348827663" r="2.6" fill="#007766"><title>HumanEval/6: 100.64 tok/s</title></circle>
+<path d="M134.94478527607362 513.4761632944584 L134.94478527607362 353.9445590584918" fill="none" stroke="#bed5d2" />
+<circle cx="134.94478527607362" cy="513.4761632944584" r="2.6" fill="#52697a"><title>HumanEval/7: 36.76 tok/s</title></circle>
+<circle cx="134.94478527607362" cy="353.9445590584918" r="2.6" fill="#007766"><title>HumanEval/7: 111.45 tok/s</title></circle>
+<path d="M141.079754601227 513.2737577087073 L141.079754601227 398.9732490550402" fill="none" stroke="#bed5d2" />
+<circle cx="141.079754601227" cy="513.2737577087073" r="2.6" fill="#52697a"><title>HumanEval/8: 36.86 tok/s</title></circle>
+<circle cx="141.079754601227" cy="398.9732490550402" r="2.6" fill="#007766"><title>HumanEval/8: 90.37 tok/s</title></circle>
+<path d="M147.21472392638037 512.8242502283128 L147.21472392638037 382.282932476897" fill="none" stroke="#bed5d2" />
+<circle cx="147.21472392638037" cy="512.8242502283128" r="2.6" fill="#52697a"><title>HumanEval/9: 37.07 tok/s</title></circle>
+<circle cx="147.21472392638037" cy="382.282932476897" r="2.6" fill="#007766"><title>HumanEval/9: 98.18 tok/s</title></circle>
+<path d="M153.34969325153375 512.9422434035662 L153.34969325153375 445.1495768192319" fill="none" stroke="#bed5d2" />
+<circle cx="153.34969325153375" cy="512.9422434035662" r="2.6" fill="#52697a"><title>HumanEval/10: 37.01 tok/s</title></circle>
+<circle cx="153.34969325153375" cy="445.1495768192319" r="2.6" fill="#007766"><title>HumanEval/10: 68.75 tok/s</title></circle>
+<path d="M159.48466257668713 512.7882031290268 L159.48466257668713 415.36695743522904" fill="none" stroke="#bed5d2" />
+<circle cx="159.48466257668713" cy="512.7882031290268" r="2.6" fill="#52697a"><title>HumanEval/11: 37.08 tok/s</title></circle>
+<circle cx="159.48466257668713" cy="415.36695743522904" r="2.6" fill="#007766"><title>HumanEval/11: 82.69 tok/s</title></circle>
+<path d="M165.61963190184048 512.7722439966117 L165.61963190184048 372.3965702625073" fill="none" stroke="#bed5d2" />
+<circle cx="165.61963190184048" cy="512.7722439966117" r="2.6" fill="#52697a"><title>HumanEval/12: 37.09 tok/s</title></circle>
+<circle cx="165.61963190184048" cy="372.3965702625073" r="2.6" fill="#007766"><title>HumanEval/12: 102.81 tok/s</title></circle>
+<path d="M171.75460122699388 513.7432487892694 L171.75460122699388 391.7399510637944" fill="none" stroke="#bed5d2" />
+<circle cx="171.75460122699388" cy="513.7432487892694" r="2.6" fill="#52697a"><title>HumanEval/13: 36.64 tok/s</title></circle>
+<circle cx="171.75460122699388" cy="391.7399510637944" r="2.6" fill="#007766"><title>HumanEval/13: 93.75 tok/s</title></circle>
+<path d="M177.88957055214723 513.3884063415934 L177.88957055214723 367.2030768983875" fill="none" stroke="#bed5d2" />
+<circle cx="177.88957055214723" cy="513.3884063415934" r="2.6" fill="#52697a"><title>HumanEval/14: 36.80 tok/s</title></circle>
+<circle cx="177.88957055214723" cy="367.2030768983875" r="2.6" fill="#007766"><title>HumanEval/14: 105.24 tok/s</title></circle>
+<path d="M184.0245398773006 513.7842413831174 L184.0245398773006 426.88460339252106" fill="none" stroke="#bed5d2" />
+<circle cx="184.0245398773006" cy="513.7842413831174" r="2.6" fill="#52697a"><title>HumanEval/15: 36.62 tok/s</title></circle>
+<circle cx="184.0245398773006" cy="426.88460339252106" r="2.6" fill="#007766"><title>HumanEval/15: 77.30 tok/s</title></circle>
+<path d="M190.159509202454 512.8903809692545 L190.159509202454 378.3108179101057" fill="none" stroke="#bed5d2" />
+<circle cx="190.159509202454" cy="512.8903809692545" r="2.6" fill="#52697a"><title>HumanEval/16: 37.04 tok/s</title></circle>
+<circle cx="190.159509202454" cy="378.3108179101057" r="2.6" fill="#007766"><title>HumanEval/16: 100.04 tok/s</title></circle>
+<path d="M196.29447852760737 513.13387421919 L196.29447852760737 364.05811805866335" fill="none" stroke="#bed5d2" />
+<circle cx="196.29447852760737" cy="513.13387421919" r="2.6" fill="#52697a"><title>HumanEval/17: 36.92 tok/s</title></circle>
+<circle cx="196.29447852760737" cy="364.05811805866335" r="2.6" fill="#007766"><title>HumanEval/17: 106.71 tok/s</title></circle>
+<path d="M202.42944785276075 513.8028875116644 L202.42944785276075 450.3159857026751" fill="none" stroke="#bed5d2" />
+<circle cx="202.42944785276075" cy="513.8028875116644" r="2.6" fill="#52697a"><title>HumanEval/18: 36.61 tok/s</title></circle>
+<circle cx="202.42944785276075" cy="450.3159857026751" r="2.6" fill="#007766"><title>HumanEval/18: 66.33 tok/s</title></circle>
+<path d="M208.5644171779141 512.521442983413 L208.5644171779141 388.00025824686406" fill="none" stroke="#bed5d2" />
+<circle cx="208.5644171779141" cy="512.521442983413" r="2.6" fill="#52697a"><title>HumanEval/19: 37.21 tok/s</title></circle>
+<circle cx="208.5644171779141" cy="388.00025824686406" r="2.6" fill="#007766"><title>HumanEval/19: 95.51 tok/s</title></circle>
+<path d="M214.6993865030675 512.9626617494786 L214.6993865030675 395.1852841783718" fill="none" stroke="#bed5d2" />
+<text x="214.6993865030675" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">20</text>
+<circle cx="214.6993865030675" cy="512.9626617494786" r="2.6" fill="#52697a"><title>HumanEval/20: 37.00 tok/s</title></circle>
+<circle cx="214.6993865030675" cy="395.1852841783718" r="2.6" fill="#007766"><title>HumanEval/20: 92.14 tok/s</title></circle>
+<path d="M220.83435582822085 513.1459612531544 L220.83435582822085 382.1544841797996" fill="none" stroke="#bed5d2" />
+<circle cx="220.83435582822085" cy="513.1459612531544" r="2.6" fill="#52697a"><title>HumanEval/21: 36.92 tok/s</title></circle>
+<circle cx="220.83435582822085" cy="382.1544841797996" r="2.6" fill="#007766"><title>HumanEval/21: 98.24 tok/s</title></circle>
+<path d="M226.96932515337423 513.51594521867 L226.96932515337423 377.05299976676815" fill="none" stroke="#bed5d2" />
+<circle cx="226.96932515337423" cy="513.51594521867" r="2.6" fill="#52697a"><title>HumanEval/22: 36.74 tok/s</title></circle>
+<circle cx="226.96932515337423" cy="377.05299976676815" r="2.6" fill="#007766"><title>HumanEval/22: 100.63 tok/s</title></circle>
+<path d="M233.1042944785276 515.4701069615902 L233.1042944785276 409.80392160601286" fill="none" stroke="#bed5d2" />
+<circle cx="233.1042944785276" cy="515.4701069615902" r="2.6" fill="#52697a"><title>HumanEval/23: 35.83 tok/s</title></circle>
+<circle cx="233.1042944785276" cy="409.80392160601286" r="2.6" fill="#007766"><title>HumanEval/23: 85.30 tok/s</title></circle>
+<path d="M239.23926380368098 512.9770829130555 L239.23926380368098 404.24301520854607" fill="none" stroke="#bed5d2" />
+<circle cx="239.23926380368098" cy="512.9770829130555" r="2.6" fill="#52697a"><title>HumanEval/24: 37.00 tok/s</title></circle>
+<circle cx="239.23926380368098" cy="404.24301520854607" r="2.6" fill="#007766"><title>HumanEval/24: 87.90 tok/s</title></circle>
+<path d="M245.37423312883436 512.8630954436127 L245.37423312883436 365.6508286584228" fill="none" stroke="#bed5d2" />
+<circle cx="245.37423312883436" cy="512.8630954436127" r="2.6" fill="#52697a"><title>HumanEval/25: 37.05 tok/s</title></circle>
+<circle cx="245.37423312883436" cy="365.6508286584228" r="2.6" fill="#007766"><title>HumanEval/25: 105.97 tok/s</title></circle>
+<path d="M251.50920245398774 512.8376668803014 L251.50920245398774 347.5019721361041" fill="none" stroke="#bed5d2" />
+<circle cx="251.50920245398774" cy="512.8376668803014" r="2.6" fill="#52697a"><title>HumanEval/26: 37.06 tok/s</title></circle>
+<circle cx="251.50920245398774" cy="347.5019721361041" r="2.6" fill="#007766"><title>HumanEval/26: 114.47 tok/s</title></circle>
+<path d="M257.6441717791411 515.0521071510404 L257.6441717791411 372.4077445747297" fill="none" stroke="#bed5d2" />
+<circle cx="257.6441717791411" cy="515.0521071510404" r="2.6" fill="#52697a"><title>HumanEval/27: 36.02 tok/s</title></circle>
+<circle cx="257.6441717791411" cy="372.4077445747297" r="2.6" fill="#007766"><title>HumanEval/27: 102.81 tok/s</title></circle>
+<path d="M263.77914110429447 514.3253287420912 L263.77914110429447 387.57797484430347" fill="none" stroke="#bed5d2" />
+<circle cx="263.77914110429447" cy="514.3253287420912" r="2.6" fill="#52697a"><title>HumanEval/28: 36.36 tok/s</title></circle>
+<circle cx="263.77914110429447" cy="387.57797484430347" r="2.6" fill="#007766"><title>HumanEval/28: 95.70 tok/s</title></circle>
+<path d="M269.9141104294479 513.5069823856052 L269.9141104294479 361.2903258946679" fill="none" stroke="#bed5d2" />
+<circle cx="269.9141104294479" cy="513.5069823856052" r="2.6" fill="#52697a"><title>HumanEval/29: 36.75 tok/s</title></circle>
+<circle cx="269.9141104294479" cy="361.2903258946679" r="2.6" fill="#007766"><title>HumanEval/29: 108.01 tok/s</title></circle>
+<path d="M276.0490797546012 513.9417729479128 L276.0490797546012 427.14366992858936" fill="none" stroke="#bed5d2" />
+<circle cx="276.0490797546012" cy="513.9417729479128" r="2.6" fill="#52697a"><title>HumanEval/30: 36.54 tok/s</title></circle>
+<circle cx="276.0490797546012" cy="427.14366992858936" r="2.6" fill="#007766"><title>HumanEval/30: 77.18 tok/s</title></circle>
+<path d="M282.1840490797546 512.5456787896089 L282.1840490797546 365.9359400108471" fill="none" stroke="#bed5d2" />
+<circle cx="282.1840490797546" cy="512.5456787896089" r="2.6" fill="#52697a"><title>HumanEval/31: 37.20 tok/s</title></circle>
+<circle cx="282.1840490797546" cy="365.9359400108471" r="2.6" fill="#007766"><title>HumanEval/31: 105.84 tok/s</title></circle>
+<path d="M288.319018404908 513.6725702484669 L288.319018404908 412.58022861768507" fill="none" stroke="#bed5d2" />
+<circle cx="288.319018404908" cy="513.6725702484669" r="2.6" fill="#52697a"><title>HumanEval/32: 36.67 tok/s</title></circle>
+<circle cx="288.319018404908" cy="412.58022861768507" r="2.6" fill="#007766"><title>HumanEval/32: 84.00 tok/s</title></circle>
+<path d="M294.4539877300614 513.1726417311244 L294.4539877300614 432.84865611208033" fill="none" stroke="#bed5d2" />
+<circle cx="294.4539877300614" cy="513.1726417311244" r="2.6" fill="#52697a"><title>HumanEval/33: 36.90 tok/s</title></circle>
+<circle cx="294.4539877300614" cy="432.84865611208033" r="2.6" fill="#007766"><title>HumanEval/33: 74.51 tok/s</title></circle>
+<path d="M300.58895705521473 513.5481964990033 L300.58895705521473 435.0681221452041" fill="none" stroke="#bed5d2" />
+<circle cx="300.58895705521473" cy="513.5481964990033" r="2.6" fill="#52697a"><title>HumanEval/34: 36.73 tok/s</title></circle>
+<circle cx="300.58895705521473" cy="435.0681221452041" r="2.6" fill="#007766"><title>HumanEval/34: 73.47 tok/s</title></circle>
+<path d="M306.7239263803681 514.560497394602 L306.7239263803681 472.1748952867334" fill="none" stroke="#bed5d2" />
+<circle cx="306.7239263803681" cy="514.560497394602" r="2.6" fill="#52697a"><title>HumanEval/35: 36.25 tok/s</title></circle>
+<circle cx="306.7239263803681" cy="472.1748952867334" r="2.6" fill="#007766"><title>HumanEval/35: 56.10 tok/s</title></circle>
+<path d="M312.8588957055215 512.7504625140126 L312.8588957055215 405.52374687982234" fill="none" stroke="#bed5d2" />
+<circle cx="312.8588957055215" cy="512.7504625140126" r="2.6" fill="#52697a"><title>HumanEval/36: 37.10 tok/s</title></circle>
+<circle cx="312.8588957055215" cy="405.52374687982234" r="2.6" fill="#007766"><title>HumanEval/36: 87.30 tok/s</title></circle>
+<path d="M318.99386503067484 512.8742177966345 L318.99386503067484 423.4022937515871" fill="none" stroke="#bed5d2" />
+<circle cx="318.99386503067484" cy="512.8742177966345" r="2.6" fill="#52697a"><title>HumanEval/37: 37.04 tok/s</title></circle>
+<circle cx="318.99386503067484" cy="423.4022937515871" r="2.6" fill="#007766"><title>HumanEval/37: 78.93 tok/s</title></circle>
+<path d="M325.1288343558282 512.8948061824825 L325.1288343558282 374.69630470284653" fill="none" stroke="#bed5d2" />
+<circle cx="325.1288343558282" cy="512.8948061824825" r="2.6" fill="#52697a"><title>HumanEval/38: 37.03 tok/s</title></circle>
+<circle cx="325.1288343558282" cy="374.69630470284653" r="2.6" fill="#007766"><title>HumanEval/38: 101.73 tok/s</title></circle>
+<path d="M331.2638036809816 512.4935539256323 L331.2638036809816 376.5232817890744" fill="none" stroke="#bed5d2" />
+<circle cx="331.2638036809816" cy="512.4935539256323" r="2.6" fill="#52697a"><title>HumanEval/39: 37.22 tok/s</title></circle>
+<circle cx="331.2638036809816" cy="376.5232817890744" r="2.6" fill="#007766"><title>HumanEval/39: 100.88 tok/s</title></circle>
+<path d="M337.398773006135 512.9416011551518 L337.398773006135 399.15812002168036" fill="none" stroke="#bed5d2" />
+<text x="337.398773006135" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">40</text>
+<circle cx="337.398773006135" cy="512.9416011551518" r="2.6" fill="#52697a"><title>HumanEval/40: 37.01 tok/s</title></circle>
+<circle cx="337.398773006135" cy="399.15812002168036" r="2.6" fill="#007766"><title>HumanEval/40: 90.28 tok/s</title></circle>
+<path d="M343.53374233128835 516.4639789773552 L343.53374233128835 461.065023412037" fill="none" stroke="#bed5d2" />
+<circle cx="343.53374233128835" cy="516.4639789773552" r="2.6" fill="#52697a"><title>HumanEval/41: 35.36 tok/s</title></circle>
+<circle cx="343.53374233128835" cy="461.065023412037" r="2.6" fill="#007766"><title>HumanEval/41: 61.30 tok/s</title></circle>
+<path d="M349.6687116564417 515.1444597747013 L349.6687116564417 398.17564598724175" fill="none" stroke="#bed5d2" />
+<circle cx="349.6687116564417" cy="515.1444597747013" r="2.6" fill="#52697a"><title>HumanEval/42: 35.98 tok/s</title></circle>
+<circle cx="349.6687116564417" cy="398.17564598724175" r="2.6" fill="#007766"><title>HumanEval/42: 90.74 tok/s</title></circle>
+<path d="M355.8036809815951 513.8106382643256 L355.8036809815951 399.7912459792593" fill="none" stroke="#bed5d2" />
+<circle cx="355.8036809815951" cy="513.8106382643256" r="2.6" fill="#52697a"><title>HumanEval/43: 36.61 tok/s</title></circle>
+<circle cx="355.8036809815951" cy="399.7912459792593" r="2.6" fill="#007766"><title>HumanEval/43: 89.99 tok/s</title></circle>
+<path d="M361.93865030674846 512.8665325445503 L361.93865030674846 416.0399426505784" fill="none" stroke="#bed5d2" />
+<circle cx="361.93865030674846" cy="512.8665325445503" r="2.6" fill="#52697a"><title>HumanEval/44: 37.05 tok/s</title></circle>
+<circle cx="361.93865030674846" cy="416.0399426505784" r="2.6" fill="#007766"><title>HumanEval/44: 82.38 tok/s</title></circle>
+<path d="M368.07361963190186 514.3717110412872 L368.07361963190186 422.1579995761106" fill="none" stroke="#bed5d2" />
+<circle cx="368.07361963190186" cy="514.3717110412872" r="2.6" fill="#52697a"><title>HumanEval/45: 36.34 tok/s</title></circle>
+<circle cx="368.07361963190186" cy="422.1579995761106" r="2.6" fill="#007766"><title>HumanEval/45: 79.51 tok/s</title></circle>
+<path d="M374.2085889570552 513.0498071336561 L374.2085889570552 400.51860595113294" fill="none" stroke="#bed5d2" />
+<circle cx="374.2085889570552" cy="513.0498071336561" r="2.6" fill="#52697a"><title>HumanEval/46: 36.96 tok/s</title></circle>
+<circle cx="374.2085889570552" cy="400.51860595113294" r="2.6" fill="#007766"><title>HumanEval/46: 89.64 tok/s</title></circle>
+<path d="M380.34355828220856 515.7257911641403 L380.34355828220856 457.1551927371678" fill="none" stroke="#bed5d2" />
+<circle cx="380.34355828220856" cy="515.7257911641403" r="2.6" fill="#52697a"><title>HumanEval/47: 35.71 tok/s</title></circle>
+<circle cx="380.34355828220856" cy="457.1551927371678" r="2.6" fill="#007766"><title>HumanEval/47: 63.13 tok/s</title></circle>
+<path d="M386.47852760736197 513.5407121852894 L386.47852760736197 442.6053563400204" fill="none" stroke="#bed5d2" />
+<circle cx="386.47852760736197" cy="513.5407121852894" r="2.6" fill="#52697a"><title>HumanEval/48: 36.73 tok/s</title></circle>
+<circle cx="386.47852760736197" cy="442.6053563400204" r="2.6" fill="#007766"><title>HumanEval/48: 69.94 tok/s</title></circle>
+<path d="M392.6134969325153 512.9697753338047 L392.6134969325153 417.9210020691261" fill="none" stroke="#bed5d2" />
+<circle cx="392.6134969325153" cy="512.9697753338047" r="2.6" fill="#52697a"><title>HumanEval/49: 37.00 tok/s</title></circle>
+<circle cx="392.6134969325153" cy="417.9210020691261" r="2.6" fill="#007766"><title>HumanEval/49: 81.50 tok/s</title></circle>
+<path d="M398.7484662576687 512.7305912593373 L398.7484662576687 366.3310115219291" fill="none" stroke="#bed5d2" />
+<circle cx="398.7484662576687" cy="512.7305912593373" r="2.6" fill="#52697a"><title>HumanEval/50: 37.11 tok/s</title></circle>
+<circle cx="398.7484662576687" cy="366.3310115219291" r="2.6" fill="#007766"><title>HumanEval/50: 105.65 tok/s</title></circle>
+<path d="M404.8834355828221 514.5258154176387 L404.8834355828221 416.9451293950179" fill="none" stroke="#bed5d2" />
+<circle cx="404.8834355828221" cy="514.5258154176387" r="2.6" fill="#52697a"><title>HumanEval/51: 36.27 tok/s</title></circle>
+<circle cx="404.8834355828221" cy="416.9451293950179" r="2.6" fill="#007766"><title>HumanEval/51: 81.95 tok/s</title></circle>
+<path d="M411.0184049079755 513.8827260435082 L411.0184049079755 425.9088840085132" fill="none" stroke="#bed5d2" />
+<circle cx="411.0184049079755" cy="513.8827260435082" r="2.6" fill="#52697a"><title>HumanEval/52: 36.57 tok/s</title></circle>
+<circle cx="411.0184049079755" cy="425.9088840085132" r="2.6" fill="#007766"><title>HumanEval/52: 77.76 tok/s</title></circle>
+<path d="M417.15337423312883 515.3487070258981 L417.15337423312883 378.0618425924598" fill="none" stroke="#bed5d2" />
+<circle cx="417.15337423312883" cy="515.3487070258981" r="2.6" fill="#52697a"><title>HumanEval/53: 35.89 tok/s</title></circle>
+<circle cx="417.15337423312883" cy="378.0618425924598" r="2.6" fill="#007766"><title>HumanEval/53: 100.16 tok/s</title></circle>
+<path d="M423.28834355828224 514.3544937417969 L423.28834355828224 383.44872081119246" fill="none" stroke="#bed5d2" />
+<circle cx="423.28834355828224" cy="514.3544937417969" r="2.6" fill="#52697a"><title>HumanEval/54: 36.35 tok/s</title></circle>
+<circle cx="423.28834355828224" cy="383.44872081119246" r="2.6" fill="#007766"><title>HumanEval/54: 97.64 tok/s</title></circle>
+<path d="M429.4233128834356 512.8430771016593 L429.4233128834356 424.8487033767735" fill="none" stroke="#bed5d2" />
+<circle cx="429.4233128834356" cy="512.8430771016593" r="2.6" fill="#52697a"><title>HumanEval/55: 37.06 tok/s</title></circle>
+<circle cx="429.4233128834356" cy="424.8487033767735" r="2.6" fill="#007766"><title>HumanEval/55: 78.25 tok/s</title></circle>
+<path d="M435.55828220858893 512.8021312793285 L435.55828220858893 376.08996565236333" fill="none" stroke="#bed5d2" />
+<circle cx="435.55828220858893" cy="512.8021312793285" r="2.6" fill="#52697a"><title>HumanEval/56: 37.08 tok/s</title></circle>
+<circle cx="435.55828220858893" cy="376.08996565236333" r="2.6" fill="#007766"><title>HumanEval/56: 101.08 tok/s</title></circle>
+<path d="M441.69325153374234 512.816147479463 L441.69325153374234 384.8685252729276" fill="none" stroke="#bed5d2" />
+<circle cx="441.69325153374234" cy="512.816147479463" r="2.6" fill="#52697a"><title>HumanEval/57: 37.07 tok/s</title></circle>
+<circle cx="441.69325153374234" cy="384.8685252729276" r="2.6" fill="#007766"><title>HumanEval/57: 96.97 tok/s</title></circle>
+<path d="M447.8282208588957 514.1041953288358 L447.8282208588957 426.0562176115377" fill="none" stroke="#bed5d2" />
+<circle cx="447.8282208588957" cy="514.1041953288358" r="2.6" fill="#52697a"><title>HumanEval/58: 36.47 tok/s</title></circle>
+<circle cx="447.8282208588957" cy="426.0562176115377" r="2.6" fill="#007766"><title>HumanEval/58: 77.69 tok/s</title></circle>
+<path d="M453.9631901840491 512.2898311405921 L453.9631901840491 397.1427413388443" fill="none" stroke="#bed5d2" />
+<circle cx="453.9631901840491" cy="512.2898311405921" r="2.6" fill="#52697a"><title>HumanEval/59: 37.32 tok/s</title></circle>
+<circle cx="453.9631901840491" cy="397.1427413388443" r="2.6" fill="#007766"><title>HumanEval/59: 91.23 tok/s</title></circle>
+<path d="M460.09815950920245 514.6101778555351 L460.09815950920245 417.9739658065438" fill="none" stroke="#bed5d2" />
+<text x="460.09815950920245" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">60</text>
+<circle cx="460.09815950920245" cy="514.6101778555351" r="2.6" fill="#52697a"><title>HumanEval/60: 36.23 tok/s</title></circle>
+<circle cx="460.09815950920245" cy="417.9739658065438" r="2.6" fill="#007766"><title>HumanEval/60: 81.47 tok/s</title></circle>
+<path d="M466.23312883435585 512.9729988246512 L466.23312883435585 372.2314207120645" fill="none" stroke="#bed5d2" />
+<circle cx="466.23312883435585" cy="512.9729988246512" r="2.6" fill="#52697a"><title>HumanEval/61: 37.00 tok/s</title></circle>
+<circle cx="466.23312883435585" cy="372.2314207120645" r="2.6" fill="#007766"><title>HumanEval/61: 102.89 tok/s</title></circle>
+<path d="M472.3680981595092 513.9302092986152 L472.3680981595092 428.43547255915024" fill="none" stroke="#bed5d2" />
+<circle cx="472.3680981595092" cy="513.9302092986152" r="2.6" fill="#52697a"><title>HumanEval/62: 36.55 tok/s</title></circle>
+<circle cx="472.3680981595092" cy="428.43547255915024" r="2.6" fill="#007766"><title>HumanEval/62: 76.58 tok/s</title></circle>
+<path d="M478.50306748466255 512.9666057072967 L478.50306748466255 404.8190543367426" fill="none" stroke="#bed5d2" />
+<circle cx="478.50306748466255" cy="512.9666057072967" r="2.6" fill="#52697a"><title>HumanEval/63: 37.00 tok/s</title></circle>
+<circle cx="478.50306748466255" cy="404.8190543367426" r="2.6" fill="#007766"><title>HumanEval/63: 87.63 tok/s</title></circle>
+<path d="M484.63803680981596 513.3481536284787 L484.63803680981596 433.3969560000621" fill="none" stroke="#bed5d2" />
+<circle cx="484.63803680981596" cy="513.3481536284787" r="2.6" fill="#52697a"><title>HumanEval/64: 36.82 tok/s</title></circle>
+<circle cx="484.63803680981596" cy="433.3969560000621" r="2.6" fill="#007766"><title>HumanEval/64: 74.25 tok/s</title></circle>
+<path d="M490.7730061349693 513.0342011669696 L490.7730061349693 388.31679246647593" fill="none" stroke="#bed5d2" />
+<circle cx="490.7730061349693" cy="513.0342011669696" r="2.6" fill="#52697a"><title>HumanEval/65: 36.97 tok/s</title></circle>
+<circle cx="490.7730061349693" cy="388.31679246647593" r="2.6" fill="#007766"><title>HumanEval/65: 95.36 tok/s</title></circle>
+<path d="M496.9079754601227 514.4150684940612 L496.9079754601227 421.15794834767064" fill="none" stroke="#bed5d2" />
+<circle cx="496.9079754601227" cy="514.4150684940612" r="2.6" fill="#52697a"><title>HumanEval/66: 36.32 tok/s</title></circle>
+<circle cx="496.9079754601227" cy="421.15794834767064" r="2.6" fill="#007766"><title>HumanEval/66: 79.98 tok/s</title></circle>
+<path d="M503.04294478527606 514.2801927764742 L503.04294478527606 398.63570737018784" fill="none" stroke="#bed5d2" />
+<circle cx="503.04294478527606" cy="514.2801927764742" r="2.6" fill="#52697a"><title>HumanEval/67: 36.39 tok/s</title></circle>
+<circle cx="503.04294478527606" cy="398.63570737018784" r="2.6" fill="#007766"><title>HumanEval/67: 90.53 tok/s</title></circle>
+<path d="M509.17791411042947 514.3766662927288 L509.17791411042947 416.22994495912144" fill="none" stroke="#bed5d2" />
+<circle cx="509.17791411042947" cy="514.3766662927288" r="2.6" fill="#52697a"><title>HumanEval/68: 36.34 tok/s</title></circle>
+<circle cx="509.17791411042947" cy="416.22994495912144" r="2.6" fill="#007766"><title>HumanEval/68: 82.29 tok/s</title></circle>
+<path d="M515.3128834355828 513.9173256629365 L515.3128834355828 434.3053937119664" fill="none" stroke="#bed5d2" />
+<circle cx="515.3128834355828" cy="513.9173256629365" r="2.6" fill="#52697a"><title>HumanEval/69: 36.56 tok/s</title></circle>
+<circle cx="515.3128834355828" cy="434.3053937119664" r="2.6" fill="#007766"><title>HumanEval/69: 73.83 tok/s</title></circle>
+<path d="M521.4478527607362 512.9303592809315 L521.4478527607362 403.1074622054846" fill="none" stroke="#bed5d2" />
+<circle cx="521.4478527607362" cy="512.9303592809315" r="2.6" fill="#52697a"><title>HumanEval/70: 37.02 tok/s</title></circle>
+<circle cx="521.4478527607362" cy="403.1074622054846" r="2.6" fill="#007766"><title>HumanEval/70: 88.43 tok/s</title></circle>
+<path d="M527.5828220858896 512.8484451782822 L527.5828220858896 366.8112276081871" fill="none" stroke="#bed5d2" />
+<circle cx="527.5828220858896" cy="512.8484451782822" r="2.6" fill="#52697a"><title>HumanEval/71: 37.06 tok/s</title></circle>
+<circle cx="527.5828220858896" cy="366.8112276081871" r="2.6" fill="#007766"><title>HumanEval/71: 105.43 tok/s</title></circle>
+<path d="M533.717791411043 515.2561024538635 L533.717791411043 437.40021187801034" fill="none" stroke="#bed5d2" />
+<circle cx="533.717791411043" cy="515.2561024538635" r="2.6" fill="#52697a"><title>HumanEval/72: 35.93 tok/s</title></circle>
+<circle cx="533.717791411043" cy="437.40021187801034" r="2.6" fill="#007766"><title>HumanEval/72: 72.38 tok/s</title></circle>
+<path d="M539.8527607361964 513.3223239150421 L539.8527607361964 388.04413996026756" fill="none" stroke="#bed5d2" />
+<circle cx="539.8527607361964" cy="513.3223239150421" r="2.6" fill="#52697a"><title>HumanEval/73: 36.83 tok/s</title></circle>
+<circle cx="539.8527607361964" cy="388.04413996026756" r="2.6" fill="#007766"><title>HumanEval/73: 95.48 tok/s</title></circle>
+<path d="M545.9877300613497 513.4925101476532 L545.9877300613497 395.64936543119205" fill="none" stroke="#bed5d2" />
+<circle cx="545.9877300613497" cy="513.4925101476532" r="2.6" fill="#52697a"><title>HumanEval/74: 36.75 tok/s</title></circle>
+<circle cx="545.9877300613497" cy="395.64936543119205" r="2.6" fill="#007766"><title>HumanEval/74: 91.92 tok/s</title></circle>
+<path d="M552.1226993865031 512.4478127574281 L552.1226993865031 379.86357817929894" fill="none" stroke="#bed5d2" />
+<circle cx="552.1226993865031" cy="512.4478127574281" r="2.6" fill="#52697a"><title>HumanEval/75: 37.24 tok/s</title></circle>
+<circle cx="552.1226993865031" cy="379.86357817929894" r="2.6" fill="#007766"><title>HumanEval/75: 99.31 tok/s</title></circle>
+<path d="M558.2576687116564 513.18958723565 L558.2576687116564 442.15540699109994" fill="none" stroke="#bed5d2" />
+<circle cx="558.2576687116564" cy="513.18958723565" r="2.6" fill="#52697a"><title>HumanEval/76: 36.90 tok/s</title></circle>
+<circle cx="558.2576687116564" cy="442.15540699109994" r="2.6" fill="#007766"><title>HumanEval/76: 70.15 tok/s</title></circle>
+<path d="M564.3926380368098 513.5093989124978 L564.3926380368098 400.65500304653756" fill="none" stroke="#bed5d2" />
+<circle cx="564.3926380368098" cy="513.5093989124978" r="2.6" fill="#52697a"><title>HumanEval/77: 36.75 tok/s</title></circle>
+<circle cx="564.3926380368098" cy="400.65500304653756" r="2.6" fill="#007766"><title>HumanEval/77: 89.58 tok/s</title></circle>
+<path d="M570.5276073619632 514.5778047923809 L570.5276073619632 401.139240102008" fill="none" stroke="#bed5d2" />
+<circle cx="570.5276073619632" cy="514.5778047923809" r="2.6" fill="#52697a"><title>HumanEval/78: 36.25 tok/s</title></circle>
+<circle cx="570.5276073619632" cy="401.139240102008" r="2.6" fill="#007766"><title>HumanEval/78: 89.35 tok/s</title></circle>
+<path d="M576.6625766871166 515.0277889928449 L576.6625766871166 426.07048758306087" fill="none" stroke="#bed5d2" />
+<circle cx="576.6625766871166" cy="515.0277889928449" r="2.6" fill="#52697a"><title>HumanEval/79: 36.04 tok/s</title></circle>
+<circle cx="576.6625766871166" cy="426.07048758306087" r="2.6" fill="#007766"><title>HumanEval/79: 77.68 tok/s</title></circle>
+<path d="M582.79754601227 512.9716354501815 L582.79754601227 376.20048647703186" fill="none" stroke="#bed5d2" />
+<text x="582.79754601227" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">80</text>
+<circle cx="582.79754601227" cy="512.9716354501815" r="2.6" fill="#52697a"><title>HumanEval/80: 37.00 tok/s</title></circle>
+<circle cx="582.79754601227" cy="376.20048647703186" r="2.6" fill="#007766"><title>HumanEval/80: 101.03 tok/s</title></circle>
+<path d="M588.9325153374233 514.2928633800607 L588.9325153374233 385.1548490415359" fill="none" stroke="#bed5d2" />
+<circle cx="588.9325153374233" cy="514.2928633800607" r="2.6" fill="#52697a"><title>HumanEval/81: 36.38 tok/s</title></circle>
+<circle cx="588.9325153374233" cy="385.1548490415359" r="2.6" fill="#007766"><title>HumanEval/81: 96.84 tok/s</title></circle>
+<path d="M595.0674846625767 512.7980735282464 L595.0674846625767 371.38758830356653" fill="none" stroke="#bed5d2" />
+<circle cx="595.0674846625767" cy="512.7980735282464" r="2.6" fill="#52697a"><title>HumanEval/82: 37.08 tok/s</title></circle>
+<circle cx="595.0674846625767" cy="371.38758830356653" r="2.6" fill="#007766"><title>HumanEval/82: 103.28 tok/s</title></circle>
+<path d="M601.20245398773 512.1877989885008 L601.20245398773 419.16378857296" fill="none" stroke="#bed5d2" />
+<circle cx="601.20245398773" cy="512.1877989885008" r="2.6" fill="#52697a"><title>HumanEval/83: 37.37 tok/s</title></circle>
+<circle cx="601.20245398773" cy="419.16378857296" r="2.6" fill="#007766"><title>HumanEval/83: 80.92 tok/s</title></circle>
+<path d="M607.3374233128834 514.8982935724719 L607.3374233128834 473.62259580164186" fill="none" stroke="#bed5d2" />
+<circle cx="607.3374233128834" cy="514.8982935724719" r="2.6" fill="#52697a"><title>HumanEval/84: 36.10 tok/s</title></circle>
+<circle cx="607.3374233128834" cy="473.62259580164186" r="2.6" fill="#007766"><title>HumanEval/84: 55.42 tok/s</title></circle>
+<path d="M613.4723926380368 512.9905270809475 L613.4723926380368 409.7645918781935" fill="none" stroke="#bed5d2" />
+<circle cx="613.4723926380368" cy="512.9905270809475" r="2.6" fill="#52697a"><title>HumanEval/85: 36.99 tok/s</title></circle>
+<circle cx="613.4723926380368" cy="409.7645918781935" r="2.6" fill="#007766"><title>HumanEval/85: 85.32 tok/s</title></circle>
+<path d="M619.6073619631902 513.0410937856883 L619.6073619631902 418.14837270821715" fill="none" stroke="#bed5d2" />
+<circle cx="619.6073619631902" cy="513.0410937856883" r="2.6" fill="#52697a"><title>HumanEval/86: 36.97 tok/s</title></circle>
+<circle cx="619.6073619631902" cy="418.14837270821715" r="2.6" fill="#007766"><title>HumanEval/86: 81.39 tok/s</title></circle>
+<path d="M625.7423312883435 514.4547790819413 L625.7423312883435 401.1356237696865" fill="none" stroke="#bed5d2" />
+<circle cx="625.7423312883435" cy="514.4547790819413" r="2.6" fill="#52697a"><title>HumanEval/87: 36.30 tok/s</title></circle>
+<circle cx="625.7423312883435" cy="401.1356237696865" r="2.6" fill="#007766"><title>HumanEval/87: 89.36 tok/s</title></circle>
+<path d="M631.8773006134969 513.8329649261822 L631.8773006134969 424.21071841018056" fill="none" stroke="#bed5d2" />
+<circle cx="631.8773006134969" cy="513.8329649261822" r="2.6" fill="#52697a"><title>HumanEval/88: 36.60 tok/s</title></circle>
+<circle cx="631.8773006134969" cy="424.21071841018056" r="2.6" fill="#007766"><title>HumanEval/88: 78.55 tok/s</title></circle>
+<path d="M638.0122699386503 512.8798897699933 L638.0122699386503 425.8153298754761" fill="none" stroke="#bed5d2" />
+<circle cx="638.0122699386503" cy="512.8798897699933" r="2.6" fill="#52697a"><title>HumanEval/89: 37.04 tok/s</title></circle>
+<circle cx="638.0122699386503" cy="425.8153298754761" r="2.6" fill="#007766"><title>HumanEval/89: 77.80 tok/s</title></circle>
+<path d="M644.1472392638037 513.4907254259217 L644.1472392638037 425.24222526320114" fill="none" stroke="#bed5d2" />
+<circle cx="644.1472392638037" cy="513.4907254259217" r="2.6" fill="#52697a"><title>HumanEval/90: 36.76 tok/s</title></circle>
+<circle cx="644.1472392638037" cy="425.24222526320114" r="2.6" fill="#007766"><title>HumanEval/90: 78.07 tok/s</title></circle>
+<path d="M650.282208588957 513.166384330863 L650.282208588957 418.27178851485723" fill="none" stroke="#bed5d2" />
+<circle cx="650.282208588957" cy="513.166384330863" r="2.6" fill="#52697a"><title>HumanEval/91: 36.91 tok/s</title></circle>
+<circle cx="650.282208588957" cy="418.27178851485723" r="2.6" fill="#007766"><title>HumanEval/91: 81.33 tok/s</title></circle>
+<path d="M656.4171779141104 513.5569575613857 L656.4171779141104 438.071292068792" fill="none" stroke="#bed5d2" />
+<circle cx="656.4171779141104" cy="513.5569575613857" r="2.6" fill="#52697a"><title>HumanEval/92: 36.72 tok/s</title></circle>
+<circle cx="656.4171779141104" cy="438.071292068792" r="2.6" fill="#007766"><title>HumanEval/92: 72.06 tok/s</title></circle>
+<path d="M662.5521472392638 512.6852617307172 L662.5521472392638 413.5780762762454" fill="none" stroke="#bed5d2" />
+<circle cx="662.5521472392638" cy="512.6852617307172" r="2.6" fill="#52697a"><title>HumanEval/93: 37.13 tok/s</title></circle>
+<circle cx="662.5521472392638" cy="413.5780762762454" r="2.6" fill="#007766"><title>HumanEval/93: 83.53 tok/s</title></circle>
+<path d="M668.6871165644171 514.411895853205 L668.6871165644171 401.04710369933434" fill="none" stroke="#bed5d2" />
+<circle cx="668.6871165644171" cy="514.411895853205" r="2.6" fill="#52697a"><title>HumanEval/94: 36.32 tok/s</title></circle>
+<circle cx="668.6871165644171" cy="401.04710369933434" r="2.6" fill="#007766"><title>HumanEval/94: 89.40 tok/s</title></circle>
+<path d="M674.8220858895705 513.7029246467498 L674.8220858895705 414.59553288203915" fill="none" stroke="#bed5d2" />
+<circle cx="674.8220858895705" cy="513.7029246467498" r="2.6" fill="#52697a"><title>HumanEval/95: 36.66 tok/s</title></circle>
+<circle cx="674.8220858895705" cy="414.59553288203915" r="2.6" fill="#007766"><title>HumanEval/95: 83.05 tok/s</title></circle>
+<path d="M680.9570552147239 513.2442539463806 L680.9570552147239 387.1197292309443" fill="none" stroke="#bed5d2" />
+<circle cx="680.9570552147239" cy="513.2442539463806" r="2.6" fill="#52697a"><title>HumanEval/96: 36.87 tok/s</title></circle>
+<circle cx="680.9570552147239" cy="387.1197292309443" r="2.6" fill="#007766"><title>HumanEval/96: 95.92 tok/s</title></circle>
+<path d="M687.0920245398773 514.9050339402133 L687.0920245398773 408.2533919721115" fill="none" stroke="#bed5d2" />
+<circle cx="687.0920245398773" cy="514.9050339402133" r="2.6" fill="#52697a"><title>HumanEval/97: 36.09 tok/s</title></circle>
+<circle cx="687.0920245398773" cy="408.2533919721115" r="2.6" fill="#007766"><title>HumanEval/97: 86.02 tok/s</title></circle>
+<path d="M693.2269938650306 512.7997418872487 L693.2269938650306 381.1313474699403" fill="none" stroke="#bed5d2" />
+<circle cx="693.2269938650306" cy="512.7997418872487" r="2.6" fill="#52697a"><title>HumanEval/98: 37.08 tok/s</title></circle>
+<circle cx="693.2269938650306" cy="381.1313474699403" r="2.6" fill="#007766"><title>HumanEval/98: 98.72 tok/s</title></circle>
+<path d="M699.361963190184 513.6226671242719 L699.361963190184 406.56502765312746" fill="none" stroke="#bed5d2" />
+<circle cx="699.361963190184" cy="513.6226671242719" r="2.6" fill="#52697a"><title>HumanEval/99: 36.69 tok/s</title></circle>
+<circle cx="699.361963190184" cy="406.56502765312746" r="2.6" fill="#007766"><title>HumanEval/99: 86.81 tok/s</title></circle>
+<path d="M705.4969325153374 513.1204621385571 L705.4969325153374 383.07503525018103" fill="none" stroke="#bed5d2" />
+<text x="705.4969325153374" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">100</text>
+<circle cx="705.4969325153374" cy="513.1204621385571" r="2.6" fill="#52697a"><title>HumanEval/100: 36.93 tok/s</title></circle>
+<circle cx="705.4969325153374" cy="383.07503525018103" r="2.6" fill="#007766"><title>HumanEval/100: 97.81 tok/s</title></circle>
+<path d="M711.6319018404907 515.3105908784257 L711.6319018404907 453.9368112708079" fill="none" stroke="#bed5d2" />
+<circle cx="711.6319018404907" cy="515.3105908784257" r="2.6" fill="#52697a"><title>HumanEval/101: 35.90 tok/s</title></circle>
+<circle cx="711.6319018404907" cy="453.9368112708079" r="2.6" fill="#007766"><title>HumanEval/101: 64.64 tok/s</title></circle>
+<path d="M717.7668711656441 512.9304375035622 L717.7668711656441 407.45320766833396" fill="none" stroke="#bed5d2" />
+<circle cx="717.7668711656441" cy="512.9304375035622" r="2.6" fill="#52697a"><title>HumanEval/102: 37.02 tok/s</title></circle>
+<circle cx="717.7668711656441" cy="407.45320766833396" r="2.6" fill="#007766"><title>HumanEval/102: 86.40 tok/s</title></circle>
+<path d="M723.9018404907976 513.3547699803986 L723.9018404907976 437.07692392056015" fill="none" stroke="#bed5d2" />
+<circle cx="723.9018404907976" cy="513.3547699803986" r="2.6" fill="#52697a"><title>HumanEval/103: 36.82 tok/s</title></circle>
+<circle cx="723.9018404907976" cy="437.07692392056015" r="2.6" fill="#007766"><title>HumanEval/103: 72.53 tok/s</title></circle>
+<path d="M730.036809815951 513.1797653701298 L730.036809815951 374.0596042712301" fill="none" stroke="#bed5d2" />
+<circle cx="730.036809815951" cy="513.1797653701298" r="2.6" fill="#52697a"><title>HumanEval/104: 36.90 tok/s</title></circle>
+<circle cx="730.036809815951" cy="374.0596042712301" r="2.6" fill="#007766"><title>HumanEval/104: 102.03 tok/s</title></circle>
+<path d="M736.1717791411043 514.2243450463327 L736.1717791411043 427.2237075665074" fill="none" stroke="#bed5d2" />
+<circle cx="736.1717791411043" cy="514.2243450463327" r="2.6" fill="#52697a"><title>HumanEval/105: 36.41 tok/s</title></circle>
+<circle cx="736.1717791411043" cy="427.2237075665074" r="2.6" fill="#007766"><title>HumanEval/105: 77.14 tok/s</title></circle>
+<path d="M742.3067484662577 513.2495616304286 L742.3067484662577 364.20778006410944" fill="none" stroke="#bed5d2" />
+<circle cx="742.3067484662577" cy="513.2495616304286" r="2.6" fill="#52697a"><title>HumanEval/106: 36.87 tok/s</title></circle>
+<circle cx="742.3067484662577" cy="364.20778006410944" r="2.6" fill="#007766"><title>HumanEval/106: 106.64 tok/s</title></circle>
+<path d="M748.4417177914111 513.5983556246905 L748.4417177914111 402.1831985211995" fill="none" stroke="#bed5d2" />
+<circle cx="748.4417177914111" cy="513.5983556246905" r="2.6" fill="#52697a"><title>HumanEval/107: 36.70 tok/s</title></circle>
+<circle cx="748.4417177914111" cy="402.1831985211995" r="2.6" fill="#007766"><title>HumanEval/107: 88.87 tok/s</title></circle>
+<path d="M754.5766871165645 513.0710494242567 L754.5766871165645 394.22983835585114" fill="none" stroke="#bed5d2" />
+<circle cx="754.5766871165645" cy="513.0710494242567" r="2.6" fill="#52697a"><title>HumanEval/108: 36.95 tok/s</title></circle>
+<circle cx="754.5766871165645" cy="394.22983835585114" r="2.6" fill="#007766"><title>HumanEval/108: 92.59 tok/s</title></circle>
+<path d="M760.7116564417178 514.5976114708121 L760.7116564417178 410.11021287225105" fill="none" stroke="#bed5d2" />
+<circle cx="760.7116564417178" cy="514.5976114708121" r="2.6" fill="#52697a"><title>HumanEval/109: 36.24 tok/s</title></circle>
+<circle cx="760.7116564417178" cy="410.11021287225105" r="2.6" fill="#007766"><title>HumanEval/109: 85.15 tok/s</title></circle>
+<path d="M766.8466257668712 513.712164027815 L766.8466257668712 394.3343431136834" fill="none" stroke="#bed5d2" />
+<circle cx="766.8466257668712" cy="513.712164027815" r="2.6" fill="#52697a"><title>HumanEval/110: 36.65 tok/s</title></circle>
+<circle cx="766.8466257668712" cy="394.3343431136834" r="2.6" fill="#007766"><title>HumanEval/110: 92.54 tok/s</title></circle>
+<path d="M772.9815950920246 513.4935243323074 L772.9815950920246 390.04911252160053" fill="none" stroke="#bed5d2" />
+<circle cx="772.9815950920246" cy="513.4935243323074" r="2.6" fill="#52697a"><title>HumanEval/111: 36.75 tok/s</title></circle>
+<circle cx="772.9815950920246" cy="390.04911252160053" r="2.6" fill="#007766"><title>HumanEval/111: 94.55 tok/s</title></circle>
+<path d="M779.1165644171779 514.2744790803794 L779.1165644171779 444.4102033075879" fill="none" stroke="#bed5d2" />
+<circle cx="779.1165644171779" cy="514.2744790803794" r="2.6" fill="#52697a"><title>HumanEval/112: 36.39 tok/s</title></circle>
+<circle cx="779.1165644171779" cy="444.4102033075879" r="2.6" fill="#007766"><title>HumanEval/112: 69.10 tok/s</title></circle>
+<path d="M785.2515337423313 513.3571857093091 L785.2515337423313 423.8119099957031" fill="none" stroke="#bed5d2" />
+<circle cx="785.2515337423313" cy="513.3571857093091" r="2.6" fill="#52697a"><title>HumanEval/113: 36.82 tok/s</title></circle>
+<circle cx="785.2515337423313" cy="423.8119099957031" r="2.6" fill="#007766"><title>HumanEval/113: 78.74 tok/s</title></circle>
+<path d="M791.3865030674847 513.0162147311031 L791.3865030674847 426.8736208914971" fill="none" stroke="#bed5d2" />
+<circle cx="791.3865030674847" cy="513.0162147311031" r="2.6" fill="#52697a"><title>HumanEval/114: 36.98 tok/s</title></circle>
+<circle cx="791.3865030674847" cy="426.8736208914971" r="2.6" fill="#007766"><title>HumanEval/114: 77.31 tok/s</title></circle>
+<path d="M797.5214723926381 515.1788045339613 L797.5214723926381 427.9086967319271" fill="none" stroke="#bed5d2" />
+<circle cx="797.5214723926381" cy="515.1788045339613" r="2.6" fill="#52697a"><title>HumanEval/115: 35.96 tok/s</title></circle>
+<circle cx="797.5214723926381" cy="427.9086967319271" r="2.6" fill="#007766"><title>HumanEval/115: 76.82 tok/s</title></circle>
+<path d="M803.6564417177914 514.1294479957955 L803.6564417177914 404.48058282465036" fill="none" stroke="#bed5d2" />
+<circle cx="803.6564417177914" cy="514.1294479957955" r="2.6" fill="#52697a"><title>HumanEval/116: 36.46 tok/s</title></circle>
+<circle cx="803.6564417177914" cy="404.48058282465036" r="2.6" fill="#007766"><title>HumanEval/116: 87.79 tok/s</title></circle>
+<path d="M809.7914110429448 513.5410538940841 L809.7914110429448 423.10829158919" fill="none" stroke="#bed5d2" />
+<circle cx="809.7914110429448" cy="513.5410538940841" r="2.6" fill="#52697a"><title>HumanEval/117: 36.73 tok/s</title></circle>
+<circle cx="809.7914110429448" cy="423.10829158919" r="2.6" fill="#007766"><title>HumanEval/117: 79.07 tok/s</title></circle>
+<path d="M815.9263803680982 513.3184461404333 L815.9263803680982 428.1700016891057" fill="none" stroke="#bed5d2" />
+<circle cx="815.9263803680982" cy="513.3184461404333" r="2.6" fill="#52697a"><title>HumanEval/118: 36.84 tok/s</title></circle>
+<circle cx="815.9263803680982" cy="428.1700016891057" r="2.6" fill="#007766"><title>HumanEval/118: 76.70 tok/s</title></circle>
+<path d="M822.0613496932515 513.2333857823137 L822.0613496932515 390.59017339748846" fill="none" stroke="#bed5d2" />
+<circle cx="822.0613496932515" cy="513.2333857823137" r="2.6" fill="#52697a"><title>HumanEval/119: 36.88 tok/s</title></circle>
+<circle cx="822.0613496932515" cy="390.59017339748846" r="2.6" fill="#007766"><title>HumanEval/119: 94.29 tok/s</title></circle>
+<path d="M828.1963190184049 514.8927181201872 L828.1963190184049 449.50421587440576" fill="none" stroke="#bed5d2" />
+<text x="828.1963190184049" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">120</text>
+<circle cx="828.1963190184049" cy="514.8927181201872" r="2.6" fill="#52697a"><title>HumanEval/120: 36.10 tok/s</title></circle>
+<circle cx="828.1963190184049" cy="449.50421587440576" r="2.6" fill="#007766"><title>HumanEval/120: 66.71 tok/s</title></circle>
+<path d="M834.3312883435583 514.049746992654 L834.3312883435583 427.3281418597005" fill="none" stroke="#bed5d2" />
+<circle cx="834.3312883435583" cy="514.049746992654" r="2.6" fill="#52697a"><title>HumanEval/121: 36.49 tok/s</title></circle>
+<circle cx="834.3312883435583" cy="427.3281418597005" r="2.6" fill="#007766"><title>HumanEval/121: 77.09 tok/s</title></circle>
+<path d="M840.4662576687117 513.0860530931931 L840.4662576687117 428.0888554689226" fill="none" stroke="#bed5d2" />
+<circle cx="840.4662576687117" cy="513.0860530931931" r="2.6" fill="#52697a"><title>HumanEval/122: 36.94 tok/s</title></circle>
+<circle cx="840.4662576687117" cy="428.0888554689226" r="2.6" fill="#007766"><title>HumanEval/122: 76.74 tok/s</title></circle>
+<path d="M846.601226993865 513.9836497499247 L846.601226993865 403.10603676565745" fill="none" stroke="#bed5d2" />
+<circle cx="846.601226993865" cy="513.9836497499247" r="2.6" fill="#52697a"><title>HumanEval/123: 36.52 tok/s</title></circle>
+<circle cx="846.601226993865" cy="403.10603676565745" r="2.6" fill="#007766"><title>HumanEval/123: 88.43 tok/s</title></circle>
+<path d="M852.7361963190184 514.4859706090186 L852.7361963190184 410.88889914471895" fill="none" stroke="#bed5d2" />
+<circle cx="852.7361963190184" cy="514.4859706090186" r="2.6" fill="#52697a"><title>HumanEval/124: 36.29 tok/s</title></circle>
+<circle cx="852.7361963190184" cy="410.88889914471895" r="2.6" fill="#007766"><title>HumanEval/124: 84.79 tok/s</title></circle>
+<path d="M858.8711656441718 513.2648808618054 L858.8711656441718 423.0961032701615" fill="none" stroke="#bed5d2" />
+<circle cx="858.8711656441718" cy="513.2648808618054" r="2.6" fill="#52697a"><title>HumanEval/125: 36.86 tok/s</title></circle>
+<circle cx="858.8711656441718" cy="423.0961032701615" r="2.6" fill="#007766"><title>HumanEval/125: 79.07 tok/s</title></circle>
+<path d="M865.0061349693251 514.1414703699121 L865.0061349693251 422.6828084448905" fill="none" stroke="#bed5d2" />
+<circle cx="865.0061349693251" cy="514.1414703699121" r="2.6" fill="#52697a"><title>HumanEval/126: 36.45 tok/s</title></circle>
+<circle cx="865.0061349693251" cy="422.6828084448905" r="2.6" fill="#007766"><title>HumanEval/126: 79.27 tok/s</title></circle>
+<path d="M871.1411042944785 513.9373935405836 L871.1411042944785 403.2285807927982" fill="none" stroke="#bed5d2" />
+<circle cx="871.1411042944785" cy="513.9373935405836" r="2.6" fill="#52697a"><title>HumanEval/127: 36.55 tok/s</title></circle>
+<circle cx="871.1411042944785" cy="403.2285807927982" r="2.6" fill="#007766"><title>HumanEval/127: 88.38 tok/s</title></circle>
+<path d="M877.2760736196319 513.1372292289283 L877.2760736196319 394.89655794629095" fill="none" stroke="#bed5d2" />
+<circle cx="877.2760736196319" cy="513.1372292289283" r="2.6" fill="#52697a"><title>HumanEval/128: 36.92 tok/s</title></circle>
+<circle cx="877.2760736196319" cy="394.89655794629095" r="2.6" fill="#007766"><title>HumanEval/128: 92.28 tok/s</title></circle>
+<path d="M883.4110429447853 515.218637286011 L883.4110429447853 425.0083054210546" fill="none" stroke="#bed5d2" />
+<circle cx="883.4110429447853" cy="515.218637286011" r="2.6" fill="#52697a"><title>HumanEval/129: 35.95 tok/s</title></circle>
+<circle cx="883.4110429447853" cy="425.0083054210546" r="2.6" fill="#007766"><title>HumanEval/129: 78.18 tok/s</title></circle>
+<path d="M889.5460122699386 513.9033709667028 L889.5460122699386 398.36798982161054" fill="none" stroke="#bed5d2" />
+<circle cx="889.5460122699386" cy="513.9033709667028" r="2.6" fill="#52697a"><title>HumanEval/130: 36.56 tok/s</title></circle>
+<circle cx="889.5460122699386" cy="398.36798982161054" r="2.6" fill="#007766"><title>HumanEval/130: 90.65 tok/s</title></circle>
+<path d="M895.680981595092 512.8680739409657 L895.680981595092 422.2910448247577" fill="none" stroke="#bed5d2" />
+<circle cx="895.680981595092" cy="512.8680739409657" r="2.6" fill="#52697a"><title>HumanEval/131: 37.05 tok/s</title></circle>
+<circle cx="895.680981595092" cy="422.2910448247577" r="2.6" fill="#007766"><title>HumanEval/131: 79.45 tok/s</title></circle>
+<path d="M901.8159509202454 513.3949048646859 L901.8159509202454 402.47094231092126" fill="none" stroke="#bed5d2" />
+<circle cx="901.8159509202454" cy="513.3949048646859" r="2.6" fill="#52697a"><title>HumanEval/132: 36.80 tok/s</title></circle>
+<circle cx="901.8159509202454" cy="402.47094231092126" r="2.6" fill="#007766"><title>HumanEval/132: 88.73 tok/s</title></circle>
+<path d="M907.9509202453987 515.1046418199229 L907.9509202453987 435.114994119587" fill="none" stroke="#bed5d2" />
+<circle cx="907.9509202453987" cy="515.1046418199229" r="2.6" fill="#52697a"><title>HumanEval/133: 36.00 tok/s</title></circle>
+<circle cx="907.9509202453987" cy="435.114994119587" r="2.6" fill="#007766"><title>HumanEval/133: 73.45 tok/s</title></circle>
+<path d="M914.0858895705521 513.5065261260125 L914.0858895705521 431.7439160940645" fill="none" stroke="#bed5d2" />
+<circle cx="914.0858895705521" cy="513.5065261260125" r="2.6" fill="#52697a"><title>HumanEval/134: 36.75 tok/s</title></circle>
+<circle cx="914.0858895705521" cy="431.7439160940645" r="2.6" fill="#007766"><title>HumanEval/134: 75.03 tok/s</title></circle>
+<path d="M920.2208588957055 513.7846846230276 L920.2208588957055 396.84469169852514" fill="none" stroke="#bed5d2" />
+<circle cx="920.2208588957055" cy="513.7846846230276" r="2.6" fill="#52697a"><title>HumanEval/135: 36.62 tok/s</title></circle>
+<circle cx="920.2208588957055" cy="396.84469169852514" r="2.6" fill="#007766"><title>HumanEval/135: 91.36 tok/s</title></circle>
+<path d="M926.3558282208589 513.3043846000444 L926.3558282208589 403.37941224087" fill="none" stroke="#bed5d2" />
+<circle cx="926.3558282208589" cy="513.3043846000444" r="2.6" fill="#52697a"><title>HumanEval/136: 36.84 tok/s</title></circle>
+<circle cx="926.3558282208589" cy="403.37941224087" r="2.6" fill="#007766"><title>HumanEval/136: 88.31 tok/s</title></circle>
+<path d="M932.4907975460122 513.0758917134953 L932.4907975460122 422.80032535291366" fill="none" stroke="#bed5d2" />
+<circle cx="932.4907975460122" cy="513.0758917134953" r="2.6" fill="#52697a"><title>HumanEval/137: 36.95 tok/s</title></circle>
+<circle cx="932.4907975460122" cy="422.80032535291366" r="2.6" fill="#007766"><title>HumanEval/137: 79.21 tok/s</title></circle>
+<path d="M938.6257668711656 514.6432709275578 L938.6257668711656 448.1927245789253" fill="none" stroke="#bed5d2" />
+<circle cx="938.6257668711656" cy="514.6432709275578" r="2.6" fill="#52697a"><title>HumanEval/138: 36.22 tok/s</title></circle>
+<circle cx="938.6257668711656" cy="448.1927245789253" r="2.6" fill="#007766"><title>HumanEval/138: 67.33 tok/s</title></circle>
+<path d="M944.760736196319 513.6350154067677 L944.760736196319 411.80989260953675" fill="none" stroke="#bed5d2" />
+<circle cx="944.760736196319" cy="513.6350154067677" r="2.6" fill="#52697a"><title>HumanEval/139: 36.69 tok/s</title></circle>
+<circle cx="944.760736196319" cy="411.80989260953675" r="2.6" fill="#007766"><title>HumanEval/139: 84.36 tok/s</title></circle>
+<path d="M950.8957055214723 513.9680941796036 L950.8957055214723 450.7566128574512" fill="none" stroke="#bed5d2" />
+<text x="950.8957055214723" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">140</text>
+<circle cx="950.8957055214723" cy="513.9680941796036" r="2.6" fill="#52697a"><title>HumanEval/140: 36.53 tok/s</title></circle>
+<circle cx="950.8957055214723" cy="450.7566128574512" r="2.6" fill="#007766"><title>HumanEval/140: 66.13 tok/s</title></circle>
+<path d="M957.0306748466257 513.7800716823871 L957.0306748466257 415.52867017594644" fill="none" stroke="#bed5d2" />
+<circle cx="957.0306748466257" cy="513.7800716823871" r="2.6" fill="#52697a"><title>HumanEval/141: 36.62 tok/s</title></circle>
+<circle cx="957.0306748466257" cy="415.52867017594644" r="2.6" fill="#007766"><title>HumanEval/141: 82.62 tok/s</title></circle>
+<path d="M963.1656441717791 513.7273637288732 L963.1656441717791 395.1423512267603" fill="none" stroke="#bed5d2" />
+<circle cx="963.1656441717791" cy="513.7273637288732" r="2.6" fill="#52697a"><title>HumanEval/142: 36.64 tok/s</title></circle>
+<circle cx="963.1656441717791" cy="395.1423512267603" r="2.6" fill="#007766"><title>HumanEval/142: 92.16 tok/s</title></circle>
+<path d="M969.3006134969326 513.4341143910984 L969.3006134969326 400.2018356095541" fill="none" stroke="#bed5d2" />
+<circle cx="969.3006134969326" cy="513.4341143910984" r="2.6" fill="#52697a"><title>HumanEval/143: 36.78 tok/s</title></circle>
+<circle cx="969.3006134969326" cy="400.2018356095541" r="2.6" fill="#007766"><title>HumanEval/143: 89.79 tok/s</title></circle>
+<path d="M975.4355828220858 513.5144067409009 L975.4355828220858 408.9423609224152" fill="none" stroke="#bed5d2" />
+<circle cx="975.4355828220858" cy="513.5144067409009" r="2.6" fill="#52697a"><title>HumanEval/144: 36.74 tok/s</title></circle>
+<circle cx="975.4355828220858" cy="408.9423609224152" r="2.6" fill="#007766"><title>HumanEval/144: 85.70 tok/s</title></circle>
+<path d="M981.5705521472393 513.214053617127 L981.5705521472393 420.49607087219846" fill="none" stroke="#bed5d2" />
+<circle cx="981.5705521472393" cy="513.214053617127" r="2.6" fill="#52697a"><title>HumanEval/145: 36.88 tok/s</title></circle>
+<circle cx="981.5705521472393" cy="420.49607087219846" r="2.6" fill="#007766"><title>HumanEval/145: 80.29 tok/s</title></circle>
+<path d="M987.7055214723927 513.7040374073449 L987.7055214723927 423.8399960711681" fill="none" stroke="#bed5d2" />
+<circle cx="987.7055214723927" cy="513.7040374073449" r="2.6" fill="#52697a"><title>HumanEval/146: 36.66 tok/s</title></circle>
+<circle cx="987.7055214723927" cy="423.8399960711681" r="2.6" fill="#007766"><title>HumanEval/146: 78.73 tok/s</title></circle>
+<path d="M993.8404907975461 513.4951766877964 L993.8404907975461 388.3863140672528" fill="none" stroke="#bed5d2" />
+<circle cx="993.8404907975461" cy="513.4951766877964" r="2.6" fill="#52697a"><title>HumanEval/147: 36.75 tok/s</title></circle>
+<circle cx="993.8404907975461" cy="388.3863140672528" r="2.6" fill="#007766"><title>HumanEval/147: 95.32 tok/s</title></circle>
+<path d="M999.9754601226994 513.8011886102179 L999.9754601226994 400.6743970471646" fill="none" stroke="#bed5d2" />
+<circle cx="999.9754601226994" cy="513.8011886102179" r="2.6" fill="#52697a"><title>HumanEval/148: 36.61 tok/s</title></circle>
+<circle cx="999.9754601226994" cy="400.6743970471646" r="2.6" fill="#007766"><title>HumanEval/148: 89.57 tok/s</title></circle>
+<path d="M1006.1104294478528 514.0385950563086 L1006.1104294478528 421.8249785633434" fill="none" stroke="#bed5d2" />
+<circle cx="1006.1104294478528" cy="514.0385950563086" r="2.6" fill="#52697a"><title>HumanEval/149: 36.50 tok/s</title></circle>
+<circle cx="1006.1104294478528" cy="421.8249785633434" r="2.6" fill="#007766"><title>HumanEval/149: 79.67 tok/s</title></circle>
+<path d="M1012.2453987730062 513.3118230293383 L1012.2453987730062 399.75622483650176" fill="none" stroke="#bed5d2" />
+<circle cx="1012.2453987730062" cy="513.3118230293383" r="2.6" fill="#52697a"><title>HumanEval/150: 36.84 tok/s</title></circle>
+<circle cx="1012.2453987730062" cy="399.75622483650176" r="2.6" fill="#007766"><title>HumanEval/150: 90.00 tok/s</title></circle>
+<path d="M1018.3803680981595 513.6650557953205 L1018.3803680981595 388.45392756250146" fill="none" stroke="#bed5d2" />
+<circle cx="1018.3803680981595" cy="513.6650557953205" r="2.6" fill="#52697a"><title>HumanEval/151: 36.67 tok/s</title></circle>
+<circle cx="1018.3803680981595" cy="388.45392756250146" r="2.6" fill="#007766"><title>HumanEval/151: 95.29 tok/s</title></circle>
+<path d="M1024.5153374233128 515.6742416296443 L1024.5153374233128 443.6319832184299" fill="none" stroke="#bed5d2" />
+<circle cx="1024.5153374233128" cy="515.6742416296443" r="2.6" fill="#52697a"><title>HumanEval/152: 35.73 tok/s</title></circle>
+<circle cx="1024.5153374233128" cy="443.6319832184299" r="2.6" fill="#007766"><title>HumanEval/152: 69.46 tok/s</title></circle>
+<path d="M1030.6503067484664 514.4006675867661 L1030.6503067484664 444.5149508829914" fill="none" stroke="#bed5d2" />
+<circle cx="1030.6503067484664" cy="514.4006675867661" r="2.6" fill="#52697a"><title>HumanEval/153: 36.33 tok/s</title></circle>
+<circle cx="1030.6503067484664" cy="444.5149508829914" r="2.6" fill="#007766"><title>HumanEval/153: 69.05 tok/s</title></circle>
+<path d="M1036.7852760736196 513.934197929756 L1036.7852760736196 420.54954031501006" fill="none" stroke="#bed5d2" />
+<circle cx="1036.7852760736196" cy="513.934197929756" r="2.6" fill="#52697a"><title>HumanEval/154: 36.55 tok/s</title></circle>
+<circle cx="1036.7852760736196" cy="420.54954031501006" r="2.6" fill="#007766"><title>HumanEval/154: 80.27 tok/s</title></circle>
+<path d="M1042.920245398773 512.8523908941706 L1042.920245398773 389.4763848522552" fill="none" stroke="#bed5d2" />
+<circle cx="1042.920245398773" cy="512.8523908941706" r="2.6" fill="#52697a"><title>HumanEval/155: 37.05 tok/s</title></circle>
+<circle cx="1042.920245398773" cy="389.4763848522552" r="2.6" fill="#007766"><title>HumanEval/155: 94.81 tok/s</title></circle>
+<path d="M1049.0552147239264 513.1196819196516 L1049.0552147239264 373.49511505249666" fill="none" stroke="#bed5d2" />
+<circle cx="1049.0552147239264" cy="513.1196819196516" r="2.6" fill="#52697a"><title>HumanEval/156: 36.93 tok/s</title></circle>
+<circle cx="1049.0552147239264" cy="373.49511505249666" r="2.6" fill="#007766"><title>HumanEval/156: 102.30 tok/s</title></circle>
+<path d="M1055.1901840490798 513.3095455331409 L1055.1901840490798 402.85664942165903" fill="none" stroke="#bed5d2" />
+<circle cx="1055.1901840490798" cy="513.3095455331409" r="2.6" fill="#52697a"><title>HumanEval/157: 36.84 tok/s</title></circle>
+<circle cx="1055.1901840490798" cy="402.85664942165903" r="2.6" fill="#007766"><title>HumanEval/157: 88.55 tok/s</title></circle>
+<path d="M1061.3251533742332 513.390769435795 L1061.3251533742332 388.9482593289297" fill="none" stroke="#bed5d2" />
+<circle cx="1061.3251533742332" cy="513.390769435795" r="2.6" fill="#52697a"><title>HumanEval/158: 36.80 tok/s</title></circle>
+<circle cx="1061.3251533742332" cy="388.9482593289297" r="2.6" fill="#007766"><title>HumanEval/158: 95.06 tok/s</title></circle>
+<path d="M1067.4601226993864 515.3219734860985 L1067.4601226993864 412.67328803149826" fill="none" stroke="#bed5d2" />
+<circle cx="1067.4601226993864" cy="515.3219734860985" r="2.6" fill="#52697a"><title>HumanEval/159: 35.90 tok/s</title></circle>
+<circle cx="1067.4601226993864" cy="412.67328803149826" r="2.6" fill="#007766"><title>HumanEval/159: 83.95 tok/s</title></circle>
+<path d="M1073.59509202454 513.813483539295 L1073.59509202454 421.62032185091596" fill="none" stroke="#bed5d2" />
+<text x="1073.59509202454" y="616" fill="#52697a" font-size="13" text-anchor="middle" font-weight="400">160</text>
+<circle cx="1073.59509202454" cy="513.813483539295" r="2.6" fill="#52697a"><title>HumanEval/160: 36.60 tok/s</title></circle>
+<circle cx="1073.59509202454" cy="421.62032185091596" r="2.6" fill="#007766"><title>HumanEval/160: 79.77 tok/s</title></circle>
+<path d="M1079.7300613496932 513.8473800551122 L1079.7300613496932 411.14333789637965" fill="none" stroke="#bed5d2" />
+<circle cx="1079.7300613496932" cy="513.8473800551122" r="2.6" fill="#52697a"><title>HumanEval/161: 36.59 tok/s</title></circle>
+<circle cx="1079.7300613496932" cy="411.14333789637965" r="2.6" fill="#007766"><title>HumanEval/161: 84.67 tok/s</title></circle>
+<path d="M1085.8650306748466 513.9197093840536 L1085.8650306748466 404.1949661070481" fill="none" stroke="#bed5d2" />
+<circle cx="1085.8650306748466" cy="513.9197093840536" r="2.6" fill="#52697a"><title>HumanEval/162: 36.55 tok/s</title></circle>
+<circle cx="1085.8650306748466" cy="404.1949661070481" r="2.6" fill="#007766"><title>HumanEval/162: 87.92 tok/s</title></circle>
+<path d="M1092.0 513.4446241345174 L1092.0 426.0352404816133" fill="none" stroke="#bed5d2" />
+<circle cx="1092.0" cy="513.4446241345174" r="2.6" fill="#52697a"><title>HumanEval/163: 36.78 tok/s</title></circle>
+<circle cx="1092.0" cy="426.0352404816133" r="2.6" fill="#007766"><title>HumanEval/163: 77.70 tok/s</title></circle>
+<path d="M92 488.4449858538706 L1092 488.4449858538706" fill="none" stroke="#af431b" stroke-dasharray="6 3" stroke-width="1.6"/>
+<text x="52" y="660" fill="#af431b" font-size="15" text-anchor="start" font-weight="700">164/164 verified runs above the dashed line: 256.256 GB/s ÷ 5.286 GB of compact projection weights per token.</text>
+<text x="52" y="699" fill="#122f42" font-size="15" text-anchor="start" font-weight="400">Target decode passes: 11,884 → 2,440. Drafting, verification and rejected proposals are timed. No response cache.</text>
+<text x="52" y="728" fill="#52697a" font-size="14" text-anchor="start" font-weight="400">Rates use total visible tokens / total seconds. Decode excludes first and stop tokens. Warm weights; prefill includes the draft.</text>
+</g></svg>

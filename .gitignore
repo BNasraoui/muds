@@ -1,0 +1,11 @@
+/out/
+.blood/
+*.gguf
+*.safetensors
+*.cubin
+*.o
+*.a
+*.so
+.ruff_cache/
+.venv/
+__pycache__/

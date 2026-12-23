@@ -1,0 +1,102 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+src=${LLAMA_SRC:-"$PWD/out/llama.cpp"}
+build=${LLAMA_BUILD:-"$PWD/out/build"}
+cuda=${CUDA_PACKAGES:-"$PWD/out/cuda"}
+if [ "${1:-}" = --tiles ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fast_tiles.cu -o out/fast_tiles.cubin
+fi
+if [ "${1:-}" = --draft ]; then
+    exec "${NVCC:-nvcc}" -O3 -arch=sm_61 -cubin results/draft.cu -o out/draft.cubin
+fi
+if [ "${1:-}" = --block ]; then
+    exec "${NVCC:-nvcc}" -O3 -arch=sm_61 -cubin results/flash.cu -o out/flash3.cubin
+fi
+if [ "${1:-}" = --carry ]; then
+    exec "${NVCC:-nvcc}" -O3 -arch=sm_61 -cubin results/carry.cu -o out/carry.cubin
+fi
+if [ "${1:-}" = --shuffle ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DSHUFFLE_TEST -cubin results/fast_tiles.cu -o out/shuffle.cubin
+fi
+if [ "${1:-}" = --stage ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DSTAGE_TEST -cubin results/fast_tiles.cu -o out/stage.cubin
+fi
+if [ "${1:-}" = --panel ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DPANEL_TEST -cubin results/fast_tiles.cu -o out/panel.cubin
+fi
+if [ "${1:-}" = --narrow ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DNARROW_TEST -cubin results/fast_tiles.cu -o out/narrow.cubin
+fi
+if [ "${1:-}" = --fused ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DFUSED_TEST -cubin results/fast_tiles.cu -o out/fused.cubin
+fi
+if [ "${1:-}" = --occupy ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DOCCUPY_TEST -cubin results/fast_tiles.cu -o out/occupy.cubin
+fi
+if [ "${1:-}" = --draft-panel ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DDRAFT_PANEL -cubin results/fast_tiles.cu -o out/draft_panel.cubin
+fi
+if [ "${1:-}" = --vocab ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DVOCAB_TEST -cubin results/fast_tiles.cu -o out/vocab.cubin
+fi
+if [ "${1:-}" = --context ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DCONTEXT_TEST -cubin results/fast_tiles.cu -o out/context.cubin
+fi
+if [ "${1:-}" = --short-fork ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DSHORT_ATTN -DHIDDEN=4096 -DHEADS=32 -DFF=12288 -DQ5=1 -cubin results/attention.cu -o out/short_fork.cubin
+fi
+if [ "${1:-}" = --siblings ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DSHORT_ATTN -DTARGET_FORK -DSIBLINGS -DHIDDEN=4096 -DHEADS=32 -DFF=12288 -DQ5=1 -cubin results/attention.cu -o out/siblings.cubin
+fi
+if [ "${1:-}" = --tune ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DTUNE -cubin results/fast_tiles.cu -o out/tune.cubin
+fi
+if [ "${1:-}" = --biased ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DBIASED_TEST -cubin results/fast_tiles.cu -o out/biased.cubin
+fi
+if [ "${1:-}" = --butter ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DBUTTER_TEST -cubin results/fast_tiles.cu -o out/butter.cubin
+fi
+if [ "${1:-}" = --five ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DFIVE_TEST -cubin results/fast_tiles.cu -o out/five.cubin
+fi
+if [ "${1:-}" = --heads ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DHEAD_TEST -cubin results/fast_tiles.cu -o out/heads.cubin
+fi
+if [ "${1:-}" = --tree ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DTARGET_FORK -DHIDDEN=4096 -DHEADS=32 -DFF=12288 -DQ5=1 -cubin results/attention.cu -o out/tree.cubin
+fi
+if [ "${1:-}" = --group ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DWIDE_KERNELS -cubin results/fast_tiles.cu -o out/grouped.cubin
+fi
+name=accelerated
+source=request_bench
+flags="-DMICRO_WIDE -Wl,--wrap=micro_project -Wl,--wrap=micro_last_token -Wl,--wrap=micro_attend"
+flags="$flags -Wl,--wrap=micro_rotate_cache -Wl,--wrap=micro_rms -Wl,--wrap=micro_swiglu"
+if [ "${1:-}" = --probe ]; then
+    name=tile_probe
+    source=tile_probe
+    flags=
+fi
+if [ "${1:-}" = --profile ]; then name=wide_profile; source=wide_profile; fi
+if [ "${1:-}" = --fork ]; then name=check_fork; source=check_fork; fi
+if [ "${1:-}" = --test-fused ]; then name=check_fused; source=check_fused; fi
+if [ "${1:-}" = --flash ] || [ "${1:-}" = --trace ] || [ "${1:-}" = --test-draft ]; then
+    name=flash_server
+    if [ "$1" = --trace ]; then name=flash_trace; fi
+    if [ "$1" = --test-draft ]; then name=test_draft_tiles; source=test_draft_tiles; fi
+    flags="$flags -DMICRO_FLASH"
+fi
+if [ "${1:-}" = --attention ]; then name=check_attention; source=check_attention; flags=; fi
+if [ "${1:-}" = --lexicon ]; then
+    "${CXX:-g++}" -std=c++20 -O3 -Wall -Wextra -Werror -isystem "$src/include" -isystem "$src/ggml/include" \
+        results/lexicon.cpp -L"$build/bin" -Wl,-rpath,'$ORIGIN/lib' -lllama -o out/lexicon
+    exec out/lexicon out/Qwen3-8B-Q5_0.gguf /usr/lib/python3.12/*.py >out/stdlib.ids
+fi
+"${CXX:-g++}" -std=c++20 -O3 -march=native -DMICRO_GPU -I. -Iout \
+    -isystem "$src/include" -isystem "$src/ggml/include" -isystem "$src/vendor" \
+    -isystem "$cuda/nvidia/cuda_runtime/include" -Wall -Wextra -Werror $flags "results/$source.cpp" \
+    out/libmicro.a out/kernels.o -Wl,-z,noexecstack \
+    -L"$build/bin" -Wl,-rpath,'$ORIGIN/lib' -Wl,--no-as-needed \
+    -lllama -lggml -lggml-base -lggml-cpu -lcuda -lpthread -ldl -lm -o "out/$name"

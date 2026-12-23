@@ -1,0 +1,128 @@
+[
+  {
+    "layer": 2,
+    "positions": 3563,
+    "widths": [
+      {
+        "width": 32,
+        "selection": "random",
+        "gate_energy": 0.00030040740966796875,
+        "input_energy": 0.004708230495452881,
+        "gate_only": 0,
+        "both": 0,
+        "fraction": 0.0
+      },
+      {
+        "width": 32,
+        "selection": "input",
+        "gate_energy": 0.9501352906227112,
+        "input_energy": 0.37632936239242554,
+        "gate_only": 426336,
+        "both": 949362,
+        "fraction": 0.0216837713566517
+      },
+      {
+        "width": 32,
+        "selection": "weight",
+        "gate_energy": 0.9526227116584778,
+        "input_energy": 0.37502020597457886,
+        "gate_only": 433979,
+        "both": 965084,
+        "fraction": 0.022042867521517448
+      },
+      {
+        "width": 32,
+        "selection": "columns",
+        "gate_energy": 0.9526074528694153,
+        "input_energy": 0.37506455183029175,
+        "gate_only": 433708,
+        "both": 964057,
+        "fraction": 0.02201941047016793
+      }
+    ]
+  },
+  {
+    "layer": 3,
+    "positions": 3563,
+    "widths": [
+      {
+        "width": 32,
+        "selection": "random",
+        "gate_energy": 0.00014925003051757812,
+        "input_energy": 0.005582571029663086,
+        "gate_only": 0,
+        "both": 0,
+        "fraction": 0.0
+      },
+      {
+        "width": 32,
+        "selection": "input",
+        "gate_energy": 0.9803851842880249,
+        "input_energy": 0.3118320107460022,
+        "gate_only": 4409810,
+        "both": 7981990,
+        "fraction": 0.18231153778124706
+      },
+      {
+        "width": 32,
+        "selection": "weight",
+        "gate_energy": 0.982166588306427,
+        "input_energy": 0.3105067014694214,
+        "gate_only": 4611850,
+        "both": 8375764,
+        "fraction": 0.1913054783246796
+      },
+      {
+        "width": 32,
+        "selection": "columns",
+        "gate_energy": 0.9820383787155151,
+        "input_energy": 0.3114170432090759,
+        "gate_only": 4611120,
+        "both": 8395743,
+        "fraction": 0.1917618059088198
+      }
+    ]
+  },
+  {
+    "layer": 4,
+    "positions": 3563,
+    "widths": [
+      {
+        "width": 32,
+        "selection": "random",
+        "gate_energy": 0.0012162327766418457,
+        "input_energy": 0.00577932596206665,
+        "gate_only": 0,
+        "both": 0,
+        "fraction": 0.0
+      },
+      {
+        "width": 32,
+        "selection": "input",
+        "gate_energy": 0.8432701230049133,
+        "input_energy": 0.2738063931465149,
+        "gate_only": 2549875,
+        "both": 4013849,
+        "fraction": 0.09167776251432548
+      },
+      {
+        "width": 32,
+        "selection": "weight",
+        "gate_energy": 0.8482429385185242,
+        "input_energy": 0.272213876247406,
+        "gate_only": 3055155,
+        "both": 4738339,
+        "fraction": 0.10822537608025774
+      },
+      {
+        "width": 32,
+        "selection": "columns",
+        "gate_energy": 0.8476697206497192,
+        "input_energy": 0.27432650327682495,
+        "gate_only": 3009314,
+        "both": 4705142,
+        "fraction": 0.1074671445966648
+      }
+    ]
+  }
+]

@@ -1,0 +1,92 @@
+#pragma once
+#include <algorithm>
+#include <cmath>
+
+struct SpanChoice {
+    int main,split,side;
+};
+
+struct Paths {
+    int main=1,count=0,length[16]={};
+};
+
+// Sibling paths start at distinct runner-up choices along the main line.
+// Each extension has non-increasing marginal probability; charge all paths
+// against the same verifier tile and the same available context.
+inline Paths choose_paths(const float *gaps,int n,int tree,int space,float temperature,int limit) {
+    constexpr float cost[]={0,0,.4f,.9f,1.5f,2.3f,2.9f,3.4f,4.5f,5.2f,5.4f,6.3f,6.5f,9.5f,9.7f,7.5f,7.7f};
+    float odds[16]={},prefix[16]={1},expected=1,score=1;
+    Paths best;
+    for (int m=2;m<=n+1;m++) {
+        odds[m-1]=std::exp(-gaps[m-2]/temperature);
+        prefix[m-1]=prefix[m-2]/(1+1.25f*odds[m-1]);
+        expected+=prefix[m-1];
+        Paths plan{m};
+        float gain=expected;
+        for (int width=m;;width++) {
+            float value=gain-.15f*cost[width]-.045f*plan.count;
+            if (value>score) {
+                score=value;
+                best=plan;
+            }
+            if (width>=std::min({space,tree,16})) break;
+            float max_gain=0;
+            int at=0;
+            for (int s=1;s<m;s++) {
+                int k=plan.length[s];
+                if ((!k && plan.count>=limit) || s+k>=m) continue;
+                float extra=prefix[s+k]*odds[s]*std::pow(.78f,float(k));
+                if (extra>max_gain) {
+                    max_gain=extra;
+                    at=s;
+                }
+            }
+            if (!at) break;
+            if (!plan.length[at]++) ++plan.count;
+            gain+=max_gain;
+        }
+    }
+    return best;
+}
+
+// Price more positions at the marginal cost of the corresponding Pascal
+// tile, in ms. The probability model is only a scheduling heuristic.
+inline SpanChoice choose_span(const float *gaps,int n,int tree,int space,float temperature,
+                              bool reprice=false) {
+    constexpr float original[]={0,26.5f,27.1f,28,29,29.5f,30,30.7f,31,34,34,36,36,41,41,44,44};
+    // The shared 16-wide panel replaces the slower 14-wide tail at
+    // positions 15 and 16. Its cost need not increase monotonically.
+    constexpr float panel[]={0,26,26.4f,26.8f,27,27.5f,28,28.5f,29.5f,
+                             30,30,31,31,33.5f,33.5f,31.9f,31.9f};
+    const auto *ms=reprice?panel:original;
+    float prefix[16]={1},odds[16]={};
+    SpanChoice best{1,0,0};
+    float score=1;
+    for (int i=1;i<=n;i++) {
+        odds[i]=std::exp(-gaps[i-1]/temperature);
+        prefix[i]=prefix[i-1]/(1+1.25f*odds[i]);
+    }
+    float expected=1;
+    for (int m=2;m<=n+1;m++) {
+        expected+=prefix[m-1];
+        auto evaluate=[&](int split,int side,float gain) {
+            float cost=ms[m+side]-ms[1]+(side?0.4f:0);
+            float value=expected+gain-0.15f*cost;
+            if (value>score) {
+                score=value;
+                best={m,split,side};
+            }
+        };
+        evaluate(0,0,0);
+        for (int split=1;split<m;split++) {
+            float alt=0,discount=1;
+            int limit=std::min({m-split,space-m,tree-m,16-m});
+            for (int k=1;k<=limit;k++) {
+                alt+=prefix[split+k-1]*odds[split]*discount;
+                discount*=0.78f;
+                evaluate(split,k,alt);
+            }
+        }
+    }
+    return best;
+}

@@ -1,0 +1,90 @@
+{
+  "fresh": {
+    "ratio": 1.9480318276063215,
+    "doubled": false,
+    "budget_ns": 117725145182,
+    "ratio_95": [
+      1.8991704091928883,
+      1.9978215763651952
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 4096,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 12,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 1.0,
+      "draft_head": 6,
+      "simt": true,
+      "carry": 0.0,
+      "shuffle": true,
+      "lexicon": 16384,
+      "stage": false,
+      "panel": true,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 1.972304906345935,
+    "baseline_sha256": "c2de38e41fa66c122a2695be8e3c28582d6c0a307299d875cbee0d14c625cfb1",
+    "candidate_sha256": "22888f4cec8a6b971d6008230a5c65d8aac9e11f0bb62545bcdb7346d35012a7",
+    "totals": {
+      "opening": 1164,
+      "passes": 1680,
+      "accepted": 10204,
+      "rejected": 7834,
+      "draft_ns": 11918515914,
+      "proposals": 16129
+    }
+  },
+  "prefix": {
+    "ratio": 1.9057899638643976,
+    "doubled": false,
+    "budget_ns": 109223802424,
+    "ratio_95": [
+      1.8551740933706269,
+      1.9578542587652883
+    ],
+    "wins": 164,
+    "configuration": {
+      "width": 15,
+      "shortlist": 4096,
+      "copy": 1,
+      "draft4": 0,
+      "grouped": false,
+      "paired_attention": true,
+      "gap": 1.5,
+      "tuned": true,
+      "trim": true,
+      "tree": 12,
+      "draft_block": 16,
+      "tail": true,
+      "policy": 1.0,
+      "draft_head": 6,
+      "simt": true,
+      "carry": 0.0,
+      "shuffle": true,
+      "lexicon": 16384,
+      "stage": false,
+      "panel": true,
+      "draft": "dflash-b16.q4"
+    },
+    "including_startup_ratio": 1.9397180918426795,
+    "baseline_sha256": "35c8c41c53e4c952970b4a62bdf1dab4de833c4d91788b253ca10d420265f917",
+    "candidate_sha256": "b4cfa5e9eff668dd2767c5c946a9931979e0227b97a9784bdfa1beab30a1f338",
+    "totals": {
+      "opening": 1164,
+      "passes": 1680,
+      "accepted": 10204,
+      "rejected": 7834,
+      "draft_ns": 12254180738,
+      "proposals": 16129
+    }
+  }
+}

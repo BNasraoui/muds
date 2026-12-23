@@ -1,0 +1,26 @@
+[
+  {
+    "reference": "cuda",
+    "prompt": "coding",
+    "positions": 129,
+    "top1_agree": 127,
+    "min_cosine": 0.9988526393,
+    "mean_kl": 0.001113565751,
+    "replay_max_error": 0,
+    "split_max_error": 0,
+    "gpu_argmax_agree": 129,
+    "feedback_max_error": 0
+  },
+  {
+    "reference": "cuda",
+    "prompt": "long",
+    "positions": 129,
+    "top1_agree": 129,
+    "min_cosine": 0.902094648,
+    "mean_kl": 0.003749343645,
+    "replay_max_error": 0,
+    "split_max_error": 0,
+    "gpu_argmax_agree": 129,
+    "feedback_max_error": 0
+  }
+]

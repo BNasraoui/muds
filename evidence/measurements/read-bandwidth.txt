@@ -1,0 +1,3 @@
+8 reads: 205.89 GB/s
+16 reads: 210.82 GB/s
+32 reads: 214.78 GB/s
