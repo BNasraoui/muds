@@ -1,0 +1,5 @@
+I used Blood to schedule all 36 layers of Qwen3-8B on a 10-year-old GTX 1070.
+
+Across all 164 HumanEval tasks, Micro averaged 110.7 tok/s with prefix reuse.
+
+Starting fresh each time, we hit 104.7 tok/s vs 24.5 for stock CUDA llama.cpp.

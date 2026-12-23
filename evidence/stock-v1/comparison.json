@@ -1,0 +1,858 @@
+{
+  "stock_sha256": "c95986b53a7a904debdb613338512bd35871fd6f4d48d55c2fe4075a53529d80",
+  "stock": {
+    "input": 29393,
+    "visible": 11767,
+    "seconds": 480.35737345,
+    "tps": 24.49634511798499,
+    "including_startup_tps": 23.204692504787026
+  },
+  "early": {
+    "input": 29393,
+    "visible": 11885,
+    "seconds": 235.450290364,
+    "tps": 50.47774620123042,
+    "including_startup_tps": 48.74834156750496
+  },
+  "accelerated": {
+    "input": 29393,
+    "visible": 11885,
+    "seconds": 113.490633976,
+    "tps": 104.72229807539303,
+    "including_startup_tps": 102.24495372225923
+  },
+  "throughput_ratio": 4.275017255472404,
+  "elapsed_ratio": 4.2325728266843745,
+  "different_from_stock": {
+    "ids": 34,
+    "eog": 0,
+    "text": 34
+  },
+  "passes": [
+    130,
+    131
+  ],
+  "verdict_changes": 5,
+  "verdicts": [
+    {
+      "task": "HumanEval/0",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/1",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/2",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/3",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/4",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/5",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/6",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/7",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/8",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/9",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/10",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/11",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/12",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/13",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/14",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/15",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/16",
+      "stock": "pass",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/17",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/18",
+      "stock": "TypeError",
+      "micro": "TypeError"
+    },
+    {
+      "task": "HumanEval/19",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/20",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/21",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/22",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/23",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/24",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/25",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/26",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/27",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/28",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/29",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/30",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/31",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/32",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/33",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/34",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/35",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/36",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/37",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/38",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/39",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/40",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/41",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/42",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/43",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/44",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/45",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/46",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/47",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/48",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/49",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/50",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/51",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/52",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/53",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/54",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/55",
+      "stock": "SyntaxError",
+      "micro": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/56",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/57",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/58",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/59",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/60",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/61",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/62",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/63",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/64",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/65",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/66",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/67",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/68",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/69",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/70",
+      "stock": "AssertionError",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/71",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/72",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/73",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/74",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/75",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/76",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/77",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/78",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/79",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/80",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/81",
+      "stock": "SyntaxError",
+      "micro": "SyntaxError"
+    },
+    {
+      "task": "HumanEval/82",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/83",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/84",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/85",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/86",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/87",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/88",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/89",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/90",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/91",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/92",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/93",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/94",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/95",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/96",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/97",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/98",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/99",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/100",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/101",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/102",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/103",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/104",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/105",
+      "stock": "ModuleNotFoundError",
+      "micro": "ModuleNotFoundError"
+    },
+    {
+      "task": "HumanEval/106",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/107",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/108",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/109",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/110",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/111",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/112",
+      "stock": "error",
+      "micro": "error"
+    },
+    {
+      "task": "HumanEval/113",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/114",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/115",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/116",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/117",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/118",
+      "stock": "pass",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/119",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/120",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/121",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/122",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/123",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/124",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/125",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/126",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/127",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/128",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/129",
+      "stock": "AssertionError",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/130",
+      "stock": "IndexError",
+      "micro": "IndexError"
+    },
+    {
+      "task": "HumanEval/131",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/132",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/133",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/134",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/135",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/136",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/137",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/138",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/139",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/140",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/141",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/142",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/143",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/144",
+      "stock": "AssertionError",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/145",
+      "stock": "TypeError",
+      "micro": "TypeError"
+    },
+    {
+      "task": "HumanEval/146",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/147",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/148",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/149",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/150",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/151",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/152",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/153",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/154",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/155",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/156",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    },
+    {
+      "task": "HumanEval/157",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/158",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/159",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/160",
+      "stock": "AttributeError",
+      "micro": "AttributeError"
+    },
+    {
+      "task": "HumanEval/161",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/162",
+      "stock": "pass",
+      "micro": "pass"
+    },
+    {
+      "task": "HumanEval/163",
+      "stock": "AssertionError",
+      "micro": "AssertionError"
+    }
+  ]
+}
