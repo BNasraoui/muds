@@ -49,12 +49,36 @@ draft-head work from 0.886 to 0.660 trillion MACs, but the extra passes
 cost another 14 sweeps through the target. The six prose prompts alone
 went from 65.07 to 65.56 tok/s using summed request intervals.
 
+### HumanEval, 2K adaptive server
+
+The [full 164-task run](../evidence/adaptive-2k-v1/) used the established
+384-token cap, one request at a time, with no warm-up. Each mode matched
+all 12,048 generated IDs, 164 texts, 163 natural stops and one cap.
+Running the official tests again gave the same 131 passes and 33 failures.
+The independent prefix list matched both models at all 6,041 reused
+positions. All rates credit only the 11,885 visible tokens.
+
+| Mode | Wall s | Visible tok/s | With startup | vs original Micro (paired 95% interval) |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh | 113.491 | 104.72 | 102.24 | 2.075× (2.026–2.124) |
+| Exact prefix | 107.367 | 110.70 | 107.94 | 2.035× (1.984–2.087) |
+
+These are single runs against the original 50.48/54.41 tok/s baseline.
+The task intervals do not capture clock drift or run-to-run variation.
+Do not credit the improvement over the previous 103.04/110.12 tok/s
+milestone to adaptation. Only 10 tasks narrowed the budget, for 30 of
+1,511 passes, with no target-only steps. The other 154 tasks accounted
+for 1.585 s of the 1.848 s fresh time saving despite unchanged proposal,
+branch and pass counts. The earlier server also used a different KV pitch.
+
 ### Reproduction
 
 Run from the Micro root. Offline replay only requires Python 3.12:
 
 ```sh
 python3 results/serving.py check evidence/serving-v1
+python3 results/check_requests.py evidence/adaptive-2k-v1 --flash --compact
+python3 results/verify_speedup.py evidence/adaptive-2k-v1 evidence/baseline
 ```
 
 For new GPU runs, start with the [prepared toolchain](../evidence/README.md)

@@ -29,6 +29,8 @@ Its ZIP instructions refer to the standalone handoff package.
 - `pilots/`: tuning samples, excluded from full-suite timings.
 - `adaptive-pilot/` and `serving-v1/`: four-prompt tuning sweep and
   [independent 2K serving experiment](../results/serving.md).
+- `adaptive-2k-v1/`: both full HumanEval runs on that experimental
+  server. Its runtime manifest is in `serving-v1/runtime.sha256`.
 - `quality-audit/`: additional non-code comparisons and scorer controls.
 - [Non-code pilot](noncode-pilot-v1/README.md): separate whole-request
   timings with and without multi-path verification.

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="660" viewBox="0 0 1100 660">
+<title>HumanEval wall-clock throughput, including all prompt work</title>
+<rect width="1100" height="660" fill="#f7faf8"/>
+<g font-family="DejaVu Sans,sans-serif">
+<text x="50" y="46" fill="#017964" text-anchor="start" font-weight="700" font-size="15">MICRO    /    QWEN3-8B Q5_0    /    GTX 1070</text>
+<text x="1050" y="46" fill="#506577" text-anchor="end" font-weight="400" font-size="15">OpenAI HumanEval   ·   164 requests</text>
+<text x="50" y="104" fill="#132e43" text-anchor="start" font-weight="700" font-size="35">From prompt text to answer text</text>
+<text x="50" y="142" fill="#132e43" text-anchor="start" font-weight="400" font-size="18">29,393 input tokens. Only the 11,885 visible output tokens count toward speed.</text>
+<rect x="50" y="179" width="16" height="16" fill="#225679"/>
+<text x="75" y="193" fill="#132e43" text-anchor="start" font-weight="400" font-size="15">Prompt processing</text>
+<rect x="294" y="179" width="16" height="16" fill="#017964"/>
+<text x="319" y="193" fill="#132e43" text-anchor="start" font-weight="400" font-size="15">Verified generation</text>
+<rect x="546" y="179" width="16" height="16" fill="#97a6ae"/>
+<text x="571" y="193" fill="#132e43" text-anchor="start" font-weight="400" font-size="15">Other request time</text>
+<text x="1050" y="193" fill="#506577" text-anchor="end" font-weight="400" font-size="15">Shorter is faster</text>
+<text x="50" y="235" fill="#132e43" text-anchor="start" font-weight="700" font-size="19">Fresh KV for every request</text>
+<text x="1050" y="235" fill="#017964" text-anchor="end" font-weight="700" font-size="22">104.72 tok/s</text>
+<rect x="50" y="251" width="345.02609748662235" height="44" fill="#97a6ae"/>
+<rect x="50" y="251" width="151.52864584989484" height="44" fill="#225679"/>
+<text x="125.76432292494742" y="279" fill="white" text-anchor="middle" font-weight="700" font-size="16">49.84 s</text>
+<rect x="201.52864584989484" y="251" width="192.35238950687176" height="44" fill="#017964"/>
+<text x="297.7048406033307" y="279" fill="white" text-anchor="middle" font-weight="700" font-size="16">63.27 s</text>
+<text x="1050" y="279" fill="#506577" text-anchor="end" font-weight="400" font-size="16">113.49 s</text>
+<text x="50" y="320" fill="#506577" text-anchor="start" font-weight="400" font-size="15">29,393 prompt tokens computed by 8B   ·   102.24 tok/s including one model startup</text>
+<text x="50" y="370" fill="#132e43" text-anchor="start" font-weight="700" font-size="19">Exact prefix reuse</text>
+<text x="1050" y="370" fill="#017964" text-anchor="end" font-weight="700" font-size="22">110.70 tok/s</text>
+<rect x="50" y="386" width="326.40931906729475" height="44" fill="#97a6ae"/>
+<rect x="50" y="386" width="129.32782402767742" height="44" fill="#225679"/>
+<text x="114.66391201383871" y="414" fill="white" text-anchor="middle" font-weight="700" font-size="16">42.54 s</text>
+<rect x="179.32782402767742" y="386" width="195.95902558735386" height="44" fill="#017964"/>
+<text x="277.30733682135434" y="414" fill="white" text-anchor="middle" font-weight="700" font-size="16">64.46 s</text>
+<text x="1050" y="414" fill="#506577" text-anchor="end" font-weight="400" font-size="16">107.37 s</text>
+<text x="50" y="455" fill="#506577" text-anchor="start" font-weight="400" font-size="15">23,352 prompt tokens computed by 8B   ·   107.94 tok/s including one model startup</text>
+<path d="M795.2830188679245 244 V475" stroke="#a74715" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="50" y="504" fill="#a74715" text-anchor="start" font-weight="700" font-size="17">Dashed line: 245.15 seconds for the same outputs at the 48.48 tok/s one-sweep estimate.</text>
+<rect x="50" y="532" width="1000" height="1" fill="#b4c7cd"/>
+<text x="50" y="576" fill="#132e43" text-anchor="start" font-weight="700" font-size="19">12,048 token IDs matched greedy decoding. All three runs passed 131/164 tasks.</text>
+<text x="50" y="614" fill="#506577" text-anchor="start" font-weight="400" font-size="16">One sequence at a time. Wall time includes tokenization, both prefills, rejected guesses and text return.</text>
+</g></svg>
