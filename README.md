@@ -14,6 +14,12 @@ Both accelerated HumanEval modes reproduced all 12,048 greedy IDs and the
 same 131 passing tasks. Exact prefix reuse reached 110.12 tok/s. These are
 whole-request measurements excluding startup. The pilot is exploratory.
 
+## Docs
+
+Open [the interactive docs](docs/index.html) in a browser from your checkout.
+The command builder, decoding walkthrough and benchmark explorer work offline.
+For a text-only guide, start with the [docs index](docs/README.md).
+
 - [Evidence and offline checks](evidence/README.md)
 - [GPU setup and interactive usage](gpu/README.md)
 - [Accelerated engine, build and benchmark method](results/accelerated.md)

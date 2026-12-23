@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quickstart · Micro Docs</title>
+  <link rel="stylesheet" href="docs.css">
+  <script defer src="docs.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="bar">
+      <button id="menu" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><i data-icon="menu"></i></button>
+      <a href="#quickstart" class="brand" aria-label="Micro home">
+        <svg viewBox="0 0 46 30" aria-hidden="true"><path fill="currentColor" d="M12 1h8L8 29H0zm13 0h8L21 29h-8zm13 0h8L34 29h-8z"/></svg>Micro
+      </a>
+      <nav aria-label="Sections">
+        <a href="#quickstart" aria-current="true">Docs</a>
+        <a href="#benchmarks">Benchmarks</a>
+      </nav>
+      <button id="search" aria-label="Search docs"><i data-icon="search"></i><span>Search docs</span><kbd>Ctrl K</kbd></button>
+      <button id="theme" aria-label="Switch to dark theme"><i data-icon="moon"></i></button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside id="sidebar">
+      <nav aria-label="Docs">
+        <h2>Getting started</h2>
+        <a href="#quickstart"><i data-icon="zap"></i>Quickstart</a>
+        <a href="#installation"><i data-icon="install"></i>Installation</a>
+        <a href="#weights"><i data-icon="box"></i>Model weights</a>
+        <h2>Runtime</h2>
+        <a href="#cli"><i data-icon="terminal"></i>CLI reference</a>
+        <a href="#speculation"><i data-icon="branch"></i>Speculative decoding</a>
+        <a href="#reuse"><i data-icon="layers"></i>Prefix reuse</a>
+        <h2>Evaluation</h2>
+        <a href="#verify"><i data-icon="check"></i>Verify results</a>
+        <a href="#benchmarks" data-crosslink><i data-icon="bars"></i>Benchmark explorer<i data-icon="arrow"></i></a>
+      </nav>
+      <nav aria-label="Benchmarks" hidden>
+        <h2>HumanEval</h2>
+        <a href="#benchmarks"><i data-icon="bars"></i>Micro on GTX 1070</a>
+        <a href="#l4"><i data-icon="bars"></i>SGLang on L4</a>
+        <h2>Documentation</h2>
+        <a href="#verify" data-crosslink><i data-icon="check"></i>Verify results<i data-icon="arrow"></i></a>
+      </nav>
+    </aside>
+    <main id="content" tabindex="-1">
+      <div class="crumb"><a href="#quickstart">Docs</a><i data-icon="right"></i><span>Getting started</span></div>
+      <noscript>Enable JavaScript to configure commands and navigate the guides.</noscript>
+      <article id="quickstart">
+        <div class="hero">
+          <h1>Quickstart</h1>
+          <p>Run Qwen3 locally with Micro, a GPU inference runtime built with Blood and CUDA.</p>
+        </div>
+        <form class="panel" id="builder">
+          <div class="panel-title">
+            <h2><i data-icon="sliders"></i>Command builder</h2>
+            <button type="button" id="resetConfig"><i data-icon="reset"></i>Reset</button>
+          </div>
+          <div class="options">
+            <fieldset>
+              <legend>Model size</legend>
+              <div class="choices">
+                <label><input type="radio" name="size" value="0.6B">0.6B</label>
+                <label><input type="radio" name="size" value="1.7B">1.7B</label>
+                <label><input type="radio" name="size" value="4B">4B</label>
+                <label><input type="radio" name="size" value="8B" checked>8B</label>
+              </div>
+            </fieldset>
+            <div class="columns">
+              <label>Quantization<select name="quant">
+                <option>Q5_0</option><option>Q4_K_M</option>
+              </select></label>
+              <label>Decoding<select name="spec">
+                <option value="0">Greedy</option><option value="auto" selected>Adaptive draft</option>
+                <option value="hybrid">Hybrid draft</option>
+              </select></label>
+            </div>
+            <label class="switch"><input name="warm" type="checkbox" checked>Keep model loaded <code>--warm</code></label>
+          </div>
+          <div class="terminal">
+            <div class="toolbar"><i data-icon="terminal"></i>Bash <button type="button" aria-label="Copy commands"><i data-icon="copy"></i>Copy</button></div>
+            <pre aria-live="polite"></pre>
+          </div>
+        </form>
+        <p class="tip"><i data-icon="info"></i><span id="hint"></span></p>
+        <h2>Run your first prompt</h2>
+        <p>Start from the Micro repository root. If you don’t have <code>out/micro</code> yet, follow the <a href="#installation">installation guide</a> first. Paste the commands above into your terminal.</p>
+        <p id="prompt"></p>
+        <h2>What runs on the GPU?</h2>
+        <p>Blood schedules the transformer layers. CUDA kernels compute the projections, attention and next token on the GPU. With the 8B target, the schedule runs through 36 layers per pass.</p>
+        <p>The interactive CLI uses a 2,048-token context. The <a href="#benchmarks">DFlash benchmarks</a> use a separate experimental server.</p>
+      </article>
+      <article id="installation" hidden>
+        <h1>Installation</h1>
+        <p>Build from the Micro repository root on Linux x86-64. The GPU runtime targets a GTX 1070 (Pascal, sm_61).</p>
+        <h2>Prerequisites</h2>
+        <ul>
+          <li>CPU with AVX2, F16C and FMA, plus an NVIDIA driver providing <code>libcuda.so</code>.</li>
+          <li>GCC 13 with OpenMP, GNU binutils, Git, CMake, Ninja, curl, Python 3 and uv.</li>
+          <li><a href="https://github.com/anomalyco/blood/releases/tag/v0.0.19">Blood 0.0.19</a> on your PATH.</li>
+        </ul>
+        <h2>Build the runtime</h2>
+        <p>The first command builds the pinned llama.cpp libraries and CPU prototype. The GPU build installs CUDA 12.8 headers and NVRTC under <code>out/cuda</code> and produces <code>out/micro</code>.</p>
+        <pre>./build.sh
+./gpu/build.sh</pre>
+        <h2>Check the installation</h2>
+        <p>Use the smallest checkpoint to compare GPU predictions against a CPU reference.</p>
+        <pre>./weights.sh 0.6B
+python3 check.py out/Qwen3-0.6B-Q8_0.gguf --gpu</pre>
+        <p>Return to the <a href="#quickstart">command builder</a> to launch the model you want.</p>
+      </article>
+      <article id="weights" hidden>
+        <h1>Model weights</h1>
+        <p>Choose an official Qwen3 GGUF checkpoint. Sizes below cover the model file only. Runtime buffers, the KV cache and optional draft also need GPU memory.</p>
+        <div class="panel options">
+          <label>Checkpoint<select id="checkpoint">
+            <option>0.6B Q8_0</option><option>1.7B Q8_0</option><option>4B Q8_0</option>
+            <option selected>8B Q5_0</option><option>8B Q4_K_M</option>
+          </select></label>
+          <output id="file"></output>
+          <pre></pre>
+        </div>
+        <h2>Download and verify</h2>
+        <p>The script checks the SHA-256 digest before moving the file into <code>out/</code>. Running the same command again verifies an existing file without downloading it again.</p>
+        <p>The 8B CLI defaults to Q5_0. For Q4_K_M set <code>QUANT=Q4_K_M</code> when you run <code>./ask</code>. The two quantizations can produce different answers.</p>
+      </article>
+      <article id="cli" hidden>
+        <h1>CLI reference</h1>
+        <p><code>./ask</code> wraps each question in Qwen3’s single-turn chat template with thinking disabled.</p>
+        <h2>Ask one question</h2>
+        <pre>SIZE=4B ./ask "Explain binary search." 128</pre>
+        <p>The optional final number caps new tokens. Omit it to use the remaining context. The formatted prompt and output share 2,048 positions.</p>
+        <h2>Stay in the terminal</h2>
+        <pre>SIZE=8B ./ask --warm 384</pre>
+        <p>Enter one question per line. Each question stands alone. Press <kbd>Ctrl C</kbd> to cancel the current answer or <kbd>Ctrl D</kbd> at the prompt to quit.</p>
+        <h2>Environment variables</h2>
+        <dl>
+          <dt>SIZE</dt><dd>0.6B (default), 1.7B, 4B or 8B.</dd>
+          <dt>QUANT</dt><dd>For 8B, Q5_0 (default) or Q4_K_M. Smaller targets use Q8_0.</dd>
+          <dt>SPEC</dt><dd>0 (greedy), 1 through 7 (fixed draft width), auto or hybrid. Drafting requires the 8B target and 0.6B weights.</dd>
+          <dt>MODEL</dt><dd>Override the target GGUF path.</dd>
+          <dt>MICRO_DRAFT</dt><dd>Override the 0.6B draft GGUF path.</dd>
+          <dt>MICRO_REPEAT_GUARD</dt><dd>Set to 0 for intentionally repetitive text. Interrupted or looping answers are not cached.</dd>
+        </dl>
+      </article>
+      <article id="speculation" hidden>
+        <h1>Speculative decoding</h1>
+        <p>The 0.6B model guesses several tokens. One 8B pass checks them together. Only the target decides what reaches the user.</p>
+        <div class="panel options" id="walk">
+          <div class="panel-title"><h2>One verification pass</h2><span id="step"></span></div>
+          <div aria-live="polite">
+            <div id="tokens"></div>
+            <p id="explain"></p>
+          </div>
+          <div class="controls"><button id="back">Previous</button><button id="next">Next step</button></div>
+        </div>
+        <p>Illustrative tokens. After the first mismatch, both models rewind their caches past the rejected guesses. If every guess matches, the target adds a bonus token.</p>
+        <h2>Choose a strategy</h2>
+        <p>Use <code>SPEC=auto</code> for one to seven guesses based on draft confidence. For editing, <code>SPEC=hybrid</code> first looks for a continuation in the existing text. A fixed number such as <code>SPEC=3</code> sets a predictable draft width.</p>
+        <pre>./weights.sh 8B
+./weights.sh 0.6B
+SIZE=8B SPEC=auto ./ask --warm</pre>
+      </article>
+      <article id="reuse" hidden>
+        <h1>Prefix reuse</h1>
+        <p>Keep stable instructions first and the changing question last. In a warm session, Micro can skip the part of the prompt that matches the start of its current token history.</p>
+        <div class="panel options">
+          <div class="panel-title"><h2>Input work per model</h2><span>HumanEval</span></div>
+          <label>Matching positions <output id="count"></output>
+            <input type="range" min="0" max="29393" value="6041" id="reuseCount">
+          </label>
+          <output id="savings"></output>
+          <button id="measured">Restore measured prefix</button>
+        </div>
+        <p>The slider models aggregate token counts, not latency. On 164 HumanEval requests, the experimental server reused 6,041 of 29,393 input positions per model. See the <a href="#benchmarks">measured times</a>.</p>
+        <h2>Exact reply hits</h2>
+        <p>The interactive CLI also keeps 16 exact prompt and reply pairs. An exact hit skips inference. Otherwise Micro processes at least the last input token to recover logits. Quitting clears both caches. The benchmarks exclude exact reply hits.</p>
+      </article>
+      <article id="verify" hidden>
+        <h1>Verify results</h1>
+        <p>Replay the saved 2K Micro runs from the repository root with Python 3.12. You don’t need a GPU or model weights.</p>
+        <pre>python3 results/serving.py check evidence/serving-v1
+python3 results/check_requests.py evidence/adaptive-2k-v1 --flash --compact
+python3 results/verify_speedup.py evidence/adaptive-2k-v1 evidence/baseline</pre>
+        <h2>What to check</h2>
+        <p>Compare generated IDs, decoded text and stop decisions against Micro’s own greedy reference. Both 2K HumanEval modes matched all 12,048 IDs. Of these, 163 were stops, leaving 11,885 visible tokens.</p>
+        <p>Matching answers can still be wrong. The recorded official tests passed 131 of 164 tasks for each Micro mode. See <code>results/quality-audit/HANDOFF.md</code> for the pinned dataset and sandbox needed to rerun the tests.</p>
+      </article>
+      <article id="benchmarks" hidden>
+        <h1>Micro on GTX 1070</h1>
+        <p>Qwen3-8B Q5_0 on all 164 HumanEval tasks, one request at a time. Compare fresh prompts or exact prefix reuse.</p>
+        <div class="panel options">
+          <fieldset>
+            <legend>Request mode</legend>
+            <div class="choices">
+              <label><input type="radio" name="mode" value="fresh" checked>Fresh</label>
+              <label><input type="radio" name="mode" value="prefix">Exact prefix</label>
+            </div>
+          </fieldset>
+          <div id="chart" aria-live="polite"></div>
+        </div>
+        <h2>Reading the results</h2>
+        <p>Rates count visible output tokens per second over the full request loop, including prompt processing, drafting, verification, rendering and gaps. Loading is excluded. The experimental 2K server uses DFlash, unlike <code>./ask</code>.</p>
+        <p>Both Micro runs matched their own greedy reference. Stock CUDA llama.cpp passed 130 tasks and Micro passed 131. Their answers differed on 34 tasks.</p>
+        <p>Raw results: <code>evidence/stock-v1/</code> and <code>evidence/adaptive-2k-v1/</code>.</p>
+      </article>
+      <article id="l4" hidden>
+        <h1>SGLang on L4</h1>
+        <p>A separate BF16 comparison on one NVIDIA L4. SGLang 1.0.1 served Qwen3-8B with and without DFlash, with no prefix hits.</p>
+        <div class="panel options">
+          <label>Workload<select id="suite"><option>HumanEval</option><option>12 diagnostic prompts</option></select></label>
+          <div id="l4chart" aria-live="polite"></div>
+        </div>
+        <h2>Output equivalence failed</h2>
+        <p>Two previously passing answers failed and one failing answer passed. All 176 stop decisions matched. The observed throughput increase did not preserve greedy outputs.</p>
+        <p>Compare these runs with each other. Precision, hardware and server differ from Micro’s GTX 1070 runs. Raw results: <code>evidence/sglang-l4-v1/</code>.</p>
+      </article>
+      <footer><a id="previousPage"></a><a id="nextPage"></a></footer>
+    </main>
+  </div>
+  <dialog aria-label="Search documentation">
+    <div><i data-icon="search"></i><input id="query" type="search" placeholder="Search docs and benchmarks" aria-label="Search documentation"><button id="close">Esc</button></div>
+    <nav id="matches" aria-label="Results"></nav>
+  </dialog>
+</body>
+</html>

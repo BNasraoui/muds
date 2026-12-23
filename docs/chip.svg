@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 204" fill="none">
+  <defs>
+    <pattern id="grid" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r=".85" fill="#979592"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".5" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="vignette">
+      <ellipse cx="180" cy="102" rx="180" ry="102" fill="url(#fade)"/>
+    </mask>
+    <linearGradient id="die" x2="1" y2="1">
+      <stop stop-color="#ff653d"/>
+      <stop offset="1" stop-color="#ed280b"/>
+    </linearGradient>
+    <pattern id="pins" width="7" height="16" patternUnits="userSpaceOnUse">
+      <path d="M0 0v16" stroke="#4f4943" stroke-width="2"/>
+      <path d="M2 0v16" stroke="#fff" stroke-width="2"/>
+    </pattern>
+    <g id="traces" stroke-linejoin="round" stroke-linecap="round">
+      <path d="m88 100-30-17H35L3 65m95 30L65 76H41L4 55m102 35L68 68H47L9 46m113 35L76 54H57L25 36m105 40L82 48V28L48 8m90 63-46-27V24L58 4m96 58-29-17V29L84 5m78 52-27-16V24L104 6" stroke="#a39e98"/>
+      <path d="M113 85 73 62H53L31 49m115 18-40-23V27L90 18" stroke="#fe5030" stroke-width="1.4"/>
+      <g fill="#ff4624"><circle cx="31" cy="49" r="3"/><circle cx="90" cy="18" r="3"/></g>
+    </g>
+    <g id="base" stroke="#514c49" stroke-width="1.4" stroke-linejoin="round">
+      <path d="m88 100 94-54 94 54v10l-94 54-94-54Z" fill="#cac7c2"/>
+      <path d="m182 154 94-54v10l-94 54Z" fill="#8e8985"/>
+      <path d="m88 100 94-54 94 54-94 54Z" fill="#faf9f6"/>
+    </g>
+  </defs>
+  <g mask="url(#vignette)">
+    <rect width="360" height="204" fill="url(#grid)" opacity=".48"/>
+    <use href="#traces"/>
+    <use href="#traces" transform="translate(364 0) scale(-1 1)"/>
+    <use href="#traces" transform="translate(0 214) scale(1 -1)"/>
+    <use href="#traces" transform="translate(364 214) scale(-1 -1)"/>
+  </g>
+  <path d="m80 121 102-59 102 59-102 59Z" fill="#89807d" opacity=".16"/>
+  <use href="#base" y="5"/>
+  <path fill="url(#pins)" transform="matrix(1 .574 0 1 91 96)" d="M0 0h89v16H0z"/>
+  <path fill="url(#pins)" transform="matrix(-1 .574 0 1 273 96)" d="M0 0h89v16H0z"/>
+  <use href="#base" y="-15"/>
+  <path d="m99 85 83-48 83 48-83 48Z" stroke="#948f89" stroke-dasharray="2 3"/>
+  <g stroke="#ac2109" stroke-width="1.25" stroke-linejoin="round">
+    <path d="m112 71 70-40 70 40v13l-70 40-70-40Z" fill="#ff5930"/>
+    <path d="m182 111 70-40v13l-70 40Z" fill="#cf250e"/>
+    <path d="m112 71 70-40 70 40-70 40Z" fill="url(#die)"/>
+  </g>
+  <path d="m115 71 67 38 67-38" stroke="#ff926c" stroke-width="1.5"/>
+  <path transform="matrix(1.42 -.82 1.42 .82 128 77)" fill="white" d="M12 1h8L8 29H0zm13 0h8L21 29h-8zm13 0h8L34 29h-8z"/>
+  <g fill="#ff4925"><circle cx="56" cy="132" r="2.6"/><circle cx="305" cy="79" r="2.6"/><circle cx="248" cy="158" r="2.6"/></g>
+</svg>
