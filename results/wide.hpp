@@ -1,5 +1,7 @@
 // Standalone experiment. Blood still runs every target layer and the
 // original Q6_K vocabulary head. Only the draft may use a reduced shortlist.
+#include "context.hpp"
+static_assert(cache_positions==context_len);
 constexpr int verify_limit=32;
 static CUdeviceptr feature_buffer;
 static struct Wide {
@@ -114,7 +116,7 @@ static struct Wide {
             cuda_check(cuModuleGetFunction(&prefill_panel,occupy_module,"occupy_128_8_2_0"));
         }
         if (panels&4) {
-            cuda_check(cuModuleLoad(&fork_module,"out/short_fork.cubin"));
+            cuda_check(cuModuleLoad(&fork_module,CACHE_MODULE("short_fork")));
             cuda_check(cuModuleGetFunction(&short_fork,fork_module,"short_fork"));
         }
         if (fuse) {
@@ -206,7 +208,7 @@ static struct Wide {
             if (grouped || !reuse_kv) throw std::runtime_error("SIMT requires native banks and attention");
             cuda_check(cuModuleLoad(&butterfly_mod,"out/butter.cubin"));
             cuda_check(cuModuleLoad(&head_mod,"out/heads.cubin"));
-            cuda_check(cuModuleLoad(&short_mod,"out/short4096.cubin"));
+            cuda_check(cuModuleLoad(&short_mod,CACHE_MODULE("short4096")));
             cuda_check(cuModuleGetFunction(&early,short_mod,"block_32"));
             cuda_check(cuModuleGetFunction(&late,short_mod,"block_24"));
             cuda_check(cuModuleGetFunction(&scatter,butterfly_mod,"scatter_16"));
@@ -231,17 +233,17 @@ static struct Wide {
         target.choices=target.alloc(verify_limit*Micro::candidates*8);
         if (tree) {
             if (paths) {
-                cuda_check(cuModuleLoad(&sibling_module,"out/siblings.cubin"));
+                cuda_check(cuModuleLoad(&sibling_module,CACHE_MODULE("siblings")));
                 cuda_check(cuModuleGetFunction(&sibling_rotate,sibling_module,"sibling_rotate"));
                 cuda_check(cuModuleGetFunction(&sibling_attention,sibling_module,"sibling_attention"));
             }
-            cuda_check(cuModuleLoad(&branch_mod,"out/tree.cubin"));
+            cuda_check(cuModuleLoad(&branch_mod,CACHE_MODULE("tree")));
             cuda_check(cuModuleGetFunction(&branch_rotate,branch_mod,"fork_rotate"));
             cuda_check(cuModuleGetFunction(&branch_attention,branch_mod,"fork_attention"));
             cuda_check(cuModuleGetFunction(&branch_copy,branch_mod,"compact_path_kernel"));
         }
         if (reuse_kv) for (int i : {0,1}) {
-            cuda_check(cuModuleLoad(&attn_mod[i],i?"out/attention1024.cubin":"out/attention4096.cubin"));
+            cuda_check(cuModuleLoad(&attn_mod[i],i?CACHE_MODULE("attention1024"):CACHE_MODULE("attention4096")));
             cuda_check(cuModuleGetFunction(&attn[i][0],attn_mod[i],"block_1"));
             cuda_check(cuModuleGetFunction(&attn[i][1],attn_mod[i],"block_2"));
         }
@@ -565,7 +567,15 @@ struct Verified {
                 predictions.resize(m);
                 proposed.resize(m);
             }
-            if (!commit(predictions,Input(proposed).subspan(1))) break;
+            [[maybe_unused]] int accepted=stats.accepted;
+            bool more=commit(predictions,Input(proposed).subspan(1));
+            if constexpr (!std::is_same_v<Draft,Micro>) {
+                if (draft.adaptive_verify && guesses) {
+                    if (draft.budget.positions()==1) draft.budget.skipped();
+                    else draft.budget.observe(stats.accepted-accepted);
+                }
+            }
+            if (!more) break;
         } while (true);
     }
 };

@@ -2,6 +2,28 @@
 #include <algorithm>
 #include <cmath>
 
+// Per request. Count matches, excluding both the guaranteed target token
+// and the prompt-derived opening. Re-probe after a single target-only step.
+struct VerifyBudget {
+    int recent[6]{},next=0,seen=0,total=0;
+    bool narrow=false,probe=false;
+
+    int positions() const {
+        if (seen==6 && !total && !probe) return 1;
+        return narrow?8:16;
+    }
+    void skipped() {probe=true;}
+    void observe(int matches) {
+        total+=matches-recent[next];
+        recent[next]=matches;
+        next=(next+1)%6;
+        seen=std::min(6,seen+1);
+        probe=false;
+        if (matches>=5 || total>=15) narrow=false;
+        else if (seen==6 && total<=10) narrow=true;
+    }
+};
+
 struct SpanChoice {
     int main,split,side;
 };

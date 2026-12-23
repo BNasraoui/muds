@@ -6,7 +6,12 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
-constexpr int batch = 64, width = 1024, vocab_size = 151936, context_len = 1024;
+#ifdef MICRO_LONG
+constexpr int context_len = 2048;
+#else
+constexpr int context_len = 1024;
+#endif
+constexpr int batch = 64, width = 1024, vocab_size = 151936;
 constexpr int long_context = 2048;
 #else
 #include "qwen.h"

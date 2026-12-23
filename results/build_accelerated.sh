@@ -4,6 +4,32 @@ cd "$(dirname "$0")/.."
 src=${LLAMA_SRC:-"$PWD/out/llama.cpp"}
 build=${LLAMA_BUILD:-"$PWD/out/build"}
 cuda=${CUDA_PACKAGES:-"$PWD/out/cuda"}
+if [ "${1:-}" = --long-kernels ]; then
+    mkdir -p out/long
+    compile() {
+        dst=$1
+        shift
+        "${NVCC:-nvcc}" -std=c++17 -DMICRO_LONG -O3 -arch=sm_61 -cubin "$@" -o "out/long/$dst.cubin"
+    }
+    attention() {
+        compile "$@" -DHIDDEN=4096 -DHEADS=32 -DFF=12288 -DQ5=1 results/attention.cu
+    }
+    attention attention4096 -DSHORT_ATTN
+    compile attention1024 -DSHORT_ATTN -DHIDDEN=1024 -DHEADS=16 -DFF=3072 -DQ5=0 results/attention.cu
+    attention short4096 -DSHORT_ATTN
+    cp out/long/short4096.cubin out/long/short_fork.cubin
+    attention tree -DTARGET_FORK
+    attention siblings -DSHORT_ATTN -DTARGET_FORK -DSIBLINGS
+    compile flash3 results/flash.cu
+    compile context -DCONTEXT_TEST results/fast_tiles.cu
+    exit 0
+fi
+long=
+if [ "${1:-}" = --long ]; then
+    long=1
+    shift
+    case "${1:-}" in --flash|--fork|--quality) ;; *) exit 2 ;; esac
+fi
 if [ "${1:-}" = --tiles ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fast_tiles.cu -o out/fast_tiles.cubin
 fi
@@ -81,6 +107,7 @@ if [ "${1:-}" = --probe ]; then
 fi
 if [ "${1:-}" = --profile ]; then name=wide_profile; source=wide_profile; fi
 if [ "${1:-}" = --fork ]; then name=check_fork; source=check_fork; fi
+if [ "${1:-}" = --quality ] && [ -n "$long" ]; then name=quality; source=quality; flags=; fi
 if [ "${1:-}" = --test-fused ]; then name=check_fused; source=check_fused; fi
 if [ "${1:-}" = --flash ] || [ "${1:-}" = --trace ] || [ "${1:-}" = --test-draft ]; then
     name=flash_server
@@ -93,6 +120,10 @@ if [ "${1:-}" = --lexicon ]; then
     "${CXX:-g++}" -std=c++20 -O3 -Wall -Wextra -Werror -isystem "$src/include" -isystem "$src/ggml/include" \
         results/lexicon.cpp -L"$build/bin" -Wl,-rpath,'$ORIGIN/lib' -lllama -o out/lexicon
     exec out/lexicon out/Qwen3-8B-Q5_0.gguf /usr/lib/python3.12/*.py >out/stdlib.ids
+fi
+if [ -n "$long" ]; then
+    flags="$flags -DMICRO_LONG"
+    name="${name}_long"
 fi
 "${CXX:-g++}" -std=c++20 -O3 -march=native -DMICRO_GPU -I. -Iout \
     -isystem "$src/include" -isystem "$src/ggml/include" -isystem "$src/vendor" \

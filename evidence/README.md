@@ -8,6 +8,7 @@ to compare the recorded outputs or recompute the speedup.
 python3 results/check_requests.py evidence/siblings-v1 --flash --compact
 python3 results/verify_speedup.py evidence/siblings-v1 evidence/baseline
 python3 results/quality-audit/probe.py evidence/quality-audit/quality-audit-v1.json
+python3 results/serving.py check evidence/serving-v1
 ```
 
 The first command regenerates the throughput chart. To re-execute the
@@ -26,6 +27,8 @@ Its ZIP instructions refer to the standalone handoff package.
   and a manifest to check the installed binaries with
   `sha256sum -c evidence/siblings-v1/runtime.sha256`.
 - `pilots/`: tuning samples, excluded from full-suite timings.
+- `adaptive-pilot/` and `serving-v1/`: four-prompt tuning sweep and
+  [independent 2K serving experiment](../results/serving.md).
 - `quality-audit/`: additional non-code comparisons and scorer controls.
 - [Non-code pilot](noncode-pilot-v1/README.md): separate whole-request
   timings with and without multi-path verification.
@@ -49,7 +52,7 @@ export NVCC="$CUDA_HOME/bin/nvcc"
 export PATH="$PWD/out/local/blood:$CUDA_HOME/bin:$PWD/out/local/qwen-tools/bin:$PATH"
 export PYTHONPATH="$PWD/out/local/qwen-tools${PYTHONPATH:+:$PYTHONPATH}"
 export LLAMA_CUDA_BUILD="$PWD/out/gtx-build"
-export LD_LIBRARY_PATH="$PWD/out/cuda/nvidia/cuda_nvrtc/lib:$CUDA_HOME/lib:$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="$PWD/out/cuda/nvidia/cuda_nvrtc/lib:$CUDA_HOME/lib:$CUDA_HOME/lib64:$CUDA_HOME/deps/nvidia/cublas/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 ```
 
 The CUDA llama.cpp comparison uses the preserved `gtx-build/bin` libraries;

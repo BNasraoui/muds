@@ -2,6 +2,21 @@
 #include "policy.hpp"
 
 int main() {
+    VerifyBudget budget;
+    assert(budget.positions()==16);
+    for (int i=0;i<6;i++) budget.observe(i%2+1);
+    assert(budget.positions()==8);
+    for (int i=0;i<6;i++) budget.observe(0);
+    assert(budget.positions()==1);
+    budget.skipped();
+    assert(budget.positions()==8);
+    budget.observe(6);
+    assert(budget.positions()==16);
+    for (int i=0;i<30;i++) {
+        budget.observe(6);
+        assert(budget.positions()==16);
+    }
+    assert(VerifyBudget{}.positions()==16);
     float certain[15],uncertain[15];
     for (int i=0;i<15;i++) {
         certain[i]=15;

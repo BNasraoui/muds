@@ -32,15 +32,23 @@ def rates(rows,load):
             "processed":sum(r["input"]-r["reused"] for r in rows)}
 
 
-def generate(model,tasks,mode,path,server="request_bench"):
-    name = "distilled" if os.getenv("DISTILLED")=="1" else "dflash"
-    if os.getenv("ONPOLICY")=="1":
+def request(task):
+    return {"task":task["task_id"],"cap":384,"prompt":quality.instruction+task["prompt"]+"\n```"}
+
+
+def draft_path(server,env):
+    name = "distilled" if env.get("DISTILLED")=="1" else "dflash"
+    if env.get("ONPOLICY")=="1":
         if name=="distilled":
             raise ValueError("Choose one draft")
         name = "onpolicy"
-    flash = f"out/{name}-b16.q4" if os.getenv("COMPACT")=="1" else f"out/{name}-b16.q8"
-    draft = flash if server in ("flash_server","flash_trace") else "out/Qwen3-0.6B-Q8_0.gguf"
-    cmd = [out/server,model,draft,mode]
+    if server in ("flash_server","flash_server_long","flash_trace"):
+        return f"out/{name}-b16.q{4 if env.get('COMPACT')=='1' else 8}"
+    return "out/Qwen3-0.6B-Q8_0.gguf"
+
+
+def generate(model,tasks,mode,path,server="request_bench"):
+    cmd = [out/server,model,draft_path(server,os.environ),mode]
     rows = []
     with path.open("x") as log:
         start = perf_counter_ns()
@@ -52,8 +60,7 @@ def generate(model,tasks,mode,path,server="request_bench"):
             begin = perf_counter_ns()
             for task in tasks:
                 sent = perf_counter_ns()
-                req = {"task":task["task_id"],"cap":384,
-                       "prompt":quality.instruction+task["prompt"]+"\n```"}
+                req = request(task)
                 print(json.dumps(req),file=proc.stdin,flush=True)
                 row = json.loads(proc.stdout.readline())
                 row["elapsed_ns"] = perf_counter_ns()-sent

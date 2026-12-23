@@ -46,7 +46,7 @@ def configuration(rows):
     keys = ("width","shortlist","copy","draft4","grouped","paired_attention","gap")
     extra = ("tuned","trim","tree","draft_block","kernel","tail","policy","draft_head","simt",
              "carry","shuffle","lexicon","stage","panel","panels","reprice","fuse","vocab","paths",
-             "context_panel","mapped_panel")
+             "context_panel","mapped_panel","adaptive_verify","context_limit")
     if not rows or any(k not in rows[0] for k in keys):
         raise ValueError("Missing inference configuration")
     cfg = {k:rows[0][k] for k in keys+extra if k in rows[0]}
@@ -96,10 +96,18 @@ def pilot(tasks,tag,server):
           sum(r["elapsed_ns"] for r in old[::10])/header["wall_ns"],flush=True)
 
 
+def engine(args):
+    if "--long" in args:
+        if "--flash" not in args:
+            raise ValueError("The 2K experiment requires --flash")
+        return "flash_server_long"
+    return "flash_server" if "--flash" in args else "accelerated"
+
+
 if __name__=="__main__":
     dataset = quality.dataset(Path(sys.argv[1]))
     tag = sys.argv[2]
-    server = "flash_server" if "--flash" in sys.argv else "accelerated"
+    server = engine(sys.argv)
     if "--full" not in sys.argv:
         pilot(dataset,tag,server)
     else:

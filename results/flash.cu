@@ -13,7 +13,7 @@ struct Feature {
 // Concatenate the five post-residual states at a given token position.
 extern "C" __global__ void features(const float *data,Feature *dst,int start) {
     int t=blockIdx.y,j=blockIdx.x*256+threadIdx.x,b=j/32,lane=j%32;
-    float v=data[(j/4096*1024+start+t)*4096+j%4096];
+    float v=data[(j/4096*cache_positions+start+t)*4096+j%4096];
     float peak=warp_reduce<true>(fabsf(v));
     if (!lane) dst[t].scale[b]=peak/127.f;
     unsigned word=__float2int_rn(v*(peak?127.f/peak:0.f))&255;

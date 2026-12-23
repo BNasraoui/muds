@@ -13,7 +13,14 @@ int main(int argc,char **argv) try {
     wide.init_target(g);
     std::size_t checked=0;
     for (auto [depth,split,primary,side]:{std::tuple{7,1,2,1},{123,3,7,4},{254,5,8,2},
-                                         {370,2,11,3},{496,5,12,4},{511,4,9,5},{1007,1,8,7}}) {
+                                         {370,2,11,3},{496,5,12,4},{511,4,9,5},{1007,1,8,7}
+#ifdef MICRO_LONG
+                                         ,{1021,3,8,4},{2033,1,8,7}
+#endif
+                                         }) {
+#ifdef MICRO_LONG
+        static_assert(context_len==2048);
+#endif
         g.rewind(0);
         verify_span(g,Tokens(depth,42),1);
         Tokens first,second;

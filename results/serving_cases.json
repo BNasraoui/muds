@@ -1,0 +1,14 @@
+[
+  ["prose", "Write a scene in which two strangers waiting for the same delayed bus disagree about what caused the delay. Use dialogue, and end on a small surprise."],
+  ["prose", "A café has a queue in the morning but empty tables after lunch. Explain three low-cost experiments the owner could run and how to tell whether each worked."],
+  ["prose", "Explain how rain shadows form, using a mountain range near the coast as an example. Write for a reader who knows nothing about meteorology."],
+  ["prose", "Écris une courte lettre à un ami pour lui raconter une panne de train qui a mené à une belle découverte. Ajoute un détail amusant."],
+  ["prose", "Describe a practical way to decide which of two old bicycles is worth repairing. Give a concrete example with prices and explain your assumptions."],
+  ["prose", "Escribe una reseña de un museo imaginario dedicado a objetos perdidos. Describe dos de sus exhibiciones y qué recuerdos despiertan."],
+  ["code", "Write a Python function that returns a list of the gaps between sorted non-overlapping half-open time intervals. Include two example calls."],
+  ["code", "Implement a JavaScript function that groups a list of transactions by currency and sums the amounts in integer cents. Show a usage example."],
+  ["ledger", "Identify the first and last crates with an amber sticker. Explain how you checked the ordering and propose a way to find them in a much longer ledger.", 64],
+  ["ledger", "Identify the first and last crates with an amber sticker. Explain how you checked the ordering and propose a way to find them in a much longer ledger.", 144],
+  ["ledger", "Identify the first and last crates with an amber sticker. Explain how you checked the ordering and propose a way to find them in a much longer ledger.", 187],
+  ["ledger", "Identify the first and last crates with a violet sticker. Explain how you checked the ordering and propose a way to find them in a much longer ledger.", 187]
+]

@@ -33,6 +33,9 @@ struct FlashDraft {
     int block=16;
     float policy=0;
     bool reprice=std::getenv("REPRICE")!=nullptr;
+    bool adaptive_verify=std::getenv("ADAPT_VERIFY")!=nullptr;
+    VerifyBudget budget;
+    int narrow_rounds=0,solo_rounds=0;
     CUdeviceptr tiny_head=0;
     Matrix fc;
     struct Layer {
@@ -43,6 +46,8 @@ struct FlashDraft {
     explicit FlashDraft(Micro &engine,const char *path):g(engine) {
         if (auto p=std::getenv("BLOCK")) block=std::clamp(std::stoi(p),2,16);
         if (auto p=std::getenv("POLICY")) policy=std::stof(p);
+        if (adaptive_verify && (policy<=0 || wide.tree!=16 || wide.width!=15 || block!=16))
+            throw std::runtime_error("ADAPT_VERIFY requires POLICY>0 TREE=16 WIDTH=15 BLOCK=16");
         if (reprice && (!wide.aligned || policy<=0))
             throw std::runtime_error("REPRICE requires PANEL and a positive POLICY");
         if (auto p=std::getenv("CARRY")) carry=std::stof(p);
@@ -94,7 +99,7 @@ struct FlashDraft {
         index=g.alloc(vocab_size*4);
         if (context_panel) {
             if (!shuffle || !(wide.panels&2)) throw std::runtime_error("CONTEXT_PANEL requires staged draft");
-            cuda_check(cuModuleLoad(&context_module,"out/context.cubin"));
+            cuda_check(cuModuleLoad(&context_module,CACHE_MODULE("context")));
             cuda_check(cuModuleGetFunction(&context_input,context_module,"context_input"));
             cuda_check(cuModuleGetFunction(&context_fc,context_module,"context_fc"));
             cuda_check(cuModuleGetFunction(&context_kv,context_module,"context_kv"));
@@ -123,7 +128,7 @@ struct FlashDraft {
             size=g.alloc(4);
         }
         feature_buffer=g.alloc(5ull*context_len*4096*4);
-        cuda_check(cuModuleLoad(&module,"out/flash3.cubin"));
+        cuda_check(cuModuleLoad(&module,CACHE_MODULE("flash3")));
         auto get=[&](std::string name) {
             CUfunction fn;
             cuda_check(cuModuleGetFunction(&fn,module,name.c_str()));
@@ -155,6 +160,8 @@ struct FlashDraft {
     }
     void candidates(const llama_vocab *vocab,Input input) {
         draft_rows=draft_positions=0;
+        budget={};
+        narrow_rounds=solo_rounds=0;
         if (!wide.shortlist) return;
         if (base_ids.empty()) {
             for (int i=0;i<wide.shortlist;i++) base_ids.push_back(i);
@@ -239,6 +246,16 @@ struct FlashDraft {
                         g.quant,g.scores,index,rows,n);
     }
     void propose(const llama_vocab *vocab,Tokens &proposed,int guesses) {
+        int tree=wide.tree;
+        if (adaptive_verify) {
+            tree=budget.positions();
+            if (tree==1) {
+                ++solo_rounds;
+                return;
+            }
+            narrow_rounds+=tree==8;
+            guesses=std::min(guesses,tree-1);
+        }
         if (carry) {
             // The last target pass left one winner per 256 vocabulary
             // entries in choices. No new projections or target selection.
@@ -306,7 +323,7 @@ struct FlashDraft {
         }
         if (policy>0) {
             if (wide.paths && length+wide.tree<=512) {
-                auto plan=choose_paths(output.gaps,n,wide.tree,context_len-length,policy,wide.paths);
+                auto plan=choose_paths(output.gaps,n,tree,context_len-length,policy,wide.paths);
                 proposed.insert(proposed.end(),output.ids,output.ids+plan.main-1);
                 int count=0;
                 for (int s=1;s<plan.main;s++) if (int k=plan.length[s]) {
@@ -322,7 +339,7 @@ struct FlashDraft {
                 }
                 return;
             }
-            auto plan=choose_span(output.gaps,n,wide.tree,context_len-length,policy,reprice);
+            auto plan=choose_span(output.gaps,n,tree,context_len-length,policy,reprice);
             proposed.insert(proposed.end(),output.ids,output.ids+plan.main-1);
             if (plan.side) {
                 int second=output.runner[plan.split-1];

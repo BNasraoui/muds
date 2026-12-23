@@ -6,6 +6,16 @@ import request_bench
 
 
 class Requests(unittest.TestCase):
+    def test_long_server_uses_the_same_draft_and_cap(self):
+        self.assertEqual(accelerate.engine(["--long","--flash"]),"flash_server_long")
+        self.assertEqual(accelerate.engine(["--flash"]),"flash_server")
+        with self.assertRaises(ValueError):
+            accelerate.engine(["--long"])
+        self.assertEqual(str(request_bench.draft_path("flash_server_long",{"COMPACT":"1"})),
+                         "out/dflash-b16.q4")
+        self.assertEqual(str(request_bench.draft_path("accelerated",{})),"out/Qwen3-0.6B-Q8_0.gguf")
+        self.assertEqual(request_bench.request({"task_id":"A","prompt":"def a():"})["cap"],384)
+
     def test_interval_preserves_whole_request_weights_and_excludes_stops(self):
         rows = [{"ids":[4,5,0],"eog":True,"elapsed_ns":100_000_000},
                 {"ids":[8,9,10],"eog":False,"elapsed_ns":500_000_000}]
@@ -118,6 +128,10 @@ class Requests(unittest.TestCase):
             accelerate.configuration([row,dict(row,context_panel=True)])
         with self.assertRaises(ValueError):
             accelerate.configuration([row,dict(row,mapped_panel=True)])
+        with self.assertRaises(ValueError):
+            accelerate.configuration([row,dict(row,adaptive_verify=True)])
+        with self.assertRaises(ValueError):
+            accelerate.configuration([row,dict(row,context_limit=2048)])
         with self.assertRaises(ValueError):
             accelerate.configuration([row,{}])
         self.assertEqual(accelerate.configuration([row,row]),row)

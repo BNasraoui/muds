@@ -4,6 +4,7 @@
 #define Q5 1
 #include <type_traits>
 #include "../gpu/kernels.cu"
+#include "context.hpp"
 
 // Move each block's eight input words into two aligned vector loads.
 struct Packed {
@@ -416,7 +417,7 @@ SCATTER(16)
 #if defined(CONTEXT_TEST)
 extern "C" __global__ void context_input(const float *data,FeaturePanel *dst,int start) {
     int t=blockIdx.y,j=blockIdx.x*256+threadIdx.x,b=j/32,lane=j%32;
-    float v=data[(j/4096*1024+start+t)*4096+j%4096];
+    float v=data[(j/4096*cache_positions+start+t)*4096+j%4096];
     float peak=warp_reduce<true>(fabsf(v));
     auto &p=dst[t^((b%32)/2)];
     if (!lane) p.scale[b]=peak/127.f;
@@ -439,7 +440,7 @@ extern "C" __global__ void context_kv(const int *state,const float *qkv,const fl
     a*=inv*norm[128+j];
     b*=inv*norm[192+j];
     float cs=phase[p*128+j*2],sn=phase[p*128+j*2+1];
-    int pos=(h*1024+p)*128+j;
+    int pos=(h*cache_positions+p)*128+j;
     keys[pos]=__fmaf_rn(a,cs,-__fmul_rn(b,sn));
     keys[pos+64]=__fmaf_rn(a,sn,__fmul_rn(b,cs));
     values[pos]=head[1024+j];

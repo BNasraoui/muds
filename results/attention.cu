@@ -1,11 +1,12 @@
 #include "../gpu/kernels.cu"
+#include "context.hpp"
 
 // Reuse each K and V load across adjacent queries without changing the
 // causal support, QK summation, softmax tree, or eight ordered V partials.
 template<int T,bool Fork=false>
 __device__ __forceinline__ void attend_group(const int *state,const float *qkv,
         const float *keys,const float *values,Quant *out,int first,int end,int primary=0,int split=0) {
-    __shared__ float score[T][1024];
+    __shared__ float score[T][cache_positions];
     __shared__ float partial[T][8][128];
     int tid=threadIdx.x,warp=tid/32,lane=tid%32,h=blockIdx.x;
     int index=blockIdx.y*T,skip=0;
@@ -23,7 +24,7 @@ __device__ __forceinline__ void attend_group(const int *state,const float *qkv,
     // verifier always uses a separate, causal attention module.
     count=limit=state[0]+end;
 #endif
-    int offset=h/(HEADS/8)*1024*128;
+    int offset=h/(HEADS/8)*cache_positions*128;
     keys+=offset;
     values+=offset;
     float q[T][4],peak[T];
@@ -100,7 +101,9 @@ extern "C" __global__ void block_##T(const int *state,const float *qkv,const flo
 }
 BLOCK(1)
 BLOCK(2)
+#ifndef MICRO_LONG
 BLOCK(4)
+#endif
 
 #if defined(SHORT_ATTN)
 // Stage the eight warp maxima for all queries together. The second pass
@@ -133,7 +136,7 @@ __device__ __forceinline__ void short_attention(const int *state,const float *qk
         }
     }
     int count=base+start+1-skip,limit=base+min(start+T,end)-skip;
-    int offset=h/(HEADS/8)*1024*128;
+    int offset=h/(HEADS/8)*cache_positions*128;
     keys+=offset;
     values+=offset;
     float q[T][4],peak[T];
@@ -288,7 +291,7 @@ __device__ __forceinline__ void rotate_path(const int *state,float *qkv,const fl
     float cs=phase[depth*128+j*2],sn=phase[depth*128+j*2+1];
     float *dst=head;
     if (h>=HEADS) {
-        int base=((h-HEADS)*1024+p)*128;
+        int base=((h-HEADS)*cache_positions+p)*128;
         dst=keys+base;
         values[base+j]=head[1024+j];
         values[base+j+64]=head[1024+j+64];
@@ -316,12 +319,12 @@ extern "C" __global__ void compact_path_kernel(float4 *keys,float4 *values,float
     // Disjoint source and destination spans, one block per KV head.
     if (head<36*8) {
         for (int i=tid;i<count*32;i+=blockDim.x) {
-            int pos=head*1024*32+i;
+            int pos=head*cache_positions*32+i;
             keys[pos+dst*32]=keys[pos+src*32];
             values[pos+dst*32]=values[pos+src*32];
         }
     } else if (data) {
-        int base=(head-36*8)*1024*1024;
+        int base=(head-36*8)*cache_positions*1024;
         for (int i=tid;i<count*1024;i+=blockDim.x)
             data[base+dst*1024+i]=data[base+src*1024+i];
     }

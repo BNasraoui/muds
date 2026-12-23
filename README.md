@@ -17,6 +17,7 @@ whole-request measurements excluding startup. The pilot is exploratory.
 - [Evidence and offline checks](evidence/README.md)
 - [GPU setup and interactive usage](gpu/README.md)
 - [Accelerated engine, build and benchmark method](results/accelerated.md)
+- [2K context, adaptive verification and SGLang comparison](results/serving.md)
 - [Quality audit and agent handoff](results/quality-audit/HANDOFF.md)
 
 ## Interactive GPU runtime

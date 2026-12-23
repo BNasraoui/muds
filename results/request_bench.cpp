@@ -91,6 +91,7 @@ int main(int argc,char **argv) try {
                     {"tokenize_ns",ns(prefill-start)},{"prefill_ns",ns(ready-prefill)},
                     {"decode_ns",ns(rendered-ready)},{"render_ns",ns(done-rendered)}};
 #ifdef MICRO_WIDE
+        row["context_limit"]=context_len;
         row["opening"]=experiment.opening;
         row["draft_ns"]=experiment.draft_ns;
         row["proposals"]=experiment.proposals;
@@ -118,6 +119,9 @@ int main(int argc,char **argv) try {
         row["shuffle"]=draft.shuffle;
         row["context_panel"]=draft.context_panel;
         row["mapped_panel"]=draft.mapped_panel;
+        row["adaptive_verify"]=draft.adaptive_verify;
+        row["narrow_rounds"]=draft.narrow_rounds;
+        row["solo_rounds"]=draft.solo_rounds;
         row["lexicon"]=draft.lexicon.size();
         if (wide.shortlist) {
             row["draft_rows"]=draft.draft_rows;
