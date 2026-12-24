@@ -1,0 +1,10 @@
+H2D 8192 bytes, 512 copies: 3.499 us/copy, 2.341 GB/s
+D2H 8192 bytes, 512 copies: 3.123 us/copy, 2.623 GB/s
+H2D 2236416 bytes, 30 copies: 733.355 us/copy, 3.050 GB/s
+D2H 2236416 bytes, 30 copies: 681.089 us/copy, 3.284 GB/s
+0000:01:00.0: 8.0 GT/s PCIe x4 (max 8.0 GT/s PCIe x16)
+0000:00:01.0: 8.0 GT/s PCIe x4 (max 8.0 GT/s PCIe x16)
+H2D 16777216 bytes, 8 copies: 5487.751 us/copy, 3.057 GB/s
+0000:01:00.0: 8.0 GT/s PCIe x4 (max 8.0 GT/s PCIe x16)
+0000:00:01.0: 8.0 GT/s PCIe x4 (max 8.0 GT/s PCIe x16)
+D2H 16777216 bytes, 8 copies: 5028.926 us/copy, 3.336 GB/s
