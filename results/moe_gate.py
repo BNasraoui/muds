@@ -76,7 +76,7 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
         print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
-    elif audit and field in ("reuse","cpu_q4","merge","bridge","cta"):
+    elif audit and field in ("reuse","cpu_q4","merge","bridge","cta","cpu_q3"):
         print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]+r.get("dense_checked",0)
               +r["down_prompt"]["checked"]+r["down_decode"]["checked"] for r in rows),
               "merged values",sum(r.get("merge_checked",0) for r in rows),
@@ -115,6 +115,12 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
             raise ValueError("Expected the original pinned handoff")
         field="cta"
         modes=(0,3,4)
+    if field=="offset":
+        control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-stage-v1/tuned.json").read_bytes())["policy"])
+        if control.cpu_q3!=4:
+            raise ValueError("Expected four-way CPU projection groups")
+        field="cpu_q3"
+        modes=(4,5)
     policies=[replace(control,**{field:k}) for k in modes]
     fresh=json.loads(CASES.with_name(f"moe_{cases}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)

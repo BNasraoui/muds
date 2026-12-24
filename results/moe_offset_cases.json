@@ -1,0 +1,8 @@
+[
+  {"task":"tickets","prompt":"A school sold 86 tickets at $12 each and 34 tickets at $8 each. The venue cost $475. What was the net revenue after paying for the venue? Show your calculation in no more than three lines.","cap":144},
+  {"task":"ferry","prompt":"Write an email to our hiking group about a change of plans. The 7:30 ferry has been canceled, so we will take the 8:15 sailing. Ask everyone to meet outside the terminal at 7:50 with their tickets. Keep it friendly and concise.","cap":158},
+  {"task":"flatten","prompt":"Write only Python code for a function flatten_once(groups) that takes an iterable of iterables, flattens exactly one level, and returns a new list. It must work with generators and preserve the order of the items.","cap":144},
+  {"task":"dutch","prompt":"Translate into Dutch without adding commentary: The small bookshop at the end of the street was still open, so I went inside to look for a birthday present for my sister.","cap":115},
+  {"task":"shadows","prompt":"Why does the length of your shadow change throughout a sunny day? Answer in five sentences that a ten-year-old could understand, including when you would expect the shortest shadow and why.","cap":155},
+  {"task":"postage","prompt":"Convert these shipping records into a JSON array ordered from lowest to highest price. Use only the keys service and cents, with cents an integer. Return just the array. Rates: standard $5.40, local $3.25, overnight $19.99, express $11.50.","cap":131}
+]

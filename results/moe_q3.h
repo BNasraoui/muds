@@ -20,9 +20,16 @@ inline __m256i scales(const unsigned char *p) {
     return _mm256_cvtepi8_epi16(_mm_sub_epi8(sorted,_mm_set1_epi8(32)));
 }
 
+template<bool offset>
 inline __m256i product(__m256i w,__m256i scale,const unsigned char *p) {
     // |x| is unsigned, including 128. Apply the sign to the small Q3 value.
     auto x=load(p);
+    if constexpr (offset) {
+        // The second madd is common to every token assigned to this row.
+        auto correction=_mm256_maddubs_epi16(_mm256_set1_epi8(-128),w);
+        auto pairs=_mm256_sub_epi16(_mm256_maddubs_epi16(x,w),correction);
+        return _mm256_madd_epi16(pairs,scale);
+    }
     auto pairs=_mm256_maddubs_epi16(_mm256_abs_epi8(x),_mm256_sign_epi8(w,x));
     return _mm256_madd_epi16(pairs,scale);
 }
@@ -40,9 +47,20 @@ inline float reduce(__m256 v) {
 }
 }
 
+// Convert Q8_K codes from signed to offset binary once per input.
+inline void q3_offset(const unsigned char *src,unsigned char *dst) {
+    for (int b=0;b<8;b++,src+=292,dst+=292) {
+        memcpy(dst,src,4);
+        for (int j=4;j<260;j+=32) {
+            auto v=_mm256_xor_si256(micro_q3::load(src+j),_mm256_set1_epi8(-128));
+            _mm256_storeu_si256(reinterpret_cast<__m256i *>(dst+j),v);
+        }
+    }
+}
+
 // One original GGUF row, one, two or four independently quantized activations.
 // Reuse unpacking across tokens without changing any floating-point sums.
-template<int N>
+template<int N,bool offset=false>
 inline void q3_row(const void *row,const unsigned char *x,float *out,
                    const unsigned char *y=nullptr,float *other=nullptr,
                    const unsigned char *z=nullptr,float *third=nullptr,
@@ -62,11 +80,11 @@ inline void q3_row(const void *row,const unsigned char *x,float *out,
             auto sign=_mm256_andnot_si256(_mm256_srli_epi16(high,j),_mm256_set1_epi8(1));
             auto q=_mm256_sub_epi8(bits,_mm256_slli_epi16(sign,2));
             auto s=_mm256_shuffle_epi8(table,_mm256_set1_epi16(0x100+0x202*j));
-            first=_mm256_add_epi32(first,product(q,s,x+4+j*32));
-            if constexpr (N>=2) second=_mm256_add_epi32(second,product(q,s,y+4+j*32));
+            first=_mm256_add_epi32(first,product<offset>(q,s,x+4+j*32));
+            if constexpr (N>=2) second=_mm256_add_epi32(second,product<offset>(q,s,y+4+j*32));
             if constexpr (N==4) {
-                three=_mm256_add_epi32(three,product(q,s,z+4+j*32));
-                four=_mm256_add_epi32(four,product(q,s,t+4+j*32));
+                three=_mm256_add_epi32(three,product<offset>(q,s,z+4+j*32));
+                four=_mm256_add_epi32(four,product<offset>(q,s,t+4+j*32));
             }
         }
         unsigned short fp;

@@ -12,7 +12,8 @@ int main() {
     std::mt19937 rng(3768);
     std::vector<unsigned char> w(768*880+1);
     alignas(32) unsigned char input[4][8*292];
-    float x[2048],ref,got[7];
+    float x[2048],ref,got[14];
+    alignas(32) unsigned char offset[4][8*292];
     int checked=0;
     for (int trial=0;trial<32;trial++) {
         for (auto &v:w) v=rng();
@@ -25,14 +26,19 @@ int main() {
             x[t]=t?1:-1;
             quant(x,input[t],2048);
             if (trial==1) memset(input[t],0,sizeof(input[t]));
+            q3_offset(input[t],offset[t]);
         }
         for (int r=0;r<768;r++) {
             auto *row=w.data()+1+r*880;
             q3_row<1>(row,input[0],got);
             q3_row<2>(row,input[0],got+1,input[1],got+2);
             q3_row<4>(row,input[0],got+3,input[1],got+4,input[2],got+5,input[3],got+6);
-            for (int t=0;t<7;t++) {
-                dot(2048,&ref,0,row,0,input[t<3?int(t==2):t-3],0,1);
+            q3_row<1,true>(row,offset[0],got+7);
+            q3_row<2,true>(row,offset[0],got+8,offset[1],got+9);
+            q3_row<4,true>(row,offset[0],got+10,offset[1],got+11,offset[2],got+12,offset[3],got+13);
+            for (int t=0;t<14;t++) {
+                int i=t%7;
+                dot(2048,&ref,0,row,0,input[i<3?int(i==2):i-3],0,1);
                 if (memcmp(&ref,got+t,4)) {
                     fprintf(stderr,"trial %d row %d output %d: %a expected %a\n",trial,r,t,got[t],ref);
                     return 1;

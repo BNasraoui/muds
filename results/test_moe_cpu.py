@@ -4,6 +4,15 @@ import moe_cpu
 
 
 class CPU(unittest.TestCase):
+    def test_offset_binary_only_applies_to_grouped_prompt_inputs(self):
+        row={"cpu_q3":5,"split_total":416*33,"split_hot":4100,"decode_total":416,
+             "decode_hot":100,"paired":2000,"quads":6200,"singles":316,
+             "offset_jobs":8200,"zero_tiles":[0]*4}
+        moe_cpu.coverage(row,5,False)
+        for bad in ({"offset_jobs":6200},{"offset_jobs":8516},{"cpu_q3":4}):
+            with self.assertRaises(ValueError):
+                moe_cpu.coverage({**row,**bad},bad.get("cpu_q3",5),False)
+
     def test_quartets_must_be_disjoint_from_pairs(self):
         row={"cpu_q3":4,"split_total":416*33,"split_hot":4100,"decode_total":416,
              "decode_hot":100,"paired":2000,"quads":6200,"singles":316,"zero_tiles":[0]*4}

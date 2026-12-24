@@ -105,7 +105,7 @@ def neighbors(p,logical,physical):
     teams=[replace(p,threads=n,pin=pin) for n in counts if 2<=n<=min(logical,8)
            for pin in (False,True) if not pin or n in (physical,logical,4)]
     work=[replace(p,tile=t) for t in (8,16,32)]+[replace(p,balance=i) for i in (0,1,2)]
-    placement=[replace(p,cpu_q3=k) for k in (3,4)]+[replace(p,minimum=m) for m in (1,2)]
+    placement=[replace(p,cpu_q3=k) for k in (3,4,5)]+[replace(p,minimum=m) for m in (1,2)]
     placement.extend(replace(p,down=d) for d in ("overlap","both","fixed","tiles"))
     placement.append(replace(p,gpu_greedy=not p.gpu_greedy))
     placement.extend(replace(p,gate=k) for k in (0,1,2))
@@ -302,6 +302,8 @@ def search(rows,device,dev,refs,decision):
         groups.append(("cta",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
+        if rows and "offset_jobs" not in rows[0]:
+            options=[p for p in options if p.cpu_q3!=5]
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
         if fields==("cta",) and len(forward)==1:
             continue
@@ -449,7 +451,7 @@ def launch(folder,prompt,cap):
             or not valid_cta(p)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
-            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
+            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4,5)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
         raise ValueError("Invalid tuning policy")
     print("Using",p,flush=True,file=sys.stderr)

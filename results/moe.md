@@ -487,6 +487,21 @@ python3 results/moe_stage.py measure out/my-stage
 python3 results/moe_stage.py check out/my-stage
 ```
 
+### Offset-binary CPU prompt dots
+
+`MOE_CPU_Q3=5` converts a private copy of each Q8_K activation to
+offset binary. Two- and four-way CPU groups share the integer correction
+for adding 128 to every activation byte. Singletons, GPU work and decode
+use signed Q8_K. The tile benchmark excludes conversion and dispatch;
+use the paired request driver for actual visible throughput.
+
+```sh
+g++ -O3 -std=c++20 -march=native results/bench_moe_q3.cpp -o out/bench-moe-q3
+out/bench-moe-q3
+python3 results/moe_offset.py measure out/my-offset
+python3 results/moe_offset.py check out/my-offset
+```
+
 ### Pascal graph diagnostic
 
 The separate `graph` build measures CUDA graph capture and replay
