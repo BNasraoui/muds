@@ -6,6 +6,7 @@ reference and fixed profile](../moe-split-v1/). This client uses Blood
 the pinned llama.cpp b8057 backends for inference. This tests the
 scheduling decisions, not the independent speed of the Blood language.
 Implementation: `49c4274`. This experiment is opt-in.
+See the [phase profile](profile/) for where time goes during generation.
 
 ## Transfer result
 
