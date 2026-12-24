@@ -67,7 +67,7 @@ int main(int argc,char **argv) try {
     const char *policy=std::getenv("MOE_DISPATCH");
     int dispatch=policy?number(policy,8):0;
     const char *q3=std::getenv("MOE_CPU_Q3");
-    int cpu=q3?number(q3,3):0;
+    int cpu=q3?number(q3,4):0;
     if (cpu && !dispatch) throw std::invalid_argument("MOE_CPU_Q3 requires MOE_DISPATCH");
     const char *preload=std::getenv("MOE_PREFETCH");
     bool reserve=preload && std::string(preload)=="1";
@@ -228,6 +228,7 @@ int main(int argc,char **argv) try {
             if (cpu) {
                 row["cpu_q3"]=cpu_mode;
                 row["paired"]=prompt_counts.paired;
+                row["quads"]=prompt_counts.quads;
                 row["singles"]=stats.singles;
                 for (int i=0;i<4;i++) row["zero_tiles"].push_back(prompt_counts.zero_tiles[i]+stats.zero_tiles[i]);
             }

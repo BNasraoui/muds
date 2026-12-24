@@ -4,6 +4,14 @@ import moe_cpu
 
 
 class CPU(unittest.TestCase):
+    def test_quartets_must_be_disjoint_from_pairs(self):
+        row={"cpu_q3":4,"split_total":416*33,"split_hot":4100,"decode_total":416,
+             "decode_hot":100,"paired":2000,"quads":6200,"singles":316,"zero_tiles":[0]*4}
+        moe_cpu.coverage(row,4,False)
+        for bad in ({"quads":6204},{"quads":8000},{"cpu_q3":3},{"singles":0}):
+            with self.assertRaises(ValueError):
+                moe_cpu.coverage(dict(row,**bad),bad.get("cpu_q3",4),False)
+
     def test_unchanged_routes_and_exact_dispatch_coverage(self):
         row={"cpu_q3":3,"split_total":416*33,"split_hot":4100,"decode_total":416,
              "decode_hot":100,"paired":8200,"singles":316,"zero_tiles":[100,20,2,0]}

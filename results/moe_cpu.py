@@ -15,8 +15,10 @@ screen=[0,1,2,3,3,2,1,0]
 def coverage(row,mode,audit):
     singles=row["decode_total"]-row["decode_hot"]
     prompt=row["split_total"]-row["split_hot"]-singles
-    if (row["cpu_q3"]!=mode or row["singles"]!=(singles if mode&2 else 0)
-            or not 0<=row["paired"]<=(prompt if mode&1 else 0) or row["paired"]%4):
+    quads=row.get("quads",0)
+    if (row["cpu_q3"]!=mode or row["singles"]!=(singles if mode>=2 else 0)
+            or not 0<=quads<=(prompt if mode==4 else 0) or quads%8
+            or not 0<=row["paired"]<=(prompt-quads if mode in (1,3,4) else 0) or row["paired"]%4):
         raise ValueError("Unexpected AVX2 coverage")
     n=row["split_total"]//2*768 if audit and mode else 0
     a,b,c,d=row["zero_tiles"]
@@ -27,7 +29,8 @@ def coverage(row,mode,audit):
 def trial(folder,name,policies,items,reference,measure,tokenizer):
     audit=name in ("audit","confirm")
     requests=[dict(item,cpu_q3=mode) for mode in policies for item in items]
-    _,rows,summary=moe_down.session(folder/(name+".jsonl"),requests,"overlap",audit,measure,tokenizer,3)
+    _,rows,summary=moe_down.session(folder/(name+".jsonl"),requests,"overlap",audit,measure,tokenizer,
+                                   4 if 4 in policies else 3)
     times={}
     keys=("down_decode","down_prompt","groups","split_hot","decode_hot","uploads","down_uploads")
     for i,mode in enumerate(policies):
@@ -42,6 +45,8 @@ def trial(folder,name,policies,items,reference,measure,tokenizer):
                 raise ValueError("Changed expert placement")
         if mode&1 and not any(r["paired"] for r in block):
             raise ValueError("No paired work")
+        if mode==4 and not any(r["quads"] for r in block):
+            raise ValueError("No four-way work")
         times[mode]=times.get(mode,0)+sum(r["interval_ns"] for r in block)
     if audit:
         print(name,"checked",sum(r["split_checked"]+r["down_prompt"]["checked"]+
@@ -64,6 +69,7 @@ def main():
     parser.add_argument("folder",type=Path)
     parser.add_argument("suite",choices=["audit","screen","transfer","confirm"])
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--quad",action="store_true",help="Compare four-way reuse against mode 3")
     args=parser.parse_args()
     measure=args.action=="measure"
     folder=args.folder
@@ -72,12 +78,15 @@ def main():
     base=moe_split.root/"evidence/moe-split-v1"
     ref=serving.read(base/"dev-local.jsonl")[1]
     if args.suite in ("audit","screen"):
-        trial(folder,args.suite,[3] if args.suite=="audit" else screen,moe.requests(),ref,measure,args.verify)
+        modes=([4] if args.suite=="audit" else [3,4,4,3]) if args.quad else (
+            [3] if args.suite=="audit" else screen)
+        trial(folder,args.suite,modes,moe.requests(),ref,measure,args.verify)
         return
-    times=trial(folder,"screen",screen,moe.requests(),ref,False,args.verify)
-    best=min((1,2,3),key=times.get)
-    policies=[0,best,best,0]
-    items=json.loads(Path(__file__).with_name("moe_cpu_cases.json").read_bytes())
+    times=trial(folder,"screen",[3,4,4,3] if args.quad else screen,moe.requests(),ref,False,args.verify)
+    best=4 if args.quad else min((1,2,3),key=times.get)
+    policies=[3,4,4,3] if args.quad else [0,best,best,0]
+    cases="moe_quad_cases.json" if args.quad else "moe_cpu_cases.json"
+    items=json.loads(Path(__file__).with_name(cases).read_bytes())
     path=folder/"reference.jsonl"
     if measure and not path.exists():
         moe.measure(path,"local",26,items)

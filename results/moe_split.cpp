@@ -138,7 +138,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
             counts.hot+=jobs;
             counts.launches++;
         }
-        if (cpu_q3&2) counts.singles+=16-jobs;
+        if (cpu_q3>=2) counts.singles+=16-jobs;
     }
     auto dot=ggml_get_type_traits_cpu(GGML_TYPE_Q3_K)->vec_dot;
     for (int p=0;p<2;p++) {
@@ -147,7 +147,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
             auto *matrix=static_cast<const char *>(w->data)+ids[j]*w->nb[2];
             auto *out=static_cast<float *>(dst[p]->data)+768*j;
             int begin=thread*768/threads,end=(thread+1)*768/threads;
-            if (cpu_q3&2) {
+            if (cpu_q3>=2) {
                 for (int r=begin;r<end;r++) q3_row<1>(matrix+880*r,q,out+r);
             } else {
                 for (int r=begin;r<end;r++) dot(2048,out+r,0,matrix+880*r,0,q,0,1);
@@ -201,7 +201,19 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
         for (int base=thread*16;base<768;base+=threads*16) {
             const char *tile=w+id*weight->nb[2]+base*880;
             int j=head[id];
-            if (cpu_q3&1) {
+            if (cpu_q3==4) {
+                while (j>=0 && next[j]>=0) {
+                    int k=next[j],l=next[k];
+                    if (l<0 || next[l]<0) break;
+                    int m=next[l];
+                    if (!base) counts.quads+=4;
+                    for (int r=0;r<16;r++)
+                        q3_row<4>(tile+r*880,q[j/8],out+j*768+base+r,q[k/8],out+k*768+base+r,
+                                  q[l/8],out+l*768+base+r,q[m/8],out+m*768+base+r);
+                    j=next[m];
+                }
+            }
+            if (cpu_q3==1 || cpu_q3>=3) {
                 while (j>=0 && next[j]>=0) {
                     int k=next[j];
                     if (!base) counts.paired+=2;
@@ -424,7 +436,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
 }
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu) {
-    if (cpu<0 || cpu>3 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
+    if (cpu<0 || cpu>4 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
     if (threshold<0 || threshold>8 || (preload && (!threshold || !reserve)) || (threshold && decode))
         throw std::invalid_argument("Invalid adaptive dispatch settings");
