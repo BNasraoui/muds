@@ -282,6 +282,42 @@ int main(int argc,char **argv) try {
         split_execution(rows,discount,timeline,q4);
         int reuse=req.value("reuse",reuse_mode);
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0,reuse);
+#ifdef MICRO_WIDTH
+        // Diagnostic binary only: score a suffix of a real input prompt
+        // at several batch widths. None of these positions are answers.
+        int width=req.at("width");
+        int prefix=n-64;
+        if (!json || prefix<8 || width<1 || width>64 || 64%width || !greedy || reuse || draft_depth || audit)
+            throw std::invalid_argument("Expected a scoring request");
+        predict(input.data(),prefix);
+        split_finish_prompt();
+        split_counts();
+        split_execution(rows,discount,true,q4);
+        std::array<int8_t,64> logits;
+        logits.fill(1);
+        std::array<int,64> choices;
+        choices.fill(-1);
+        if (width==1) gate_begin(gate,tail_kernel,dense,false);
+        auto score_start=Clock::now();
+        for (int i=0;i<64;i+=width) {
+            auto batch=llama_batch_get_one(input.data()+prefix+i,width);
+            batch.logits=logits.data();
+            split_score(choices.data()+i,width);
+            split_step();
+            if (llama_decode(ctx.get(),batch)) throw std::runtime_error("Score failed");
+            llama_synchronize(ctx.get());
+            split_decoded();
+            split_sampled();
+        }
+        auto score_time=ns(Clock::now()-score_start);
+        if (width==1) gate_end(64);
+        auto cost=split_counts();
+        std::cout<<Json{{"task",req.at("task")},{"width",width},{"input",n},{"prefix",prefix},
+                        {"choices",choices},{"graphs",cost.graphs},{"wall_ns",score_time},
+                        {"host_ns",cost.graphs_ns},{"tail_ns",cost.tail_ns},
+                        {"rest_ns",cost.gaps_ns+cost.first_ns+cost.sample_ns}}<<std::endl;
+        continue;
+#endif
         int proposed=0,rounds=0,accepted=0,verified=0;
         int64_t draft_ns=0,verify_ns=0;
 #endif

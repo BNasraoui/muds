@@ -602,6 +602,16 @@ int split_token() {
     return token;
 }
 
+#ifdef MICRO_WIDTH
+static int *choice_rows=nullptr;
+static int score_width=0;
+void split_score(int *choices,int width) {
+    if (choice_rows) throw std::runtime_error("Missing score readback");
+    choice_rows=choices;
+    score_width=width;
+}
+#endif
+
 // This split client consumes just one greedy ID per llama_decode, even
 // for prefill. Only replace the final single-row readback in that mode.
 // Audit keeps the full readback too, for the independent CPU sampler.
@@ -611,6 +621,19 @@ extern "C" void ggml_backend_tensor_get_async(ggml_backend_t backend,const ggml_
         dlsym(RTLD_NEXT,"ggml_backend_tensor_get_async"));
     if (!original) std::abort();
     if (gpu && vocab_size && !strcmp(t->name,"result_output")) {
+#ifdef MICRO_WIDTH
+        if (choice_rows) {
+            if (offset || size!=score_width*vocab_size*sizeof(float) || t->type!=GGML_TYPE_F32 ||
+                t->ne[0]!=vocab_size || ggml_nrows(t)!=score_width || !ggml_is_contiguous(t) ||
+                strcmp(ggml_backend_name(backend),"CUDA0"))
+                throw std::runtime_error("Unexpected score layout");
+            ggml_backend_synchronize(backend);
+            auto logits=static_cast<const float *>(t->data);
+            for (int i=0;i<score_width;i++) choice_rows[i]=split_argmax(gpu,logits+i*vocab_size,vocab_size);
+            choice_rows=nullptr;
+            return;
+        }
+#endif
         if (selected!=-1 || offset || size!=vocab_size*sizeof(float) ||
             t->type!=GGML_TYPE_F32 || t->ne[0]!=vocab_size || ggml_nrows(t)!=1 ||
             !ggml_is_contiguous(t) || strcmp(ggml_backend_name(backend),"CUDA0"))

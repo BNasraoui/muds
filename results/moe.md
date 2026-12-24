@@ -428,6 +428,24 @@ single-token step. The bounds count logical bytes of CPU expert
 weights from the existing placement and job counts. They are neither
 physical DRAM counters nor a limit on other placements or algorithms.
 
+To measure how the cost of producing all logits scales with batch width,
+first build the split client, then build this separate diagnostic:
+
+```sh
+sh results/build_moe_split.sh width
+python3 results/moe_width.py measure out/my-width
+python3 results/moe_width.py check out/my-width
+```
+
+This scores the final 64 **input positions** of each of three prompts
+at widths 1–64, with a fresh prefix each time. Each position requests
+the full output projection and a GPU greedy ID. The width-one run
+uses gate 2, tail 2, dense 1; wider runs use the backend's multi-token
+GPU graph. All use CPU Q3 mode 4 and the pinned CPU down dot. Host
+times include mixed CPU/GPU expert graphs, and tail includes the last
+22 GPU layers and ID readback. Times exclude the prefix and do not
+represent visible throughput. The diagnostic emits no model answers.
+
 ## Reproduce
 
 The [six prompts](moe_cases.json) cover arithmetic, translation, ordering,

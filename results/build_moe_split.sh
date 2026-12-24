@@ -14,6 +14,14 @@ compile() {
         "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
+if [ "${1:-}" = width ]; then
+    "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
+        -c results/moe_gate.cu -o "$tmp.gate.o"
+    compile -DMICRO_SPLIT -DMICRO_WIDTH -fopenmp -Iout results/moe.cpp results/moe_split.cpp "$tmp.gate.o" \
+        -Wl,--export-dynamic-symbol=cudaLaunchKernel out/libdispatch.a -lpthread -lm
+    mv "$tmp" out/moe-width
+    exit 0
+fi
 compile results/test_moe_neuron.cpp
 "$tmp"
 compile results/test_moe_q3.cpp

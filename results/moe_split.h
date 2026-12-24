@@ -17,6 +17,9 @@ void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool dow
 void split_execution(int tile,int balance,bool timeline,int q4);
 void split_greedy(int vocab);
 int split_token();
+#ifdef MICRO_WIDTH
+void split_score(int *choices,int width);
+#endif
 void split_step();
 void split_decoded();
 void split_sampled();
