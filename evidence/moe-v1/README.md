@@ -78,7 +78,10 @@ The GPU and upstream port reported **PCIe 3.0 ×4** during inference,
 despite both supporting ×16. With 8 GT/s per lane and 128b/130b encoding,
 the theoretical one-way ceiling is 3.94 GB/s before packet overhead.
 Even one 2.13 MiB expert needs at least 0.568 ms to transfer. The
-hybrid placements instead compute CPU-resident experts on the CPU.
+hybrid placements instead compute CPU-resident experts on the CPU
+during single-token decode. **Correction from the [split experiment](../moe-split-v1/):**
+for batches of 32 or more, b8057 can upload selected host experts and
+compute on the GPU during prompt processing.
 
 ## Would a GPU expert cache help?
 

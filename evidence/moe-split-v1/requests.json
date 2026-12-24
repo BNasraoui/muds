@@ -1,0 +1,8 @@
+[
+  {"task":"schedule","prompt":"Travel notes: A bus leaves at 09:42 and arrives at the harbor at 10:17. The ferry departs at 10:35. Passengers must check in 12 minutes before departure. How many minutes do I have between getting off the bus and the check-in deadline? Answer in one sentence.","cap":64},
+  {"task":"rewrite","prompt":"Rewrite this as a friendly, concise note to residents. Keep the times, dates and phone number intact: Maintenance on the north entrance will be conducted from 08:30 to 15:00 on 7 April. Residents are requested to enter via the courtyard. If assistance is needed, contact the desk at 555-0148.","cap":112},
+  {"task":"code","prompt":"Write one Python function runs(s) that turns a string into a list of pairs (character, consecutive count). For instance, runs('aaaba') should return [('a', 3), ('b', 1), ('a', 1)]. No imports, explanations or examples.","cap":144},
+  {"task":"german","prompt":"Translate the following into natural German, with no introductory text: Even though the rain had stopped, the children kept their boots on because the path to the old mill was still muddy.","cap":80},
+  {"task":"table","prompt":"Here are some readings in CSV format:\nstation,day,mm\nElm,Mon,4\nBay,Mon,1\nElm,Tue,0\nBay,Tue,6\nFir,Mon,3\nFir,Tue,2\nReturn a single JSON object mapping each station name to its total rainfall. Use integers. No code fences.","cap":64},
+  {"task":"science","prompt":"Why do two eyes help you judge distance? Explain it to a ten-year-old in three short sentences and include a simple experiment they can try with a pencil.","cap":120}
+]
