@@ -350,12 +350,15 @@ int main(int argc,char **argv) try {
         int64_t draft_ns=0,verify_ns=0;
 #endif
         if (trace) for (auto &layer:routes) layer.clear();
+#ifdef MICRO_PAGES
+        pages_prompt(n);
+#endif
         auto prefill=Clock::now();
         Tokens ids{predict(input.data(),n)};
 #ifdef MICRO_SPLIT
         split_finish_prompt();
 #ifdef MICRO_PAGES
-        pages_check((n+127)/128);
+        pages_check(0);
 #endif
         auto prompt_counts=split_counts();
         gate_begin(gate,tail_kernel,dense,audit,cta);

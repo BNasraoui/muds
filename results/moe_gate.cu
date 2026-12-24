@@ -318,7 +318,7 @@ void graph_add(const GateCounts &delta) {
 #ifdef MICRO_PAGES
 namespace {
 __constant__ int page_slots[22*128];
-int route_count=0;
+PageRoutes routes;
 bool remap=false;
 __global__ void translate_ids(int *ids,int layer,int n) {
     int t=blockIdx.x*128+threadIdx.x;
@@ -332,9 +332,11 @@ void pages_start(const int *slots) {
     check(cudaMemcpyToSymbol(page_slots,slots,sizeof(page_slots)));
     remap=true;
 }
+void pages_prompt(int tokens) {
+    routes.prompt(tokens);
+}
 void pages_check(int steps) {
-    require(!remap || route_count==48*steps,"unexpected routed page coverage");
-    route_count=0;
+    require(!remap || routes.finish_decode(steps),"unexpected routed page coverage");
 }
 #endif
 
@@ -350,9 +352,9 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
         const char *name;
         check(cudaFuncGetName(&name,fn));
         if (!strcmp(name,"_Z13topk_moe_cudaILi128ELb0EEvPKfPfPiS2_iiff15topk_moe_config")) {
-            int layer=route_count++%48;
             int n=arg<int>(args[4]);
-            require(n>=1 && n<=128 && arg<int>(args[5])==8,"unexpected top-k layout");
+            int layer=routes.take(n);
+            require(layer>=0 && arg<int>(args[5])==8,"unexpected top-k layout");
             check(launch(fn,grid,block,args,sm,stream));
             if (layer>=26) {
                 translate_ids<<<(n+15)/16,128,0,stream>>>(arg<int *>(args[2]),layer,n);

@@ -8,7 +8,27 @@ struct GateCounts {
 void gate_begin(int mode,int tail,int dense,bool audit,int cta=0);
 GateCounts gate_end(int steps);
 #ifdef MICRO_PAGES
+// b8057 requests logits for the last prompt position only. Microbatches
+// with no output rows end after layer 46's experts and layer 47's KV.
+struct PageRoutes {
+    int left=0,layer=0,steps=0;
+    void prompt(int n) { left=n; layer=steps=0; }
+    int take(int rows) {
+        int width=left>128?128:left;
+        if (rows!=(left && layer<47?width:1)) return -1;
+        int current=layer++;
+        if (layer==(left>128?47:48)) {
+            layer=0;
+            if (left) left-=width;
+            else steps++;
+        }
+        return current;
+    }
+    bool finish_decode(int n) const { return !left && !layer && steps==n; }
+    bool finish_prompt() const { return finish_decode(0); }
+};
 void pages_start(const int *slots);
+void pages_prompt(int tokens);
 void pages_check(int steps);
 #endif
 #ifdef MICRO_GRAPH

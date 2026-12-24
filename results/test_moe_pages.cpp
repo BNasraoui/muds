@@ -1,9 +1,30 @@
 #include "moe_pages.h"
+#define MICRO_PAGES
+#include "moe_gate.h"
 #include <array>
 #include <cassert>
 #include <cstdio>
 
 int main() {
+    PageRoutes routes;
+    for (int n:{31,32,128,129,135,136,256,257,2047}) {
+        routes.prompt(n);
+        for (int left=n;left>0;left-=128) {
+            for (int l=0;l<47;l++) {
+                assert(routes.take(0)==-1);
+                assert(routes.take(std::min(left,128))==l);
+            }
+            if (left<=128) {
+                assert(!routes.finish_prompt());
+                assert(routes.take(1)==47);
+            }
+        }
+        assert(routes.finish_prompt());
+        for (int i=0;i<96;i++) assert(routes.take(1)==i%48);
+        assert(!routes.finish_decode(1));
+        assert(routes.finish_decode(2));
+    }
+    puts("9 prompt lengths preserve page routes across microbatches");
     std::array<size_t,3> offsets{137216,100663296,203415552};
     for (int n:{0,1,4,5,8,11,16,32}) {
         std::array<bool,128> cold{};
