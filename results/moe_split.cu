@@ -153,7 +153,7 @@ struct SplitGPU {
     unsigned char *down=nullptr,*upload=nullptr;
     DownBatch *inputs,*jobs;
     cudaStream_t down_transfer;
-    cudaEvent_t down_ready;
+    cudaEvent_t down_ready,pairs_ready;
 };
 
 static size_t down_offset(int layer) {
@@ -165,6 +165,7 @@ SplitGPU *split_create(int slots,bool down) {
     auto *g=new SplitGPU;
     check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
     check(cudaStreamCreateWithFlags(&g->transfer,cudaStreamNonBlocking));
+    check(cudaEventCreateWithFlags(&g->pairs_ready,cudaEventDisableTiming));
     check(cudaMalloc(&g->weights,size_t(slots)*768*8*sizeof(Weight)));
     check(cudaMallocHost(&g->host,sizeof(SplitBatch)));
     check(cudaMalloc(&g->device,sizeof(SplitBatch)));
@@ -199,8 +200,8 @@ void split_wait(SplitGPU *g) {
     check(cudaStreamSynchronize(g->transfer));
 }
 
-// One pinned staging area. Transfer a bank's predictions while the following
-// layers run. The decoder cannot address these slots until split_wait.
+// A single staging area, protected until its previous upload finishes.
+// Prompt consumers can depend on the event without stalling CPU misses.
 void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count) {
     if (count<=0 || count>8) std::abort();
     if (!g->pack) check(cudaMallocHost(&g->pack,8*768*8*sizeof(Weight)));
@@ -208,6 +209,7 @@ void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count)
     for (int i=0;i<count;i++) pack(g->pack+i*768*8,matrices[i]);
     check(cudaMemcpyAsync(g->weights+first*768*8,g->pack,count*768*8*sizeof(Weight),
                           cudaMemcpyHostToDevice,g->transfer));
+    check(cudaEventRecord(g->pairs_ready,g->transfer));
 }
 
 SplitBatch *split_batch(SplitGPU *g) { return g->host; }
@@ -246,9 +248,10 @@ void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
     check(cudaMemcpyAsync(g->staging,g->result,jobs*2048*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
 }
 
-void split_start(SplitGPU *g,int tokens,int jobs) {
+void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
     check(cudaMemcpyAsync(g->device,g->host,offsetof(SplitBatch,input)+tokens*sizeof(g->host->input[0]),
                           cudaMemcpyHostToDevice,g->stream));
+    if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->pairs_ready,0));
     project<<<dim3(48,jobs),128,0,g->stream>>>(g->weights,g->device,g->result);
     check(cudaGetLastError());
     check(cudaMemcpyAsync(g->staging,g->result,jobs*768*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
@@ -282,6 +285,7 @@ void split_destroy(SplitGPU *g) {
         check(cudaFreeHost(g->upload));
     }
     if (g->pack) check(cudaFreeHost(g->pack));
+    check(cudaEventDestroy(g->pairs_ready));
     check(cudaStreamDestroy(g->transfer));
     check(cudaStreamDestroy(g->stream));
     check(cudaFree(g->weights));

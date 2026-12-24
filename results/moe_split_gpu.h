@@ -21,7 +21,7 @@ void split_upload(SplitGPU *,int slot,const void *matrix);
 void split_prefetch(SplitGPU *,int first,const void *const *matrices,int count);
 void split_wait(SplitGPU *);
 SplitBatch *split_batch(SplitGPU *);
-void split_start(SplitGPU *,int tokens,int jobs);
+void split_start(SplitGPU *,int tokens,int jobs,bool wait_upload=false);
 const float *split_finish(SplitGPU *);
 int split_argmax(SplitGPU *,const float *logits,int n);
 void split_destroy(SplitGPU *);

@@ -45,3 +45,28 @@ pub fn prefetch(freq: [u32], mut picks: [u32]) -> u32 {
     }
     picks.len().to_u32()
 }
+
+// One proposal per bank, using observations through the current step.
+// 0=cold, 1=fixed, 2=replaceable. A decode observation has weight six.
+// Encode (victim, entrant) in 1..16384, reserving zero for no change.
+@export("micro_refresh")
+@overflow(wrap)
+pub fn refresh(freq: [u32], residency: [u32]) -> u32 {
+    if freq.len() != 128 || residency.len() != 128 { return 0 }
+    let low: u32 = 4294967295
+    let high: u32 = 0
+    let victim: u32 = 0
+    let entrant: u32 = 0
+    for i in 0..freq.len() {
+        if residency[i] == 0 && freq[i] > high {
+            high = freq[i]
+            entrant = i.to_u32()
+        }
+        if residency[i] == 2 && freq[i] < low {
+            low = freq[i]
+            victim = i.to_u32()
+        }
+    }
+    if high <= low || high - low < 6 { return 0 }
+    1 + victim * 128 + entrant
+}

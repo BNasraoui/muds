@@ -24,6 +24,18 @@ int main() {
     freq[0]=3; freq[1]=4; freq[2]=17;
     assert(micro_prefetch(freq.data(),freq.size(),next.data(),4)==4);
     assert(next[0]==2 && next[1]==127 && next[2]==4 && next[3]==6);
+    // Only request-local slots are replaceable. The weakest such
+    // slot must trail a cold expert by at least one decode observation.
+    std::array<uint32_t,128> residency{};
+    residency[0]=1; residency[4]=2; residency[6]=2; residency[2]=1;
+    assert(micro_refresh(freq.data(),128,residency.data(),128)==0);
+    freq[127]=13;
+    assert(micro_refresh(freq.data(),128,residency.data(),128)==1+4*128+127);
+    freq[4]=16;
+    assert(micro_refresh(freq.data(),128,residency.data(),128)==1+6*128+127);
+    residency[6]=1;
+    assert(micro_refresh(freq.data(),128,residency.data(),128)==0);
+    assert(micro_refresh(freq.data(),127,residency.data(),128)==0);
     assert(blood_last_trap_code()==0);
     puts("2048 dispatch choices and prompt predictions passed");
 }

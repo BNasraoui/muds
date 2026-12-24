@@ -153,6 +153,7 @@ def main(evaluate=compare,description=__doc__):
         for k in ("policy","challenger"):
             saved[k].setdefault("gate",0)
             saved[k].setdefault("tail",0)
+            saved[k].setdefault("reuse",0)
         if result!=saved:
             raise ValueError("Saved recommendation does not match replay")
     print("selected",result["policy"],"credited gain",result["gain"])

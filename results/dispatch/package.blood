@@ -2,5 +2,5 @@ Package {
     name: "dispatch"
     src: "."
     entry: "dispatch.schedule"
-    ffi: Ffi { symbols: ["micro_dispatch", "micro_prefetch"] }
+    ffi: Ffi { symbols: ["micro_dispatch", "micro_prefetch", "micro_refresh"] }
 }

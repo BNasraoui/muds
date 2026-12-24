@@ -1,0 +1,8 @@
+[
+  {"task":"cafe","prompt":"A cafe sold 14 muffins at $3 each and 8 sandwiches at $7 each. The ingredients cost $29. What was the profit before other expenses? Answer in one sentence and include the calculation.","cap":100},
+  {"task":"gardens","prompt":"Draft a short announcement inviting neighbors to a seed exchange on March 22 at 3 pm in the library courtyard. Mention that first-time gardeners are welcome, and that nobody needs to bring seeds. Keep it to about 60 words.","cap":155},
+  {"task":"streak","prompt":"Write a Python function longest_run(xs) that returns the length of the longest run of equal consecutive numbers in a list, returning zero for an empty list. Give only the code.","cap":192},
+  {"task":"portuguese","prompt":"Translate into Brazilian Portuguese, without commentary: The train arrives in ten minutes. If we hurry, we can buy two coffees and find a window seat before the doors close.","cap":108},
+  {"task":"frost","prompt":"Explain to a child in three short sentences how frost can appear on the lawn even when it hasn't rained overnight.","cap":110},
+  {"task":"deliveries","prompt":"A van leaves at 08:45 and drives for 35 minutes, stops for 15 minutes, then drives for 50 minutes. List its first arrival, second departure, and final arrival in 24-hour time. Use a short bullet list with labels.","cap":135}
+]

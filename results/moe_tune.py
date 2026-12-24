@@ -28,6 +28,7 @@ class Policy:
     gpu_greedy:bool=False
     gate:int=0
     tail:int=0
+    reuse:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -99,7 +100,9 @@ def neighbors(p,logical,physical):
     placement.append(replace(p,gpu_greedy=not p.gpu_greedy))
     placement.extend(replace(p,gate=k) for k in (0,1,2))
     placement.extend(replace(p,tail=k) for k in (0,1,2))
-    return list(dict.fromkeys(teams+work+placement))
+    if p.down=="overlap" and p.gpu_greedy:
+        placement.extend(replace(p,reuse=k) for k in range(4))
+    return list(dict.fromkeys(q for q in teams+work+placement if not q.reuse or q.down=="overlap" and q.gpu_greedy))
 
 
 def choose(current,times,bad):
@@ -135,11 +138,27 @@ def greedy_coverage(policy,row,audit):
         raise ValueError("Incomplete or unexpected GPU greedy work")
 
 
+def reuse_coverage(policy,row):
+    early=row.get("early_hits",0)
+    pairs=row.get("pair_changes",0)
+    downs=row.get("down_changes",0)
+    steps=len(row["ids"])-1
+    if (row.get("reuse",0)!=policy.reuse or min(early,pairs,downs)<0 or early%2
+            or pairs+downs>(8*steps if policy.reuse&2 else 0)
+            or pairs>steps*row["uploads"] or downs>steps*row["down_uploads"]):
+        raise ValueError("Unexpected request-local replacements")
+    uploads=row["uploads"] if policy.reuse&1 else 0
+    if not 6*uploads<=early<=min(2*row["input"]*uploads,row["split_hot"]-row["decode_hot"]):
+        raise ValueError("Incorrect prompt-local GPU work")
+
+
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
     expected.pop("gate")
     expected.pop("tail")
+    expected.pop("reuse")
+    reuse_coverage(policy,row)
     gate_coverage(policy,row,audit)
     greedy_coverage(policy,row,audit)
     if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
@@ -180,6 +199,8 @@ def search(rows,device,dev,refs,decision):
         groups.append(("gate",))
     if not rows or "tail" in rows[0]:
         groups.append(("tail",))
+    if not rows or "reuse" in rows[0]:
+        groups.append(("reuse",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
@@ -204,6 +225,7 @@ def environment(policy,device):
                 MOE_THREADS=str(policy.threads),MOE_TILE=str(policy.tile),MOE_CORES=settings["cores"],
                 **({"MOE_GATE":str(policy.gate)} if policy.gate else {}),
                 **({"MOE_TAIL":str(policy.tail)} if policy.tail else {}),
+                **({"MOE_REUSE":str(policy.reuse)} if policy.reuse else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -313,6 +335,8 @@ def launch(folder,prompt,cap):
     if (type(p.pin) is not bool or type(p.gpu_greedy) is not bool
             or type(p.gate) is not int or p.gate not in (0,1,2)
             or type(p.tail) is not int or p.tail not in (0,1,2)
+            or type(p.reuse) is not int or p.reuse not in range(4)
+            or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
@@ -354,6 +378,7 @@ def main():
             saved[k].setdefault("gpu_greedy",False)
             saved[k].setdefault("gate",0)
             saved[k].setdefault("tail",0)
+            saved[k].setdefault("reuse",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])

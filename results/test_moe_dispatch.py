@@ -1,9 +1,24 @@
 import unittest
 
 import moe_dispatch as dispatch
+import moe_tune as tune
 
 
 class Dispatch(unittest.TestCase):
+    def test_request_slot_refresh_accounts_for_uploads_and_prefill_work(self):
+        policy=tune.replace(tune.BASE,gpu_greedy=True,gate=2,tail=2,reuse=3)
+        self.assertIn(policy,tune.neighbors(tune.replace(policy,reuse=0),8,4))
+        row={"reuse":3,"ids":[1,2,151645],"input":41,"early_hits":900,
+             "uploads":104,"down_uploads":78,"split_hot":2000,"decode_hot":100,
+             "pair_changes":8,"down_changes":8}
+        tune.reuse_coverage(policy,row)
+        for mistake in ({"early_hits":623},{"early_hits":1902},{"pair_changes":9},
+                        {"down_changes":-1},{"reuse":0},{"uploads":0}):
+            with self.assertRaises(ValueError):
+                tune.reuse_coverage(policy,{**row,**mistake})
+        with self.assertRaises(ValueError):
+            tune.reuse_coverage(tune.replace(policy,reuse=1),dict(row,reuse=1))
+
     def test_transfer_freezes_best_prefetch_and_its_matched_control(self):
         values=[5,4,3,2,9,7,8]
         rows=[{"interval_ns":n} for n in values for _ in range(6)]

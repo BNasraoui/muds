@@ -112,6 +112,7 @@ int main(int argc,char **argv) try {
     int balance=setting("MOE_BALANCE",0,2);
     int gate_mode=setting("MOE_GATE",0,2);
     int tail_mode=setting("MOE_TAIL",0,2);
+    int reuse_mode=setting("MOE_REUSE",0,3);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -273,7 +274,8 @@ int main(int argc,char **argv) try {
             last_cores=pin;
         }
         split_execution(rows,discount,timeline);
-        split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0);
+        int reuse=req.value("reuse",reuse_mode);
+        split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0,reuse);
         int proposed=0,rounds=0,accepted=0,verified=0;
         int64_t draft_ns=0,verify_ns=0;
 #endif
@@ -377,6 +379,10 @@ int main(int argc,char **argv) try {
             row["tail"]=tail_kernel;
             row["tail_launches"]=tail.tail_launches;
             row["tail_checked"]=tail.tail_checked;
+            row["reuse"]=reuse;
+            row["early_hits"]=prompt_counts.early_hits;
+            row["pair_changes"]=stats.pair_changes;
+            row["down_changes"]=stats.down_changes;
             row["workers"]=stats.workers;
             row["prompt_workers"]=prompt_counts.workers;
             row["threads"]=team;

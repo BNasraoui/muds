@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests six groups of changes. Each group starts from the
+process tests up to seven groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -277,6 +277,8 @@ requests in forward and reverse policy order.
    Pascal GPU expert kernels described below.
 6. `MOE_TAIL` (unset, 1, 2): compare stock CUDA with 32 or 16
    lanes per GPU down row.
+7. `MOE_REUSE` (unset, 1, 2, 3): use prompt-selected pairs immediately,
+   replace slots during decode, or both. Requires GPU greedy and overlap.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -370,6 +372,19 @@ python3 results/moe_tail.py measure out/my-tail
 python3 results/moe_tail.py check out/my-tail
 python3 results/moe_tune.py run out/my-tail
 ```
+
+### Request-local expert reuse
+
+`MOE_REUSE=1` starts the prompt's gate/up uploads ahead of the first
+projection. A CUDA event gates the hot rows while CPU workers handle
+the misses. `MOE_REUSE=2` uses a worker during the last 22 GPU layers
+to replace up to eight request-local entries per step. Mode 3 combines
+them. Omit the variable for the control; JSON `reuse` also accepts 0.
+Scores use only the first eligible prompt chunk and the current request's
+completed routing decisions. The worker joins before the next token,
+including the stop token. No weights from a previous request enter its
+dynamic slot map. Compare with `python3 results/moe_reuse.py measure
+out/my-reuse` or replay using `check` instead of `measure`.
 
 ## Reproduce
 

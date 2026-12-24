@@ -9,6 +9,7 @@ struct SplitCounts {
     int paired,quads,singles,zero_tiles[4];
     int pruned_rows;
     int workers,graphs;
+    int early_hits,pair_changes,down_changes;
     int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
@@ -18,7 +19,7 @@ int split_token();
 void split_step();
 void split_decoded();
 void split_sampled();
-void split_request(int minimum,bool predict,const std::string &down,int cpu,bool neurons);
+void split_request(int minimum,bool predict,const std::string &down,int cpu,bool neurons,int reuse);
 void split_drafting(bool enabled);
 SplitCounts split_draft_counts();
 void split_finish_prompt();

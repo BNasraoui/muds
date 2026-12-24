@@ -12,6 +12,7 @@
 #include <cstring>
 #include <dlfcn.h>
 #include <fstream>
+#include <future>
 #include <unordered_map>
 
 // Exported by b8057, not part of libllama's stable C API.
@@ -29,6 +30,7 @@ std::unordered_map<const void *,Bank> banks;
 struct Forecast {
     Slots slot;
     bool issued;
+    std::array<uint32_t,128> scores;
 };
 std::array<Forecast,26> forecasts;
 const ggml_tensor *sources[26][2];
@@ -40,6 +42,8 @@ std::array<DownBank,26> down_banks;
 std::unordered_map<const void *,int> down_layers;
 bool down_enabled=false,down_predict=false,overlap=false;
 bool reserve=false,predict=false,generating=false;
+bool early=false,refresh=false,tail_ready=false;
+std::future<void> updates;
 int minimum=0;
 int cpu_q3=0;
 int tile_rows=16,lead_discount=0;
@@ -69,7 +73,7 @@ SplitCounts counts{};
 SplitCounts draft_counts{};
 bool calibrate=false,drafting=false;
 NeuronMask masks[26][128];
-ggml_tensor custom;
+ggml_tensor custom,prepare;
 
 void forecast(int layer,const ggml_tensor *ids) {
     auto &f=forecasts[layer];
@@ -85,6 +89,7 @@ void forecast(int layer,const ggml_tensor *ids) {
             ++freq[id];
         }
     }
+    if (refresh) std::copy_n(freq,128,f.scores.begin());
     if (down_predict) {
         auto &bank=down_banks[layer];
         uint32_t scores[128]{};
@@ -116,6 +121,64 @@ void forecast(int layer,const ggml_tensor *ids) {
     counts.uploads+=n;
 }
 
+void prepare_prompt(ggml_tensor *dst,int thread,int,void *) {
+    if (!thread) forecast(banks.at(dst->src[0]->data).layer,dst->src[2]);
+}
+
+// Called after all 26 CPU graphs return. Only request-local weights
+// can change. The independent CUDA tail does not use these slots.
+void refresh_slots() {
+    struct Change { int layer,old_id,new_id; bool down; uint32_t gain; };
+    std::array<Change,52> options;
+    int n=0;
+    for (int l=0;l<26;l++) {
+        auto &f=forecasts[l];
+        if (!f.issued) continue;
+        const auto &fixed=banks.at(sources[l][0]->data).slots;
+        for (bool down:{false,true}) {
+            uint32_t state[128];
+            for (int id=0;id<128;id++) {
+                int s=down_banks[l].active[id];
+                state[id]=down?(s<0?0:s<3?1:2):(fixed[id]>=0?1:f.slot[id]>=0?2:0);
+            }
+            int pair=int(micro_refresh(f.scores.data(),128,state,128))-1;
+            if (blood_last_trap_code() || pair>=128*128) std::abort();
+            if (pair<0) continue;
+            int a=pair/128,b=pair%128;
+            if (state[a]!=2 || state[b]) std::abort();
+            options[n++]={l,a,b,down,f.scores[b]-f.scores[a]};
+        }
+    }
+    // Cap PCIe traffic at eight replacements per step. Stable ties
+    // follow layer order and prefer a gate/up pair to a down matrix.
+    std::stable_sort(options.begin(),options.begin()+n,[](auto a,auto b){return a.gain>b.gain;});
+    for (int i=0;i<std::min(n,8);i++) {
+        auto [l,a,b,down,gain]=options[i];
+        if (down) {
+            auto &bank=down_banks[l];
+            auto w=bank.weight;
+            const void *matrix=static_cast<const char *>(w->data)+b*w->nb[2];
+            down_upload(gpu,l,bank.active[a],&matrix,1,true);
+            std::swap(bank.active[a],bank.active[b]);
+            counts.down_changes++;
+        } else {
+            auto &f=forecasts[l];
+            const void *matrices[2];
+            for (int j=0;j<2;j++) {
+                auto w=sources[l][j];
+                matrices[j]=static_cast<const char *>(w->data)+b*w->nb[2];
+            }
+            split_prefetch(gpu,f.slot[a],matrices,2);
+            std::swap(f.slot[a],f.slot[b]);
+            counts.pair_changes++;
+        }
+    }
+    if (n) {
+        split_wait(gpu);
+        down_wait(gpu);
+    }
+}
+
 // Both projections use the same eight IDs and activation. Submit one list
 // of up/gate jobs, do cold rows in parallel, then scatter in router order.
 void pair_project(ggml_tensor *a,int thread,int threads,void *) {
@@ -129,6 +192,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
     for (int j=0;j<8;j++) {
         int id=ids[j];
         if (id<0 || id>=128) std::abort();
+        if (refresh && !thread) forecasts[first.layer].scores[id]+=6;
         slot[0][j]=first.slots[id];
         slot[1][j]=second.slots[id];
         int base=predict?forecasts[first.layer].slot[id]:-1;
@@ -216,9 +280,17 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
         for (int i=0;i<8;i++) {
             int id=reinterpret_cast<const int32_t *>(index)[i],j=8*t+i;
             if (id<0 || id>=128) std::abort();
-            if (slots[id]>=0) {
+            int slot=slots[id];
+            if (early && slot<0) {
+                int base=forecasts[bank.layer].slot[id];
+                if (base>=0) {
+                    slot=base+bank.part;
+                    if (!thread) counts.early_hits++;
+                }
+            }
+            if (slot>=0) {
                 if (!thread) {
-                    batch->jobs[hot]={slots[id],t};
+                    batch->jobs[hot]={slot,t};
                     scatter[hot++]=j;
                 }
             } else {
@@ -227,7 +299,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
             }
         }
     }
-    if (hot) split_start(gpu,n,hot);
+    if (hot) split_start(gpu,n,hot,early);
     auto *out=static_cast<float *>(dst->data);
     auto *w=static_cast<const char *>(weight->data);
     // Share each CPU weight tile across all tokens routed to that expert.
@@ -272,7 +344,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     counts.workers=threads;
     counts.hot+=hot;
     counts.launches+=hot!=0;
-    if (predict && !generating && bank.part==0) forecast(bank.layer,ids);
+    if (predict && !early && !generating && bank.part==0) forecast(bank.layer,ids);
 }
 
 // Down jobs each have their own activation. Group misses by expert to
@@ -336,6 +408,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
     counts.down_launches+=hot!=0;
     counts.down_hot+=hot;
     counts.down_total+=8*n;
+    if (refresh && generating && layer==25) tail_ready=true;
 }
 
 // Count aligned groups of exact zeros in the already quantized down input.
@@ -470,6 +543,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     auto *ctx=ggml_init({8192,nullptr,true});
     down_op=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,down_project,GGML_N_TASKS_MAX,nullptr);
     custom=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,project,GGML_N_TASKS_MAX,nullptr);
+    prepare=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,prepare_prompt,1,nullptr);
     checker=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,verify,1,nullptr);
     paired=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,pair_project,GGML_N_TASKS_MAX,nullptr);
     ggml_free(ctx);
@@ -489,6 +563,9 @@ void split_greedy(int vocab) {
 }
 
 int split_token() {
+    // Join even on EOS: charge the final speculative upload and do not
+    // allow a subsequent request to race with the previous one.
+    if (updates.valid()) updates.get();
     if (selected<0) throw std::runtime_error("Missing CUDA greedy result");
     int token=selected;
     selected=-1;
@@ -524,7 +601,11 @@ void split_step() {
 void split_decoded() { counts.tail_ns+=tick(); }
 void split_sampled() { counts.sample_ns+=tick(); }
 
-void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons) {
+void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
+    if (reuse<0 || reuse>3 || (reuse && (!preload || down!="overlap" || neurons || !vocab_size)))
+        throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
+    early=reuse&1;
+    refresh=reuse&2;
     if (cpu<0 || cpu>4 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
     calibrate=neurons;
@@ -553,6 +634,7 @@ void split_request(int threshold,bool preload,const std::string &down,int cpu,bo
     if (predict) for (auto &f:forecasts) {
         f.slot.fill(-1);
         f.issued=false;
+        f.scores.fill(0);
     }
 }
 
@@ -571,6 +653,7 @@ void split_drafting(bool enabled) {
 SplitCounts split_draft_counts() { return draft_counts; }
 
 void split_close() {
+    if (updates.valid()) updates.get();
     split_destroy(gpu);
     gpu=nullptr;
     banks.clear();
@@ -595,10 +678,10 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
         (step_graphs++?counts.gaps_ns:counts.first_ns)+=tick();
         counts.graphs++;
     }
-    auto *ctx=ggml_init({ggml_graph_overhead_custom(2*n,false)+1024,nullptr,true});
-    auto *view=ggml_new_graph_custom(ctx,2*n,false);
+    auto *ctx=ggml_init({ggml_graph_overhead_custom(3*n,false)+1024,nullptr,true});
+    auto *view=ggml_new_graph_custom(ctx,3*n,false);
     std::vector<ggml_tensor> ops;
-    ops.reserve(2*n);
+    ops.reserve(3*n);
     for (int i=0;i<n;i++) {
         if (!matches(*nodes[i])) {
             ggml_graph_add_node(view,nodes[i]);
@@ -620,11 +703,18 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
             add(paired).src[3]=nodes[i+1];
             if (audit && !drafting) add(checker);
             ++i;
-        } else add(custom);
+        } else {
+            if (early && !generating) add(prepare);
+            add(custom);
+        }
         if (audit && !drafting) add(checker);
     }
     auto status=original(view,plan);
     ggml_free(ctx);
+    if (tail_ready) {
+        tail_ready=false;
+        updates=std::async(std::launch::async,refresh_slots);
+    }
     if (timing && generating) counts.graphs_ns+=tick();
     return status;
 }

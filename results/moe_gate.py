@@ -60,15 +60,26 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
     if bad:
         raise ValueError(f"Output drift in {name}: no speedup credit")
     keys=("groups","down_prompt","down_decode","uploads","down_uploads","split_hot","predicted")
+    if field=="reuse":
+        keys=("down_prompt","uploads","down_uploads")
     for i,row in enumerate(rows):
         if ("timeline" in row)!=profile or any(row[k]!=rows[i%len(items)][k] for k in keys):
             raise ValueError("Unexpected instrumentation or expert schedule")
+        if field=="reuse" and len(policies)>1:
+            same=[r for r in rows[i%len(items)::len(items)] if r["reuse"]==row["reuse"]]
+            if any(r[k]!=row[k] for r in same for k in ("groups","down_decode","split_hot","early_hits",
+                                                        "pair_changes","down_changes","predicted")):
+                raise ValueError("Non-deterministic cache schedule")
     if profile:
         log=path.with_suffix(".log")
         text=log.read_text() if log.exists() else gzip.decompress(path.with_suffix(".log.gz").read_bytes()).decode()
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
         print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
+    elif audit and field=="reuse":
+        print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]
+              +r["down_prompt"]["checked"]+r["down_decode"]["checked"] for r in rows),
+              "greedy IDs",sum(r["greedy_checked"] for r in rows))
     elif audit:
         print(name,"GPU",field,"values",sum(r[field+"_checked"] for r in rows),
               "greedy IDs",sum(r["greedy_checked"] for r in rows))
@@ -83,16 +94,19 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
 
 def evaluate(folder,device,measure,tokenizer,field="gate"):
     control=CONTROL if field=="gate" else POLICIES[2]
-    policies=[replace(control,**{field:k}) for k in range(3)]
+    if field=="reuse":
+        control=replace(control,tail=2)
+    policies=[replace(control,**{field:k}) for k in range(4 if field=="reuse" else 3)]
     fresh=json.loads(CASES.with_name(f"moe_{field}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
-    run(folder,"verify",policies[1:],dev,targets,device,measure,tokenizer,field)
+    run(folder,"verify",policies[-1:] if field=="reuse" else policies[1:],dev,targets,device,measure,tokenizer,field)
     screen,_=run(folder,"screen",policies+policies[::-1],dev,targets,device,measure,tokenizer,field)
     candidate=min(policies[1:],key=lambda p:sum(screen[p]))
     print("frozen mode",getattr(candidate,field),flush=True)
-    run(folder,"kernels",policies,dev,targets,device,measure,tokenizer,field)
+    if field!="reuse":
+        run(folder,"kernels",policies,dev,targets,device,measure,tokenizer,field)
     order=[control,candidate,candidate,control]
     times,header=run(folder,"transfer",order,fresh,refs,device,measure,tokenizer,field)
     base=moe_cuda.EVIDENCE/"moe-split-v1"

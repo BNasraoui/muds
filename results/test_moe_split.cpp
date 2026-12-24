@@ -105,6 +105,10 @@ int main() {
     size_t compared=0;
     for (int n:{1,7,35,128}) {
         auto *batch=split_batch(gpu);
+        const void *latest[]={weights.data(),weights.data()+768*880,weights.data()+2*768*880};
+        const void *old[]={latest[2],latest[0],latest[1]};
+        split_prefetch(gpu,0,old,3);
+        split_prefetch(gpu,0,latest,3);
         float x[2048];
         for (int i=0;i<n;i++) {
             for (float &v:x) v=i?float(int(rng()%2048)-1024)/4096:0;
@@ -112,7 +116,7 @@ int main() {
             quant(x,batch->input[i],2048);
         }
         for (int j=0;j<n*8;j++) batch->jobs[j]={int(rng()%3),j/8};
-        split_start(gpu,n,8*n);
+        split_start(gpu,n,8*n,true);
         auto *out=split_finish(gpu);
         for (int j=0;j<n*8;j++) for (int r=0;r<768;r++) {
             float ref;
