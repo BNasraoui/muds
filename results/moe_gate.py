@@ -127,6 +127,12 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
             raise ValueError("Expected four-way CPU projection groups")
         field="cpu_q3"
         modes=(4,5)
+    if field=="bias":
+        control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
+        if control.cpu_q3!=5:
+            raise ValueError("Expected offset-binary baseline")
+        field="cpu_q3"
+        modes=(5,7,8,9)
     if field=="trio":
         control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
         policies=[replace(control,cpu_q3=q3,cpu_q4=q4) for q3,q4 in ((5,4),(6,4),(6,5),(5,5))]

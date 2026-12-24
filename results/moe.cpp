@@ -106,7 +106,7 @@ int main(int argc,char **argv) try {
     const char *policy=std::getenv("MOE_DISPATCH");
     int dispatch=policy?number(policy,8):0;
     const char *q3=std::getenv("MOE_CPU_Q3");
-    int cpu=q3?number(q3,6):0;
+    int cpu=q3?number(q3,9):0;
     auto setting=[](const char *key,int fallback,int maximum) {
         const char *s=std::getenv(key);
         return s?number(s,maximum):fallback;
@@ -524,6 +524,8 @@ int main(int argc,char **argv) try {
                 row["quads"]=prompt_counts.quads;
                 row["triples"]=prompt_counts.triples;
                 row["offset_jobs"]=prompt_counts.offset_jobs;
+                row["bias_prompt"]=prompt_counts.bias_jobs;
+                row["bias_decode"]=stats.bias_jobs;
                 row["singles"]=stats.singles;
                 for (int i=0;i<4;i++) row["zero_tiles"].push_back(prompt_counts.zero_tiles[i]+stats.zero_tiles[i]);
             }

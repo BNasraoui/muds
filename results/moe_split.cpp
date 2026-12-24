@@ -3,6 +3,7 @@
 #include "moe_split.h"
 #include "moe_split_gpu.h"
 #include "moe_q3.h"
+#include "moe_bias.h"
 #include "moe_q4.h"
 #include "moe_merge.h"
 #ifdef MICRO_GRAPH
@@ -264,6 +265,12 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
         }
         if (cpu_q3>=2) counts.singles+=16-jobs;
     }
+    bool use_bias=cpu_q3==7 || cpu_q3==9;
+    BiasInput packed;
+    if (use_bias) {
+        packed.pack(q);
+        if (!thread) counts.bias_jobs+=16-jobs;
+    }
     auto dot=ggml_get_type_traits_cpu(GGML_TYPE_Q3_K)->vec_dot;
     for (int p=0;p<2;p++) {
         auto *w=dst[p]->src[0];
@@ -280,6 +287,8 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
                     out[keep^1]=0.0f;
                     q3_row<1>(matrix+880*keep,q,out+keep);
                 }
+            } else if (use_bias) {
+                for (int r=begin;r<end;r++) bias_row<1>(matrix+880*r,&packed,out+r);
             } else if (cpu_q3>=2) {
                 for (int r=begin;r<end;r++) q3_row<1>(matrix+880*r,q,out+r);
             } else {
@@ -334,9 +343,13 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
         }
     }
     if (hot) split_start(gpu,n,hot,early);
-    // GPU jobs and single-input tails need the original signed bytes.
+    // GPU jobs always use the original signed bytes.
     alignas(32) static thread_local unsigned char shifted[128][8*292];
-    if (cpu_q3>=5) for (int t=0;t<n;t++) q3_offset(q[t],shifted[t]);
+    static thread_local BiasInput packed[128];
+    bool use_bias=cpu_q3>=8;
+    if (use_bias) {
+        for (int t=0;t<n;t++) packed[t].pack(q[t]);
+    } else if (cpu_q3>=5) for (int t=0;t<n;t++) q3_offset(q[t],shifted[t]);
     auto *out=static_cast<float *>(dst->data);
     auto *w=static_cast<const char *>(weight->data);
     // Share each CPU weight tile across all tokens routed to that expert.
@@ -369,7 +382,12 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                             q3_row<4,offset>(tile+r*880,inputs[j/8],out+j*768+base+r,inputs[k/8],out+k*768+base+r,
                                             inputs[l/8],out+l*768+base+r,inputs[m/8],out+m*768+base+r);
                     };
-                    if (cpu_q3>=5) {
+                    if (use_bias) {
+                        if (!base) counts.bias_jobs+=4;
+                        for (int r=0;r<tile_rows;r++)
+                            bias_row<4>(tile+r*880,packed+j/8,out+j*768+base+r,packed+k/8,out+k*768+base+r,
+                                        packed+l/8,out+l*768+base+r,packed+m/8,out+m*768+base+r);
+                    } else if (cpu_q3>=5) {
                         if (!base) counts.offset_jobs+=4;
                         group.template operator()<true>(shifted);
                     } else group.template operator()<false>(q);
@@ -380,7 +398,11 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                 while (j>=0 && next[j]>=0) {
                     int k=next[j];
                     if (!base) counts.paired+=2;
-                    if (cpu_q3>=5) {
+                    if (use_bias) {
+                        if (!base) counts.bias_jobs+=2;
+                        for (int r=0;r<tile_rows;r++)
+                            bias_row<2>(tile+r*880,packed+j/8,out+j*768+base+r,packed+k/8,out+k*768+base+r);
+                    } else if (cpu_q3>=5) {
                         if (!base) counts.offset_jobs+=2;
                         for (int r=0;r<tile_rows;r++)
                             q3_row<2,true>(tile+r*880,shifted[j/8],out+j*768+base+r,shifted[k/8],out+k*768+base+r);
@@ -389,9 +411,14 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                     j=next[k];
                 }
             }
-            for (;j>=0;j=next[j])
-                for (int r=0;r<tile_rows;r++)
+            for (;j>=0;j=next[j]) {
+                if (use_bias) {
+                    if (!base) counts.bias_jobs++;
+                    for (int r=0;r<tile_rows;r++)
+                        bias_row<1>(tile+r*880,packed+j/8,out+j*768+base+r);
+                } else for (int r=0;r<tile_rows;r++)
                     dot(2048,out+j*768+base+r,0,tile+r*880,0,q[j/8],0,1);
+            }
         }
     }
     if (thread) return;
@@ -975,7 +1002,8 @@ void split_request(int threshold,bool preload,const std::string &down,int cpu,bo
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;
     refresh=reuse&2;
-    if (cpu<0 || cpu>6 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
+    if (cpu<0 || cpu>9 || (cpu && !threshold) || (cpu>=7 && neurons))
+        throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
     calibrate=neurons;
     draft_counts={};

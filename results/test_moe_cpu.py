@@ -4,6 +4,16 @@ import moe_cpu
 
 
 class CPU(unittest.TestCase):
+    def test_activation_correction_coverage_is_phase_specific(self):
+        row={"split_total":416*33,"split_hot":4100,"decode_total":416,"decode_hot":100,
+             "paired":2000,"quads":6200,"singles":316,"zero_tiles":[0]*4}
+        for mode,prompt,decode in [(7,0,316),(8,9312,0),(9,9312,316)]:
+            case=dict(row,cpu_q3=mode,bias_prompt=prompt,bias_decode=decode,offset_jobs=0 if prompt else 8200)
+            moe_cpu.coverage(case,mode,False)
+            for bad in ({"bias_prompt":prompt+1},{"bias_decode":decode+1},{"offset_jobs":1}):
+                with self.assertRaises(ValueError):
+                    moe_cpu.coverage(dict(case,**bad),mode,False)
+
     def test_triples_charge_both_gate_and_up_once(self):
         row={"cpu_q3":6,"split_total":416*33,"split_hot":4100,"decode_total":416,
              "decode_hot":100,"paired":2000,"quads":6200,"singles":316,"triples":900,

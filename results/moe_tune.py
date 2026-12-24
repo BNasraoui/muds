@@ -453,7 +453,7 @@ def launch(folder,prompt,cap):
             or not valid_cta(p)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
-            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4,5,6)
+            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in range(3,10)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
         raise ValueError("Invalid tuning policy")
     print("Using",p,flush=True,file=sys.stderr)

@@ -1,0 +1,8 @@
+[
+  {"task":"eggs","prompt":"A cook opens seven cartons of 12 eggs each, throws away five cracked eggs, then uses 36 eggs for cakes. In a single line, give the arithmetic and the number of eggs left.","cap":95},
+  {"task":"mirror","prompt":"Why does a bathroom mirror fog over when someone takes a hot shower? Explain in three plain sentences for a young reader.","cap":132},
+  {"task":"ends","prompt":"Write only a Python function ends(xs) returning a tuple of the first and last elements of a list, or None for an empty list. If there is just one element, include it twice.","cap":115},
+  {"task":"french","prompt":"Translate into French without commentary: The last ferry leaves the island at half past six. Please buy your ticket at the kiosk before walking down to the pier.","cap":102},
+  {"task":"bikes","prompt":"Write only a JSON object with keys blue, green, red in that order. Each value is the total number of bicycles of that color. Morning stock: 5 blue, 6 red, 4 green. Afternoon delivery: 2 green, 3 blue and 1 red.","cap":96},
+  {"task":"reading","prompt":"Write a welcoming announcement for a monthly book club at the town hall. Mention that new members can borrow a copy, and that tea will be provided. Use about 70 words.","cap":157}
+]

@@ -18,10 +18,12 @@ def coverage(row,mode,audit):
     quads=row.get("quads",0)
     triples=row.get("triples",0)
     if (row["cpu_q3"]!=mode or row["singles"]!=(singles if mode>=2 else 0)
-            or not 0<=quads<=(prompt if mode in (4,5,6) else 0) or quads%8
+            or not 0<=quads<=(prompt if mode in range(4,10) else 0) or quads%8
             or not 0<=triples<=(prompt-quads if mode==6 else 0) or triples%6
-            or row.get("offset_jobs",0)!=(quads+triples+row["paired"] if mode in (5,6) else 0)
-            or not 0<=row["paired"]<=(prompt-quads-triples if mode in (1,3,4,5,6) else 0) or row["paired"]%4):
+            or row.get("offset_jobs",0)!=(quads+triples+row["paired"] if mode in (5,6,7) else 0)
+            or row.get("bias_prompt",0)!=(prompt if mode in (8,9) else 0)
+            or row.get("bias_decode",0)!=(singles if mode in (7,9) else 0)
+            or not 0<=row["paired"]<=(prompt-quads-triples if mode==1 or 3<=mode<=9 else 0) or row["paired"]%4):
         raise ValueError("Unexpected AVX2 coverage")
     n=row["split_total"]//2*768 if audit and mode else 0
     a,b,c,d=row["zero_tiles"]
