@@ -89,6 +89,8 @@ Its ZIP instructions refer to the standalone handoff package.
   visible tok/s on a different six-prompt set.
 - [30B 48-layer placements](moe-partition-v1/): verified fused router
   trace, held-out memory estimates and cold expert kernel screens.
+- [30B managed expert pages](moe-map-v1/): both CPU-preference
+  placements increased external time in both orders.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
