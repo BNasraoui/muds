@@ -476,8 +476,9 @@ python3 results/moe_cta.py check out/my-cta
 With `MOE_DENSE=1` and `MOE_GATE=2`, `MOE_CTA=3` also stages
 activation words, scales and partial sums for four Q4_K attention
 output rows. Mode 4 adds the Q6_K vocabulary projection using eight
-rows per block. Both keep stock value projections. These modes can
-be screened against the pinned handoff on separate fresh prompts:
+rows per block. Both keep stock value projections. [Mode 4 won the
+paired transfer](../evidence/moe-stage-v1/) against the pinned handoff:
+32.81 → 34.92 visible tok/s. To reproduce the comparison:
 
 ```sh
 out/local/gtx-toolkit/bin/nvcc -O3 -std=c++17 -arch=sm_61 -use_fast_math \
