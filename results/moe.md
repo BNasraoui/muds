@@ -473,6 +473,20 @@ python3 results/moe_cta.py measure out/my-cta
 python3 results/moe_cta.py check out/my-cta
 ```
 
+With `MOE_DENSE=1` and `MOE_GATE=2`, `MOE_CTA=3` also stages
+activation words, scales and partial sums for four Q4_K attention
+output rows. Mode 4 adds the Q6_K vocabulary projection using eight
+rows per block. Both keep stock value projections. These modes can
+be screened against the pinned handoff on separate fresh prompts:
+
+```sh
+out/local/gtx-toolkit/bin/nvcc -O3 -std=c++17 -arch=sm_61 -use_fast_math \
+  -Iout/llama.cpp/ggml/include results/test_moe_stage.cu --cudart shared -ldl -o out/test-moe-stage
+LD_LIBRARY_PATH=out/local/gtx-toolkit/lib64 out/test-moe-stage
+python3 results/moe_stage.py measure out/my-stage
+python3 results/moe_stage.py check out/my-stage
+```
+
 ### Pascal graph diagnostic
 
 The separate `graph` build measures CUDA graph capture and replay

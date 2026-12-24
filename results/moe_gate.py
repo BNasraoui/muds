@@ -108,8 +108,15 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
         if field=="bridge" and control.merge!=2:
             raise ValueError("The full bridge trial requires a validated full merge")
         modes=(0,1,2,4) if field=="cpu_q4" else (0,1,2)
+    cases=field.removeprefix("cpu_")
+    if field=="stage":
+        control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-cta-v1/tuned.json").read_bytes())["policy"])
+        if control.cta!=0:
+            raise ValueError("Expected the original pinned handoff")
+        field="cta"
+        modes=(0,3,4)
     policies=[replace(control,**{field:k}) for k in modes]
-    fresh=json.loads(CASES.with_name(f"moe_{field.removeprefix('cpu_')}_cases.json").read_bytes())
+    fresh=json.loads(CASES.with_name(f"moe_{cases}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]

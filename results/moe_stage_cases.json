@@ -1,0 +1,8 @@
+[
+  {"task":"rail","prompt":"A train left at 8:45 a.m. and arrived at 11:20 a.m. the same day. It stopped for a total of 18 minutes along the way. How many minutes was the train moving? Give a brief calculation followed by the answer.","cap":178},
+  {"task":"seeds","prompt":"Write a friendly community garden announcement. We will exchange seeds at the tool shed on May 3 at 10 a.m. Encourage people to label each packet with its variety and planting season, and mention that newcomers can attend without bringing seeds.","cap":157},
+  {"task":"indexes","prompt":"Write only the Python code for a function positions(xs) that returns a dictionary mapping each distinct string in the input list to a list of the zero-based indices at which it occurs, in ascending order.","cap":137},
+  {"task":"portuguese","prompt":"Translate the following into Brazilian Portuguese, with no explanation: When we reached the top of the hill, the fog had lifted and we could see the fishing boats returning to the harbor.","cap":106},
+  {"task":"whistle","prompt":"Explain in four sentences why the sound of an approaching ambulance siren seems to drop in pitch as the ambulance passes you. Use the term Doppler effect and explain it for a young teenager.","cap":166},
+  {"task":"books","prompt":"Turn this reading log into a JSON array sorted by start date, earliest first. Use just two fields per entry: title and start. Use ISO dates and return only JSON. Entries: Quiet Streets, November 2, 2025; Open Doors, January 10, 2026; The Wind, September 9, 2025; Blue Skies, December 14, 2025.","cap":148}
+]

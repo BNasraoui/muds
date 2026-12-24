@@ -95,6 +95,11 @@ def compatible(saved,current,weight_mib):
         raise ValueError("Insufficient free GPU or host memory for split overlap")
 
 
+def valid_cta(p):
+    return (type(p.cta) is int and p.cta in range(5) and (not p.cta or p.dense>0)
+            and (p.cta<2 or p.gate==2) and (p.cta<3 or p.dense==1))
+
+
 def neighbors(p,logical,physical):
     counts=sorted({3,4,physical,logical,8})
     teams=[replace(p,threads=n,pin=pin) for n in counts if 2<=n<=min(logical,8)
@@ -109,11 +114,11 @@ def neighbors(p,logical,physical):
     placement.extend(replace(p,cpu_q4=k) for k in (0,1,2,4))
     placement.extend(replace(p,merge=k) for k in range(3))
     placement.extend(replace(p,bridge=k) for k in range(p.merge+1))
-    placement.extend(replace(p,cta=k) for k in range(3))
+    placement.extend(replace(p,cta=k) for k in range(5))
     if p.down=="overlap" and p.gpu_greedy:
         placement.extend(replace(p,reuse=k) for k in range(4))
     return list(dict.fromkeys(q for q in teams+work+placement if q.bridge<=q.merge and
-                              (not q.cta or q.dense and (q.cta!=2 or q.gate==2)) and
+                              valid_cta(q) and
                               (not q.reuse or q.down=="overlap" and q.gpu_greedy)))
 
 
@@ -169,9 +174,9 @@ def reuse_coverage(policy,row,elastic=0):
 
 def cta_coverage(policy,row):
     mode=policy.cta
-    if (mode not in (0,1,2) or mode and not policy.dense or mode==2 and policy.gate!=2
-            or row.get("cta",0)!=mode or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118)[mode]):
-        raise ValueError("Unexpected shared-input Q3 projection work")
+    if (not valid_cta(policy) or row.get("cta",0)!=mode
+            or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118,166,167)[mode]):
+        raise ValueError("Unexpected shared-input projection work")
 
 
 def dense_coverage(policy,row,audit):
@@ -181,8 +186,12 @@ def dense_coverage(policy,row,audit):
     qk=48*(4096+512)
     attention=qk+46*512+48*2048
     width=(0,qk,attention,attention+151936)[policy.dense]
+    launches=(0,96,190,191)[policy.dense]
+    if policy.cta>=3:
+        width+=48*2048+(151936 if policy.cta==4 else 0)
+        launches+=48+int(policy.cta==4)
     if (row.get("dense",0)!=policy.dense
-            or row.get("dense_launches",0)!=steps*(0,96,190,191)[policy.dense]
+            or row.get("dense_launches",0)!=steps*launches
             or row.get("dense_checked",0)!=(steps*width if audit else 0)):
         raise ValueError("Incomplete or unexpected dense projection work")
 
@@ -437,7 +446,7 @@ def launch(folder,prompt,cap):
             or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4)
             or type(p.merge) is not int or p.merge not in (0,1,2)
             or type(p.bridge) is not int or not 0<=p.bridge<=p.merge
-            or type(p.cta) is not int or p.cta not in (0,1,2) or p.cta and not p.dense or p.cta==2 and p.gate!=2
+            or not valid_cta(p)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)

@@ -5,6 +5,20 @@ import moe_tune as tune
 
 
 class Gate(unittest.TestCase):
+    def test_staging_output_and_vocabulary_does_not_count_value_matrices(self):
+        for mode in (3,4):
+            p=tune.replace(tune.BASE,gate=2,dense=1,cta=mode)
+            launches=144+int(mode==4)
+            width=48*(4096+512+2048)+(151936 if mode==4 else 0)
+            row={"ids":[1,2,151645],"cta":mode,"cta_launches":2*(launches+22),
+                 "dense":1,"dense_launches":2*launches,"dense_checked":2*width}
+            tune.cta_coverage(p,row)
+            tune.dense_coverage(p,row,True)
+            with self.assertRaises(ValueError):
+                tune.dense_coverage(p,dict(row,dense_checked=2*(width+46*512)),True)
+            with self.assertRaises(ValueError):
+                tune.cta_coverage(tune.replace(p,dense=2),row)
+
     def test_staged_inputs_require_exact_dense_and_gate_coverage(self):
         base=tune.replace(tune.BASE,gate=2,dense=1)
         p=tune.replace(base,cta=2)
