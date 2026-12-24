@@ -70,8 +70,9 @@ int main(int argc,char **argv) try {
     bool reserve=preload && std::string(preload)=="1";
     const char *mode_down=std::getenv("MOE_DOWN");
     std::string down=mode_down?mode_down:"off";
-    if (down!="off" && (!reserve || (down!="tiles" && down!="fixed" && down!="prompt" && down!="both")))
-        throw std::invalid_argument("MOE_DOWN requires MOE_PREFETCH=1 and tiles, fixed, prompt or both");
+    if (down!="off" && (!reserve || (down!="tiles" && down!="fixed" && down!="prompt" &&
+                                      down!="both" && down!="overlap")))
+        throw std::invalid_argument("MOE_DOWN requires MOE_PREFETCH=1 and tiles, fixed, prompt, both or overlap");
     if ((dispatch && split_decode) || (reserve && !dispatch))
         throw std::invalid_argument("Set MOE_DISPATCH=1..8 without MOE_SPLIT_DECODE to use adaptive mode");
 #endif

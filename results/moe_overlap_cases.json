@@ -1,0 +1,8 @@
+[
+  {"task":"tickets","prompt":"A museum sells 21 adult tickets at $12 each and 8 child tickets at $7 each. Two adult tickets are refunded. What is the net revenue? Include the arithmetic.","cap":96},
+  {"task":"email","prompt":"Write a short email thanking Jo for reviewing my draft and asking if she could check the updated last paragraph by Monday morning. Sound casual but polite. Sign as Kai.","cap":96},
+  {"task":"mapping","prompt":"Write only a Python function invert(d) which takes a dictionary of strings to integers and returns a dictionary of integers to sorted lists of the original keys. Avoid external imports.","cap":120},
+  {"task":"french","prompt":"Translate into French, without commentary: The last train leaves at midnight, but if we hurry we can still catch the one at eleven. Did you pack the tickets?","cap":80},
+  {"task":"mirror","prompt":"A child asks why a bathroom mirror fogs up during a hot shower but the wall next to it looks dry. Explain what's happening in three sentences.","cap":112},
+  {"task":"log","prompt":"Here are parcel updates, oldest first: BX sent; AJ sent; BX held; CT sent; CT delivered; AJ delivered; BX returned. Give the latest status of each parcel as a single JSON object in alphabetical key order. Do not use Markdown.","cap":80}
+]

@@ -147,6 +147,8 @@ groups work by expert on the CPU. `fixed` adds CUDA execution for
 three experts per layer from the static profile. `prompt` instead
 uses up to three experts selected by Blood from the first prompt
 chunk. `both` combines the fixed and prompt sets without duplicates.
+`overlap` uses the same six slots as `both` but schedules down
+uploads independently and waits on the device before using them.
 The policy applies during prefill and decode. Prompt chunks under
 eight tokens retain the stock CPU path.
 
@@ -160,11 +162,15 @@ python3 results/moe_down.py measure out/down-new audit
 python3 results/moe_down.py measure out/down-new screen
 python3 results/moe_down.py measure out/down-new transfer
 python3 results/moe_down.py measure out/down-new confirm
+python3 results/moe_down.py measure out/down-new overlap-audit
+python3 results/moe_down.py measure out/down-new overlap
 ```
 
 Use an empty directory for fresh measurements. The transfer run
 chooses the fastest GPU policy by total development wall time, then
 compares it with both CPU controls on [new prompts](moe_down_cases.json).
+The independent overlap trial compares `off`, `both`, and `overlap` on
+[another six prompts](moe_overlap_cases.json).
 See [results and validation](../evidence/moe-down-v1/).
 
 ## Reproduce

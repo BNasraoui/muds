@@ -10,6 +10,7 @@ class Down(unittest.TestCase):
         row={"input":135,"ids":[8,151645],"down":"both","down_uploads":78,
              "down_prompt":prompt,"down_decode":decode}
         moe_down.coverage(row,"both",True)
+        moe_down.coverage(dict(row,down="overlap"),"overlap",True)
         for bad in ({"total":207},{"checked":46*2048},{"launches":27},{"hot":0},
                     {"predicted":47},{"hot":130,"launches":20}):
             with self.assertRaises(ValueError):

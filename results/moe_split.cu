@@ -113,6 +113,8 @@ struct SplitGPU {
     float *result,*staging;
     unsigned char *down=nullptr,*upload=nullptr;
     DownBatch *inputs,*jobs;
+    cudaStream_t down_transfer;
+    cudaEvent_t down_ready;
 };
 
 static size_t down_offset(int layer) {
@@ -131,6 +133,8 @@ SplitGPU *split_create(int slots,bool down) {
     check(cudaMalloc(&g->result,bytes));
     check(cudaMallocHost(&g->staging,bytes));
     if (down) {
+        check(cudaStreamCreateWithFlags(&g->down_transfer,cudaStreamNonBlocking));
+        check(cudaEventCreateWithFlags(&g->down_ready,cudaEventDisableTiming));
         check(cudaMalloc(&g->down,down_offset(26)));
         check(cudaMalloc(&g->jobs,sizeof(DownBatch)));
         check(cudaMallocHost(&g->inputs,sizeof(DownBatch)));
@@ -170,19 +174,29 @@ void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count)
 SplitBatch *split_batch(SplitGPU *g) { return g->host; }
 DownBatch *down_batch(SplitGPU *g) { return g->inputs; }
 
-void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int count) {
+void down_wait(SplitGPU *g) {
+    check(cudaEventSynchronize(g->down_ready));
+}
+
+void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int count,bool overlap) {
     if (!g->down || layer<0 || layer>=26 || count<1 || count>3 ||
         first<0 || first+count>down_slots) std::abort();
     size_t bytes=2048*3*(layer<3?176:144);
-    split_wait(g);
+    // Reuse pinned storage only after its previous copy has completed.
+    // The gate/up staging buffer is independent of this one.
+    if (overlap) down_wait(g);
+    else split_wait(g);
     for (int i=0;i<count;i++) memcpy(g->upload+i*bytes,matrices[i],bytes);
+    auto stream=overlap?g->down_transfer:g->transfer;
     check(cudaMemcpyAsync(g->down+down_offset(layer)+first*bytes,g->upload,count*bytes,
-                          cudaMemcpyHostToDevice,g->transfer));
+                          cudaMemcpyHostToDevice,stream));
+    if (overlap) check(cudaEventRecord(g->down_ready,stream));
 }
 
-void down_start(SplitGPU *g,int layer,int jobs) {
+void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
     if (jobs<1 || jobs>128*down_slots || layer<0 || layer>=26) std::abort();
     check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
+    if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->down_ready,0));
     auto *w=g->down+down_offset(layer);
     dim3 grid(128,jobs);
     if (layer<3)
@@ -207,6 +221,9 @@ const float *split_finish(SplitGPU *g) {
 void split_destroy(SplitGPU *g) {
     split_wait(g);
     if (g->down) {
+        down_wait(g);
+        check(cudaEventDestroy(g->down_ready));
+        check(cudaStreamDestroy(g->down_transfer));
         check(cudaFree(g->down));
         check(cudaFree(g->jobs));
         check(cudaFreeHost(g->inputs));

@@ -20,10 +20,10 @@ def order(times):
 
 
 def coverage(row,mode,audit):
-    predicted=mode in ("prompt","both")
-    fixed=mode in ("fixed","both")
+    predicted=mode in ("prompt","both","overlap")
+    fixed=mode in ("fixed","both","overlap")
     uploads=row["down_uploads"]
-    if mode not in modes or row["down"]!=mode or not 0<=uploads<=(78 if predicted else 0):
+    if mode not in [*modes,"overlap"] or row["down"]!=mode or not 0<=uploads<=(78 if predicted else 0):
         raise ValueError("Unexpected down placement")
     prompt=row["input"]
     if prompt%128<8:
@@ -43,11 +43,12 @@ def coverage(row,mode,audit):
 
 
 def trial(folder,name,policies,items,reference,measure,tokenizer=None):
-    audit=name in ("audit","confirm")
+    audit=name in ("audit","confirm","overlap-audit")
+    server="overlap" if "overlap" in policies else "both"
     path=folder/(name+".jsonl")
     requests=[dict(item,down=mode) for mode in policies for item in items]
     if measure:
-        env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN="both",MOE_SPLIT_DECODE="0")
+        env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN=server,MOE_SPLIT_DECODE="0")
         env.pop("MOE_AUDIT",None)
         if audit:
             env["MOE_AUDIT"]="1"
@@ -55,7 +56,7 @@ def trial(folder,name,policies,items,reference,measure,tokenizer=None):
             raise ValueError("Unexpected static profile")
         moe.measure(path,"split",26,requests,env)
     h,rows=serving.read(path)
-    expected={"dispatch":1,"prefetch":True,"down":"both","placement":"split","count":26,
+    expected={"dispatch":1,"prefetch":True,"down":server,"placement":"split","count":26,
               "engine":"llama.cpp","experts":128,"active":8,"split_slots":14,
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":"NVIDIA GeForce GTX 1070"}
@@ -74,12 +75,17 @@ def trial(folder,name,policies,items,reference,measure,tokenizer=None):
             moe_dispatch.coverage(row,1,True,audit)
             coverage(row,mode,audit)
         totals.setdefault(mode,[]).extend(block)
+    if "both" in totals and "overlap" in totals:
+        keys=("down_prompt","down_decode","down_uploads","split_hot","decode_hot","groups")
+        for a,b in zip(totals["both"],totals["overlap"],strict=True):
+            if any(a[k]!=b[k] for k in keys):
+                raise ValueError("Overlap changed the scheduled work")
     print(name,"ready free MiB",h["gpu_free_ready"]/2**20)
     times={}
     for mode,group in totals.items():
         times[mode]=sum(r["interval_ns"] for r in group)
         prompt,decode=[[r[k] for r in group] for k in ("down_prompt","down_decode")]
-        if mode in ("fixed","prompt","both") and not all(sum(d["hot"] for d in phase)
+        if mode in ("fixed","prompt","both","overlap") and not all(sum(d["hot"] for d in phase)
                                                         for phase in (prompt,decode)):
             raise ValueError("Missing GPU work")
         if audit:
@@ -101,7 +107,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=["measure","check"])
     parser.add_argument("folder",type=Path)
-    parser.add_argument("suite",choices=["audit","screen","transfer","confirm"])
+    parser.add_argument("suite",choices=["audit","screen","transfer","confirm","overlap","overlap-audit"])
     parser.add_argument("--verify",type=Path)
     args=parser.parse_args()
     measure=args.action=="measure"
@@ -114,10 +120,16 @@ def main():
         policies=["both"] if args.suite=="audit" else screen
         trial(folder,args.suite,policies,moe.requests(),ref,measure,args.verify)
         return
-    times=trial(folder,"screen",screen,moe.requests(),ref,False,args.verify)
-    policies=order(times)
-    items=json.loads(Path(__file__).with_name("moe_down_cases.json").read_bytes())
-    path=folder/"reference.jsonl"
+    if args.suite.startswith("overlap"):
+        policies=["off","both","overlap","overlap","both","off"]
+        cases="moe_overlap_cases.json"
+        path=folder/"overlap-reference.jsonl"
+    else:
+        times=trial(folder,"screen",screen,moe.requests(),ref,False,args.verify)
+        policies=order(times)
+        cases="moe_down_cases.json"
+        path=folder/"reference.jsonl"
+    items=json.loads(Path(__file__).with_name(cases).read_bytes())
     if measure and not path.exists():
         moe.measure(path,"local",26,items)
     reference=serving.read(path)
@@ -125,7 +137,7 @@ def main():
     ref=reference[1]
     if args.verify:
         moe.verify_tokens(args.verify,items,ref)
-    if args.suite=="confirm":
+    if args.suite in ("confirm","overlap-audit"):
         extra=json.loads((base/"boundary.json").read_bytes())
         ref=serving.read(base/"check-local.jsonl")[1][:len(extra)]+ref
         items=extra+items

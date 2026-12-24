@@ -23,10 +23,13 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
     const void *matrices[3];
     for (int i=0;i<3;i++) matrices[i]=weights.data()+2048*stride*i;
     int layer=five?2:25;
-    down_upload(gpu,layer,3,matrices,3);
-    split_wait(gpu);
     size_t compared=0;
     for (int jobs:{1,3,8,129,768}) {
+        // Immediately reuse the upload buffer, then run without a host
+        // fence. The result must use the most recently staged slots.
+        const void *reversed[]={matrices[2],matrices[0],matrices[1]};
+        down_upload(gpu,layer,3,reversed,3,true);
+        down_upload(gpu,layer,3,matrices,3,true);
         for (int j=0;j<jobs;j++) {
             float x[768];
             for (float &v:x) v=j?float(int(rng()%2048)-1024)/4096:0;
@@ -34,7 +37,7 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
             quant(x,batch->jobs[j].input,768);
             batch->jobs[j].slot=3+rng()%3;
         }
-        down_start(gpu,layer,jobs);
+        down_start(gpu,layer,jobs,true);
         auto *out=split_finish(gpu);
         for (int j=0;j<jobs;j++) for (int r=0;r<2048;r++) {
             float ref;

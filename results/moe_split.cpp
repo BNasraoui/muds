@@ -35,7 +35,7 @@ struct DownBank {
 };
 std::array<DownBank,26> down_banks;
 std::unordered_map<const void *,int> down_layers;
-bool down_enabled=false,down_predict=false;
+bool down_enabled=false,down_predict=false,overlap=false;
 bool reserve=false,predict=false,generating=false;
 int minimum=0;
 SplitGPU *gpu=nullptr;
@@ -69,7 +69,7 @@ void forecast(int layer,const ggml_tensor *ids) {
             bank.active[picks[i]]=3+i;
             matrices[i]=static_cast<const char *>(bank.weight->data)+picks[i]*bank.weight->nb[2];
         }
-        if (count) down_upload(gpu,layer,3,matrices,count);
+        if (count) down_upload(gpu,layer,3,matrices,count,overlap);
         counts.down_uploads+=count;
     }
     for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
@@ -242,8 +242,8 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
         }
     }
     if (hot) {
-        if (!generating && down_predict) split_wait(gpu);
-        down_start(gpu,layer,hot);
+        if (!generating && down_predict && !overlap) split_wait(gpu);
+        down_start(gpu,layer,hot,!generating && overlap);
     }
     // Each worker needs at most one activation per token for one expert.
     alignas(32) unsigned char q[128][3*292];
@@ -394,12 +394,13 @@ void split_request(int threshold,bool preload,const std::string &down) {
     minimum=threshold;
     predict=preload;
     down_enabled=down!="off";
-    down_predict=down=="prompt" || down=="both";
+    overlap=down=="overlap";
+    down_predict=down=="prompt" || down=="both" || overlap;
     if (down_enabled) {
         if (down_layers.size()!=26 || !predict || (!down_predict && down!="fixed" && down!="tiles"))
             throw std::invalid_argument("Invalid down policy");
         for (auto &bank:down_banks) {
-            if (down=="both" || down=="fixed") bank.active=bank.fixed;
+            if (down=="both" || down=="fixed" || overlap) bank.active=bank.fixed;
             else bank.active.fill(-1);
         }
     }
@@ -412,6 +413,7 @@ void split_request(int threshold,bool preload,const std::string &down) {
 
 void split_finish_prompt() {
     if (predict) split_wait(gpu);
+    if (overlap) down_wait(gpu);
     generating=true;
 }
 
