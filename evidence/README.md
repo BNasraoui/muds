@@ -71,6 +71,8 @@ Its ZIP instructions refer to the standalone handoff package.
   disagreements across seven verification widths.
 - [30B routed reduction](moe-merge-v1/): combine all eight expert
   results on the host before returning one vector to CUDA.
+- [30B pinned handoff](moe-bridge-v1/): enqueue router inputs and
+  merged outputs directly on the producer and consumer streams.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
