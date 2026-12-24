@@ -5,6 +5,15 @@ import moe_tune as tune
 
 
 class Tuning(unittest.TestCase):
+    def test_merge_audits_each_handoff_including_short_prompt_tails(self):
+        row={"input":129,"ids":[5,7,151645],"merge":2,"merged":131*26,"merge_checked":131*26*2048}
+        policy=replace(tune.BASE,merge=2)
+        tune.merge_coverage(policy,row,True)
+        for bad in ({"merge":0},{"merged":130*26},{"merge_checked":0}):
+            with self.assertRaises(ValueError):
+                tune.merge_coverage(policy,{**row,**bad},True)
+        tune.merge_coverage(replace(policy,merge=1),dict(row,merge=1,merged=52,merge_checked=0),False)
+
     def test_down_reuse_can_only_group_host_misses_in_q4_layers(self):
         p=replace(tune.BASE,cpu_q4=4)
         row={"cpu_q4":4,"input":10,"ids":[4,9,151645],

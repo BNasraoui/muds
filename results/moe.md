@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests up to nine groups of changes. Each group starts from the
+process tests up to ten groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -283,6 +283,8 @@ requests in forward and reverse policy order.
    projections during decode.
 9. `MOE_CPU_Q4` (unset, 1, 2, 4): vary the number of CPU down inputs
    sharing each unpacked Q4_K block.
+10. `MOE_MERGE` (unset, 1, 2): reduce the expert outputs before
+    transferring them to CUDA during decode or throughout the request.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -417,6 +419,23 @@ The Q5_K banks in layers 0–2 stay on the reference implementation.
 ```sh
 python3 results/moe_q4.py measure out/my-q4
 python3 results/moe_q4.py check out/my-q4
+```
+
+### CPU expert reduction
+
+The split client can fetch the eight normalized routing weights and
+combine the eight independent down outputs on the CPU. This replaces
+a 64 KiB upload per position per host layer with 8 KiB. `MOE_MERGE=1`
+enables this for single-position decode; `MOE_MERGE=2` includes the
+prompt. The JSON switch is `merge`. Both require down execution.
+The client checks the pinned graph layout and preserves the router
+order, separate FP32 multiplications, additions and CUDA flush-to-zero
+behavior. Under `MOE_AUDIT=1` the original GPU graph also computes
+each weighted sum for bitwise comparison.
+
+```sh
+python3 results/moe_merge.py measure out/my-merge
+python3 results/moe_merge.py check out/my-merge
 ```
 
 ### Decode budget

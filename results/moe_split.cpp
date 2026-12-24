@@ -4,9 +4,11 @@
 #include "moe_split_gpu.h"
 #include "moe_q3.h"
 #include "moe_q4.h"
+#include "moe_merge.h"
 #include "moe_neuron.h"
 #include "dispatch.h"
 #include <ggml-cpu.h>
+#include <ggml-impl.h>
 #include <nlohmann/json.hpp>
 #include <array>
 #include <chrono>
@@ -73,6 +75,8 @@ bool decode=false;
 SplitCounts counts{};
 SplitCounts draft_counts{};
 bool calibrate=false,drafting=false;
+int merge_mode=0;
+ggml_tensor *pending_down=nullptr,*pending_dst=nullptr;
 NeuronMask masks[26][128];
 ggml_tensor custom,prepare;
 
@@ -590,6 +594,73 @@ void split_execution(int tile,int balance,bool timeline,int q4) {
 void split_greedy(int vocab) {
     vocab_size=vocab;
     selected=-1;
+}
+
+void split_merge(int mode) {
+    if (mode<0 || mode>2 || pending_down) throw std::invalid_argument("Invalid CPU merge state");
+    merge_mode=mode;
+}
+
+// The b8057 scheduler has synchronized both backends here. Delay the
+// down copy until the next GPU graph supplies the learned routing weights.
+extern "C" void ggml_backend_tensor_copy(ggml_tensor *src,ggml_tensor *dst) {
+    static auto original=reinterpret_cast<decltype(&ggml_backend_tensor_copy)>(
+        dlsym(RTLD_NEXT,"ggml_backend_tensor_copy"));
+    if (!original) std::abort();
+    if (gpu && (merge_mode==2 || (merge_mode==1 && generating)) &&
+            src->op==GGML_OP_MUL_MAT_ID && down_layers.contains(src->src[0]->data)) {
+        if (pending_down || !ggml_backend_buffer_is_host(src->buffer) || ggml_backend_buffer_is_host(dst->buffer)
+                || src->type!=GGML_TYPE_F32 || src->ne[0]!=2048 || src->ne[1]!=8 || src->ne[3]!=1
+                || src->ne[2]<1 || src->ne[2]>128 || !ggml_is_contiguous(src))
+            throw std::runtime_error("Unexpected down handoff");
+        pending_down=src;
+        pending_dst=dst;
+        if (!audit) return;
+    }
+    original(src,dst);
+}
+
+extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,ggml_cgraph *graph) {
+    static auto original=reinterpret_cast<decltype(&ggml_backend_graph_compute_async)>(
+        dlsym(RTLD_NEXT,"ggml_backend_graph_compute_async"));
+    if (!original) std::abort();
+    if (!pending_down) return original(backend,graph);
+    // Check the full multiply, eight views, seven adds and residual edge
+    // before substituting a single vector per position for the eight.
+    auto **v=ggml_graph_nodes(graph);
+    int n=ggml_graph_n_nodes(graph),tokens=pending_down->ne[2];
+    if (strcmp(ggml_backend_name(backend),"CUDA0") || n<17 || v[0]->op!=GGML_OP_MUL ||
+            v[0]->src[0]!=pending_dst || v[16]->op!=GGML_OP_ADD || v[16]->src[0]!=v[15])
+        throw std::runtime_error("Unexpected routed GPU continuation");
+    auto *w=v[0]->src[1],*out=v[15];
+    if (w->type!=GGML_TYPE_F32 || w->ne[0]!=1 || w->ne[1]!=8 || ggml_nelements(w)!=8*tokens ||
+            !ggml_is_contiguous(w) || out->type!=GGML_TYPE_F32 || !ggml_is_contiguous(out) ||
+            out->ne[0]!=2048 || ggml_nelements(out)!=2048*tokens)
+        throw std::runtime_error("Unexpected routed weight layout");
+    for (int j=0;j<8;j++) {
+        auto *view=v[j+1];
+        if (view->op!=GGML_OP_VIEW || view->src[0]!=v[0] || view->view_offs!=j*2048*sizeof(float) ||
+                view->nb[1]!=8*2048*sizeof(float) || (j && (v[8+j]->op!=GGML_OP_ADD ||
+                v[8+j]->src[1]!=view || v[8+j]->src[0]!=v[j==1?1:7+j])))
+            throw std::runtime_error("Unexpected routed sum order");
+    }
+    alignas(64) static float weights[128*8],merged[128*2048],reference[128*2048];
+    ggml_backend_tensor_get(w,weights,0,ggml_nbytes(w));
+    merge_experts(static_cast<const float *>(pending_down->data),weights,merged,tokens);
+    pending_down=pending_dst=nullptr;
+    if (audit) {
+        auto head=ggml_graph_view(graph,0,16);
+        auto status=original(backend,&head);
+        if (status!=GGML_STATUS_SUCCESS) return status;
+        ggml_backend_synchronize(backend);
+        ggml_backend_tensor_get(out,reference,0,ggml_nbytes(out));
+        if (memcmp(reference,merged,ggml_nbytes(out))) throw std::runtime_error("CPU routed sum mismatch");
+        counts.merge_checked+=2048*tokens;
+    }
+    ggml_backend_tensor_set(out,merged,0,ggml_nbytes(out));
+    counts.merged+=tokens;
+    auto rest=ggml_graph_view(graph,16,n);
+    return original(backend,&rest);
 }
 
 int split_token() {

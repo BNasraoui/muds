@@ -1,0 +1,8 @@
+[
+  {"task":"museum","prompt":"A museum charges $14 per adult and $6 per child. A family of three adults and four children has a coupon worth $9 off the whole purchase. How much does the family pay? Show your arithmetic.","cap":128},
+  {"task":"lost_keys","prompt":"Write a short message for a neighborhood group. I found a key ring with a red tag near the west entrance to Green Park on Tuesday evening. Ask the owner to describe the keys in a private message. Keep the tone friendly.","cap":144},
+  {"task":"moving","prompt":"Write only Python code for a function moving_mean(xs, k) that returns the mean of each contiguous window of size k in the list xs. Return an empty list if k is nonpositive or greater than len(xs).","cap":165},
+  {"task":"spanish","prompt":"Translate into Spanish, with no explanation: We left the bicycles at the hotel and walked through the narrow streets until we found a small restaurant overlooking the river.","cap":112},
+  {"task":"salt","prompt":"Why do road crews put salt on icy roads? Explain the science in four sentences for a middle school student, including why the salt becomes less useful in extreme cold.","cap":144},
+  {"task":"library","prompt":"Sort these borrowing records by due date, earliest first. Return only a JSON array of objects with keys title and due. Use ISO dates in 2026. River Birds: July 4; Maps at Night: June 18; Pottery: June 21.","cap":116}
+]

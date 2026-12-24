@@ -10,7 +10,7 @@ trap 'rm -f "$tmp" "$tmp.o" "$tmp.gate.o"' EXIT
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -c results/moe_split.cu -o "$tmp.o"
 compile() {
     "${CXX:-g++}" -O3 -std=c++20 -march=native -Wall -Wextra -Werror \
-        -isystem "$src/include" -isystem "$src/ggml/include" -isystem "$src/vendor" \
+        -isystem "$src/include" -isystem "$src/ggml/include" -isystem "$src/ggml/src" -isystem "$src/vendor" \
         "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
@@ -27,6 +27,8 @@ compile results/test_moe_neuron.cpp
 compile results/test_moe_q3.cpp
 "$tmp"
 compile results/test_moe_q4.cpp
+"$tmp"
+compile results/test_moe_merge.cpp
 "$tmp"
 compile -isystem "$cuda/include" results/test_moe_split.cpp
 "$tmp"

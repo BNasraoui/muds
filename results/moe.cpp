@@ -115,6 +115,7 @@ int main(int argc,char **argv) try {
     int reuse_mode=setting("MOE_REUSE",0,3);
     int dense_mode=setting("MOE_DENSE",0,3);
     int q4_mode=setting("MOE_CPU_Q4",0,4);
+    int merge_mode=setting("MOE_MERGE",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -282,6 +283,9 @@ int main(int argc,char **argv) try {
         split_execution(rows,discount,timeline,q4);
         int reuse=req.value("reuse",reuse_mode);
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0,reuse);
+        int merge=req.value("merge",merge_mode);
+        if (merge && (down_mode=="off" || draft_depth)) throw std::invalid_argument("Merge requires full down execution");
+        split_merge(merge);
 #ifdef MICRO_WIDTH
         // Diagnostic binary only: score a suffix of a real input prompt
         // at several batch widths. None of these positions are answers.
@@ -400,6 +404,8 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         auto stats=split_counts();
         auto tail=gate_end(int(ids.size())-1);
+        if (stats.merged!=(merge?26*(int(ids.size())-1):0) || prompt_counts.merged!=(merge==2?26*n:0))
+            throw std::runtime_error("Incomplete CPU merge coverage");
 #endif
         if (json) {
             for (int id:ids) emit(id);
@@ -424,6 +430,9 @@ int main(int argc,char **argv) try {
             row["dense"]=dense;
             row["dense_launches"]=tail.dense_launches;
             row["dense_checked"]=tail.dense_checked;
+            row["merge"]=merge;
+            row["merged"]=stats.merged+prompt_counts.merged;
+            row["merge_checked"]=stats.merge_checked+prompt_counts.merge_checked;
             row["reuse"]=reuse;
             row["early_hits"]=prompt_counts.early_hits;
             row["pair_changes"]=stats.pair_changes;

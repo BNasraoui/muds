@@ -31,6 +31,7 @@ class Policy:
     reuse:int=0
     dense:int=0
     cpu_q4:int=0
+    merge:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -104,6 +105,7 @@ def neighbors(p,logical,physical):
     placement.extend(replace(p,tail=k) for k in (0,1,2))
     placement.extend(replace(p,dense=k) for k in range(4))
     placement.extend(replace(p,cpu_q4=k) for k in (0,1,2,4))
+    placement.extend(replace(p,merge=k) for k in range(3))
     if p.down=="overlap" and p.gpu_greedy:
         placement.extend(replace(p,reuse=k) for k in range(4))
     return list(dict.fromkeys(q for q in teams+work+placement if not q.reuse or q.down=="overlap" and q.gpu_greedy))
@@ -186,6 +188,16 @@ def q4_coverage(policy,row):
             raise ValueError("Unexpected Q4 or Q5 CPU down coverage")
 
 
+def merge_coverage(policy,row,audit):
+    n=len(row["ids"])-1
+    if policy.merge==2:
+        n+=row["input"]
+    expected=26*n if policy.merge else 0
+    if (row.get("merge",0)!=policy.merge or row.get("merged",0)!=expected or
+            row.get("merge_checked",0)!=(2048*expected if audit else 0)):
+        raise ValueError("Incomplete router-ordered CPU merge")
+
+
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
@@ -194,6 +206,8 @@ def validate(policy,device,ref,row,audit=False):
     expected.pop("reuse")
     expected.pop("dense")
     expected.pop("cpu_q4")
+    expected.pop("merge")
+    merge_coverage(policy,row,audit)
     q4_coverage(policy,row)
     dense_coverage(policy,row,audit)
     reuse_coverage(policy,row)
@@ -243,6 +257,8 @@ def search(rows,device,dev,refs,decision):
         groups.append(("dense",))
     if not rows or "cpu_q4" in rows[0]:
         groups.append(("cpu_q4",))
+    if not rows or "merge" in rows[0]:
+        groups.append(("merge",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
@@ -270,6 +286,7 @@ def environment(policy,device):
                 **({"MOE_REUSE":str(policy.reuse)} if policy.reuse else {}),
                 **({"MOE_DENSE":str(policy.dense)} if policy.dense else {}),
                 **({"MOE_CPU_Q4":str(policy.cpu_q4)} if policy.cpu_q4 else {}),
+                **({"MOE_MERGE":str(policy.merge)} if policy.merge else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -382,6 +399,7 @@ def launch(folder,prompt,cap):
             or type(p.reuse) is not int or p.reuse not in range(4)
             or type(p.dense) is not int or p.dense not in range(4)
             or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4)
+            or type(p.merge) is not int or p.merge not in (0,1,2)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
@@ -427,6 +445,7 @@ def main():
             saved[k].setdefault("reuse",0)
             saved[k].setdefault("dense",0)
             saved[k].setdefault("cpu_q4",0)
+            saved[k].setdefault("merge",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])
