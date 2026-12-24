@@ -1,0 +1,12 @@
+{
+  "other_tensors": 435,
+  "matching_q3_rows": 4718592,
+  "sampled_down_matrices": 144,
+  "relative_l2": [
+    0.08497469872236252,
+    0.08630465716123581,
+    0.09371805191040039
+  ],
+  "parameters": 16036608000,
+  "bytes": 7766079488
+}
