@@ -226,6 +226,9 @@ int main(int argc,char **argv) try {
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
                          {"split_slots",split_fixed_pairs()},{"elastic",elastic},
+#ifdef MICRO_SMALL_RESULT
+                         {"result_mib",3},
+#endif
 #ifdef MICRO_PLANES
                          {"planes",5},
 #endif

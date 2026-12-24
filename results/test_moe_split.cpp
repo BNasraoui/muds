@@ -26,7 +26,7 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
     for (int i=0;i<3;i++) matrices[i]=weights.data()+2048*stride*i;
     int layer=five?2:25;
     size_t compared=0;
-    for (int jobs:{1,3,8,129,768,1024}) {
+    for (int jobs:{1,3,8,129,384,385,768,1024}) {
         int first=jobs==1024?10:3;
         // Immediately reuse the upload buffer, then run without a host
         // fence. The result must use the most recently staged slots.
@@ -109,6 +109,9 @@ int main() {
         memcpy(weights.data()+i+108,&scale,2);
     }
     auto *gpu=split_create(3,true,13);
+#ifdef MICRO_SMALL_RESULT
+    if (split_result_bytes(gpu)!=3*1024*1024) return 1;
+#endif
 #ifdef MICRO_PLANES
     if (!split_uses_planes(gpu)) return 1;
 #endif

@@ -19,6 +19,7 @@ struct DownJob {
 struct DownBatch { DownJob jobs[max_down_jobs]; };
 SplitGPU *split_create(int slots,bool down=false,int down_slots=6);
 bool split_uses_planes(const SplitGPU *);
+int split_result_bytes(const SplitGPU *);
 DownBatch *down_batch(SplitGPU *);
 void down_upload(SplitGPU *,int layer,int first,const void *const *matrices,int count,bool overlap=false);
 void down_start(SplitGPU *,int layer,int jobs,bool wait_upload);

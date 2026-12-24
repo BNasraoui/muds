@@ -21,8 +21,7 @@ struct Input {
 static_assert(sizeof(Weight)==112 && sizeof(Input)==292);
 #ifdef MICRO_PLANES
 #include "moe_planes.cuh"
-#endif
-
+#else
 __global__ void project(const Weight *weights,const SplitBatch *batch,float *out) {
     int job=blockIdx.y,lane=threadIdx.x%8,row=blockIdx.x*16+threadIdx.x/8;
     SplitJob pick=batch->jobs[job];
@@ -52,6 +51,7 @@ __global__ void project(const Weight *weights,const SplitBatch *batch,float *out
         acc=__fadd_rn(acc,__shfl_xor_sync(0xffffffff,acc,offset,8));
     if (!lane) out[job*768+row]=acc;
 }
+#endif
 
 // Down projections have one activation per selected expert. The on-disk
 // K blocks are already 16-byte aligned; keep them packed in the cache.
@@ -63,9 +63,9 @@ template<bool five> struct DownWeight {
 static_assert(sizeof(DownWeight<false>)==144 && sizeof(DownWeight<true>)==176);
 
 template<bool five>
-__global__ void down_project(const DownWeight<five> *weights,const DownBatch *batch,float *out) {
+__global__ void down_project(const DownWeight<five> *weights,const DownJob *batch,float *out) {
     int j=blockIdx.y,lane=threadIdx.x%8,row=blockIdx.x*16+threadIdx.x/8;
-    const auto &job=batch->jobs[j];
+    const auto &job=batch[j];
     auto *x=reinterpret_cast<const Input *>(job.input);
     auto *w=weights+(job.slot*2048+row)*3;
     float acc=0,correction=0;
@@ -171,13 +171,15 @@ struct SplitGPU {
     DownBatch *inputs,*jobs;
     cudaStream_t down_transfer;
     cudaEvent_t down_ready,pairs_ready;
-    int slots,down_slots,max_jobs,changes=0;
+    int slots,down_slots,max_jobs,result_bytes,changes=0;
     int4 *pending=nullptr,*incoming=nullptr;
     RefreshMap map{};
 #ifdef MICRO_PLANES
     int transpose[8],pairs=0;
 #endif
 };
+
+int split_result_bytes(const SplitGPU *g) { return g->result_bytes; }
 
 bool split_uses_planes(const SplitGPU *) {
 #ifdef MICRO_PLANES
@@ -217,7 +219,14 @@ SplitGPU *split_create(int slots,bool down,int down_slots) {
     check(cudaMallocHost(&g->host,sizeof(SplitBatch)));
     check(cudaMalloc(&g->device,sizeof(SplitBatch)));
     size_t bytes=(down?g->max_jobs*2048:128*8*768)*sizeof(float);
-    check(cudaMalloc(&g->result,bytes));
+    // Gate/up and down never run concurrently. Keep all host results,
+    // but recycle the same device tile after its stream-ordered copy.
+#ifdef MICRO_SMALL_RESULT
+    g->result_bytes=128*8*768*sizeof(float);
+#else
+    g->result_bytes=bytes;
+#endif
+    check(cudaMalloc(&g->result,g->result_bytes));
     check(cudaMallocHost(&g->staging,bytes));
     if (down) {
         check(cudaStreamCreateWithFlags(&g->down_transfer,cudaStreamNonBlocking));
@@ -240,9 +249,13 @@ static void pack(Weight *packed,const void *matrix) {
 void split_upload(SplitGPU *g,int slot,const void *matrix) {
     Weight packed[768*8];
     pack(packed,matrix);
+#ifdef MICRO_PLANES
     check(cudaMemcpyAsync(g->weights+slot*768*8,packed,sizeof(packed),cudaMemcpyHostToDevice,g->transfer));
     install(g,slot,1);
     split_wait(g);
+#else
+    check(cudaMemcpy(g->weights+slot*768*8,packed,sizeof(packed),cudaMemcpyHostToDevice));
+#endif
 }
 
 void split_wait(SplitGPU *g) {
@@ -337,13 +350,18 @@ void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
     check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
     if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->down_ready,0));
     auto *w=g->down+down_offset(g,layer);
-    dim3 grid(128,jobs);
-    if (layer<3)
-        down_project<true><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<true> *>(w),g->jobs,g->result);
-    else
-        down_project<false><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<false> *>(w),g->jobs,g->result);
-    check(cudaGetLastError());
-    check(cudaMemcpyAsync(g->staging,g->result,jobs*2048*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
+    int capacity=g->result_bytes/(2048*sizeof(float));
+    for (int first=0;first<jobs;first+=capacity) {
+        int n=jobs-first<capacity?jobs-first:capacity;
+        dim3 grid(128,n);
+        auto *inputs=g->jobs->jobs+first;
+        if (layer<3)
+            down_project<true><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<true> *>(w),inputs,g->result);
+        else
+            down_project<false><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<false> *>(w),inputs,g->result);
+        check(cudaGetLastError());
+        check(cudaMemcpyAsync(g->staging+first*2048,g->result,n*2048*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
+    }
 }
 
 void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
