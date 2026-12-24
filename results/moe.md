@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests up to seven groups of changes. Each group starts from the
+process tests up to eight groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -279,6 +279,8 @@ requests in forward and reverse policy order.
    lanes per GPU down row.
 7. `MOE_REUSE` (unset, 1, 2, 3): use prompt-selected pairs immediately,
    replace slots during decode, or both. Requires GPU greedy and overlap.
+8. `MOE_DENSE` (unset, 1, 2, 3): try single-warp attention and vocabulary
+   projections during decode.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -385,6 +387,30 @@ completed routing decisions. The worker joins before the next token,
 including the stop token. No weights from a previous request enter its
 dynamic slot map. Compare with `python3 results/moe_reuse.py measure
 out/my-reuse` or replay using `check` instead of `measure`.
+
+### Dense projection trials
+
+The `dense` JSON setting and `MOE_DENSE` environment option apply
+only to single-position decode. Mode 1 runs Micro's Q3_K query/key
+kernel. Mode 2 also covers the Q4_K value and output matrices,
+including fused residual additions. Mode 3 adds the Q6_K vocabulary
+head. The two Q5_K value projections stay on b8057. All kernels use
+the existing Q8_1 activation and the original warp summation order.
+Set `MOE_AUDIT=1` to compare each substituted result bitwise.
+
+```sh
+python3 results/moe_dense.py measure out/my-dense
+python3 results/moe_dense.py check out/my-dense
+```
+
+### Decode budget
+
+`python3 results/moe_budget.py evidence/moe-tail-v1 --goal 60` uses
+the selected policy's external intervals. It holds all non-decode
+costs fixed and reports how many milliseconds remain for each
+single-token step. The bounds count logical bytes of CPU expert
+weights from the existing placement and job counts. They are neither
+physical DRAM counters nor a limit on other placements or algorithms.
 
 ## Reproduce
 

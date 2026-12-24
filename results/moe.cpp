@@ -113,6 +113,7 @@ int main(int argc,char **argv) try {
     int gate_mode=setting("MOE_GATE",0,2);
     int tail_mode=setting("MOE_TAIL",0,2);
     int reuse_mode=setting("MOE_REUSE",0,3);
+    int dense_mode=setting("MOE_DENSE",0,3);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -261,8 +262,10 @@ int main(int argc,char **argv) try {
         greedy=req.value("gpu_greedy",gpu_greedy);
         int gate=req.value("gate",gate_mode);
         int tail_kernel=req.value("tail",tail_mode);
-        if (gate<0 || gate>2 || tail_kernel<0 || tail_kernel>2 || ((gate || tail_kernel) && draft_depth))
-            throw std::invalid_argument("Expected GPU expert modes 0..2 without drafting");
+        int dense=req.value("dense",dense_mode);
+        if (gate<0 || gate>2 || tail_kernel<0 || tail_kernel>2 || dense<0 || dense>3 ||
+                ((gate || tail_kernel || dense) && draft_depth))
+            throw std::invalid_argument("Expected GPU expert modes 0..2, dense 0..3 without drafting");
         reductions=checked=0;
         if (team<1 || team>8 || (draft_depth && (team!=4 || timeline || greedy)))
             throw std::invalid_argument("Invalid worker count or draft profiler");
@@ -285,7 +288,7 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         split_finish_prompt();
         auto prompt_counts=split_counts();
-        gate_begin(gate,tail_kernel,audit);
+        gate_begin(gate,tail_kernel,dense,audit);
 #endif
         auto ready=Clock::now();
         std::string text;
@@ -379,6 +382,9 @@ int main(int argc,char **argv) try {
             row["tail"]=tail_kernel;
             row["tail_launches"]=tail.tail_launches;
             row["tail_checked"]=tail.tail_checked;
+            row["dense"]=dense;
+            row["dense_launches"]=tail.dense_launches;
+            row["dense_checked"]=tail.dense_checked;
             row["reuse"]=reuse;
             row["early_hits"]=prompt_counts.early_hits;
             row["pair_changes"]=stats.pair_changes;

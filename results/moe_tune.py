@@ -29,6 +29,7 @@ class Policy:
     gate:int=0
     tail:int=0
     reuse:int=0
+    dense:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -100,6 +101,7 @@ def neighbors(p,logical,physical):
     placement.append(replace(p,gpu_greedy=not p.gpu_greedy))
     placement.extend(replace(p,gate=k) for k in (0,1,2))
     placement.extend(replace(p,tail=k) for k in (0,1,2))
+    placement.extend(replace(p,dense=k) for k in range(4))
     if p.down=="overlap" and p.gpu_greedy:
         placement.extend(replace(p,reuse=k) for k in range(4))
     return list(dict.fromkeys(q for q in teams+work+placement if not q.reuse or q.down=="overlap" and q.gpu_greedy))
@@ -152,12 +154,27 @@ def reuse_coverage(policy,row):
         raise ValueError("Incorrect prompt-local GPU work")
 
 
+def dense_coverage(policy,row,audit):
+    steps=len(row["ids"])-1
+    # All queries and keys are Q3_K. Two of the 48 value matrices
+    # use Q5_K, so their launches stay on the stock backend.
+    qk=48*(4096+512)
+    attention=qk+46*512+48*2048
+    width=(0,qk,attention,attention+151936)[policy.dense]
+    if (row.get("dense",0)!=policy.dense
+            or row.get("dense_launches",0)!=steps*(0,96,190,191)[policy.dense]
+            or row.get("dense_checked",0)!=(steps*width if audit else 0)):
+        raise ValueError("Incomplete or unexpected dense projection work")
+
+
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
     expected.pop("gate")
     expected.pop("tail")
     expected.pop("reuse")
+    expected.pop("dense")
+    dense_coverage(policy,row,audit)
     reuse_coverage(policy,row)
     gate_coverage(policy,row,audit)
     greedy_coverage(policy,row,audit)
@@ -201,6 +218,8 @@ def search(rows,device,dev,refs,decision):
         groups.append(("tail",))
     if not rows or "reuse" in rows[0]:
         groups.append(("reuse",))
+    if not rows or "dense" in rows[0]:
+        groups.append(("dense",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
@@ -226,6 +245,7 @@ def environment(policy,device):
                 **({"MOE_GATE":str(policy.gate)} if policy.gate else {}),
                 **({"MOE_TAIL":str(policy.tail)} if policy.tail else {}),
                 **({"MOE_REUSE":str(policy.reuse)} if policy.reuse else {}),
+                **({"MOE_DENSE":str(policy.dense)} if policy.dense else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -336,6 +356,7 @@ def launch(folder,prompt,cap):
             or type(p.gate) is not int or p.gate not in (0,1,2)
             or type(p.tail) is not int or p.tail not in (0,1,2)
             or type(p.reuse) is not int or p.reuse not in range(4)
+            or type(p.dense) is not int or p.dense not in range(4)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
@@ -379,6 +400,7 @@ def main():
             saved[k].setdefault("gate",0)
             saved[k].setdefault("tail",0)
             saved[k].setdefault("reuse",0)
+            saved[k].setdefault("dense",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])

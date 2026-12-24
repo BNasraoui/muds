@@ -94,18 +94,19 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
 
 def evaluate(folder,device,measure,tokenizer,field="gate"):
     control=CONTROL if field=="gate" else POLICIES[2]
-    if field=="reuse":
+    if field in ("reuse","dense"):
         control=replace(control,tail=2)
-    policies=[replace(control,**{field:k}) for k in range(4 if field=="reuse" else 3)]
+    profile=field in ("gate","tail")
+    policies=[replace(control,**{field:k}) for k in range(3 if profile else 4)]
     fresh=json.loads(CASES.with_name(f"moe_{field}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
-    run(folder,"verify",policies[-1:] if field=="reuse" else policies[1:],dev,targets,device,measure,tokenizer,field)
+    run(folder,"verify",policies[1:] if profile else policies[-1:],dev,targets,device,measure,tokenizer,field)
     screen,_=run(folder,"screen",policies+policies[::-1],dev,targets,device,measure,tokenizer,field)
     candidate=min(policies[1:],key=lambda p:sum(screen[p]))
     print("frozen mode",getattr(candidate,field),flush=True)
-    if field!="reuse":
+    if profile:
         run(folder,"kernels",policies,dev,targets,device,measure,tokenizer,field)
     order=[control,candidate,candidate,control]
     times,header=run(folder,"transfer",order,fresh,refs,device,measure,tokenizer,field)

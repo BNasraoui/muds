@@ -1,0 +1,8 @@
+[
+  {"task":"freight_cost","prompt":"Sending a parcel costs $6 plus $2 per kilogram. How much do three parcels weighing 2, 5, and 8 kg cost in total? Answer with a short calculation and a final dollar amount.","cap":150},
+  {"task":"rehearsal","prompt":"Write a friendly email to a community choir announcing that the next rehearsal is in Room 4 instead of the auditorium. It still starts at 7:30 pm. Ask people to bring their sheet music. Keep it under 80 words.","cap":156},
+  {"task":"windows","prompt":"Write a Python function pairs(xs) that returns a list of overlapping adjacent pairs as tuples. For example, [1,2,3] gives [(1,2),(2,3)]. Only provide the function.","cap":128},
+  {"task":"italian","prompt":"Translate into Italian without notes: We have left a spare key with our neighbor. Please water the plants on the balcony twice a week while we are away.","cap":102},
+  {"task":"thermos","prompt":"Explain in three or four sentences why a vacuum flask can keep a cold drink cold as well as keep a hot drink hot. Use everyday language.","cap":152},
+  {"task":"weather_log","prompt":"Convert these readings into a JSON array ordered by time. Each object must contain only time and temp_c. At 18:00 the reading was 12 degrees Celsius, at 07:00 it was 8, and at 13:00 it was 19. Give no commentary.","cap":125}
+]

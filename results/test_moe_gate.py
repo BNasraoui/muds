@@ -5,6 +5,17 @@ import moe_tune as tune
 
 
 class Gate(unittest.TestCase):
+    def test_dense_coverage_excludes_two_q5_values_and_prefill(self):
+        base=tune.replace(tune.BASE,gpu_greedy=True,gate=2,tail=2)
+        row={"ids":[7,9,151645],"dense":3,"dense_launches":382,
+             "dense_checked":2*(48*(4096+512+2048)+46*512+151936)}
+        p=tune.replace(base,dense=3)
+        self.assertIn(p,tune.neighbors(base,8,4))
+        tune.dense_coverage(p,row,True)
+        for change in ({"dense_launches":386},{"dense_checked":0},{"dense":2}):
+            with self.assertRaises(ValueError):
+                tune.dense_coverage(p,{**row,**change},True)
+
     def test_down_requires_every_routed_row_and_no_prompt_work(self):
         base=tune.replace(tune.BASE,gpu_greedy=True,gate=2)
         p=tune.replace(base,tail=1)

@@ -1,4 +1,4 @@
-// Micro's 2048 -> 768 fused GPU expert projection on Pascal. Unlike the
+// Micro's GPU-resident projections on Pascal. Unlike the
 // hybrid path this consumes the CUDA backend's Q8_1 blocks, not CPU Q8_K.
 #include "moe_gate.h"
 #include <cuda_fp16.h>
@@ -132,10 +132,73 @@ __global__ void micro_tail(const Q4 *__restrict__ banks,const Q8 *__restrict__ i
     if (!lane) out[slot*2048+row]=v;
 }
 
+struct Q6 {
+    unsigned short low[64],high[32];
+    signed char scales[16];
+    __half d;
+};
+static_assert(sizeof(Q6)==210);
+
+__device__ float vocab_part(const Q6 &w,const Q8 *x,int lane,float partial) {
+    int half=lane/16,group=lane%16/8;
+    unsigned lo=pair(w.low,lane),hi=pair(w.high,8*half+lane%8)>>(2*group);
+    float v=0;
+    #pragma unroll
+    for (int i=0;i<2;i++) {
+        auto &a=x[4*half+group+2*i];
+        unsigned u=((lo>>(4*i))&0x0f0f0f0fu)|(((hi>>(4*i))&0x03030303u)<<4);
+        int q=int((u+0x60606060u)^0x80808080u);
+        int s=w.scales[8*half+lane%16/4+4*i];
+        v=__fmaf_rn(__half2float(a.d),float(s*__dp4a(q,a.q[lane%8],0)),v);
+    }
+    // b8057 contracts the block multiply into the lane's accumulator.
+    return __fmaf_rn(__half2float(w.d),v,partial);
+}
+
+// One warp per output. Keep each of the original four warp partials
+// separate, including the second block per lane in the longer rows.
+template<int bits,int blocks>
+__global__ void micro_dense(const void *__restrict__ data,const Q8 *__restrict__ x,
+                            const float *bias,float *dst) {
+    int row=blockIdx.x*4+threadIdx.x/32,lane=threadIdx.x%32;
+    float sum=0;
+    #pragma unroll
+    for (int j=0;j<4;j++) {
+        int b=bits==6?j:2*j+lane/16;
+        float v;
+        if constexpr (bits==3) {
+            auto w=static_cast<const Q3 *>(data)+row*blocks;
+            int values[4];
+            float scale[4];
+            #pragma unroll
+            for (int i=0;i<4;i++) {
+                auto &a=x[8*b+4*(lane%16/8)+i];
+                values[i]=a.q[lane%8];
+                scale[i]=__half2float(a.d);
+            }
+            v=product(w[b],lane%16,values,scale);
+        } else if constexpr (bits==4) {
+            auto w=static_cast<const Q4 *>(data)+row*blocks;
+            v=down_part(w[b],x+8*b,lane%16);
+            if constexpr (blocks==16) v=__fadd_rn(v,down_part(w[b+8],x+8*(b+8),lane%16));
+        } else {
+            auto w=static_cast<const Q6 *>(data)+row*blocks;
+            v=vocab_part(w[b],x+8*b,lane,0);
+            v=vocab_part(w[b+4],x+8*(b+4),lane,v);
+        }
+        sum=__fadd_rn(sum,v);
+    }
+    for (int shift=16;shift;shift/=2) sum+=__shfl_xor_sync(0xffffffff,sum,shift);
+    if (!lane) dst[row]=bias?sum+bias[row]:sum;
+}
+
 // b8057 CUDA 12.8 launch ABI. Never interpret an unrelated kernel's
 // arguments. The main program also checks the number of calls per step.
 constexpr char symbol[]="_Z13mul_mat_vec_qIL9ggml_type11ELi1ELb1ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
 constexpr char down_symbol[]="_Z13mul_mat_vec_qIL9ggml_type12ELi1ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+constexpr char query_symbol[]="_Z13mul_mat_vec_qIL9ggml_type11ELi1ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+constexpr char bias_symbol[]="_Z13mul_mat_vec_qIL9ggml_type12ELi1ELb1ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+constexpr char vocab_symbol[]="_Z13mul_mat_vec_qIL9ggml_type14ELi1ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
 struct Fusion { const void *bias; const Q3 *gate; const void *gate_bias; ggml_glu_op op; };
 template<class T> T arg(void *p) {
     T x;
@@ -143,7 +206,7 @@ template<class T> T arg(void *p) {
     return x;
 }
 GateCounts counts{};
-int mode=0,tail_mode=0;
+int mode=0,tail_mode=0,dense_mode=0;
 bool checking=false;
 // A failed diagnostic should not dump the resident model to disk.
 [[noreturn]] void fail() {
@@ -159,11 +222,13 @@ void require(bool ok,const char *message) {
 void check(cudaError_t status) { require(status==cudaSuccess,cudaGetErrorString(status)); }
 }
 
-void gate_begin(int setting,int tail,bool audit) {
+void gate_begin(int setting,int tail,int dense,bool audit) {
     require(setting>=0 && setting<=2,"invalid setting");
     require(tail>=0 && tail<=2,"invalid down setting");
+    require(dense>=0 && dense<=3,"invalid dense setting");
     mode=setting;
     tail_mode=tail;
+    dense_mode=dense;
     checking=audit;
     counts={};
 }
@@ -171,7 +236,12 @@ void gate_begin(int setting,int tail,bool audit) {
 GateCounts gate_end(int steps) {
     require(!mode || counts.launches==22*steps,"incomplete GPU gate coverage");
     require(!tail_mode || counts.tail_launches==22*steps,"incomplete GPU down coverage");
-    mode=tail_mode=0;
+    int expected[]={0,96,190,191};
+    if (counts.dense_launches!=expected[dense_mode]*steps) {
+        std::fprintf(stderr,"Dense launch mismatch: %d for %d steps\n",counts.dense_launches,steps);
+        fail();
+    }
+    mode=tail_mode=dense_mode=0;
     return counts;
 }
 
@@ -179,36 +249,69 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
     using Launch=cudaError_t (*)(const void *,dim3,dim3,void **,size_t,cudaStream_t);
     static auto launch=reinterpret_cast<Launch>(dlsym(RTLD_NEXT,"cudaLaunchKernel"));
     require(launch!=nullptr,"CUDA dispatch unavailable");
-    bool down=grid.x==2048 && tail_mode;
-    if ((!down && !(grid.x==768 && mode)) || grid.y!=8 || grid.z!=1 || block.x!=32 || block.y!=4 || block.z!=1 || sm)
+    bool dense=grid.y==1 && dense_mode && (grid.x==4096 || grid.x==512 ||
+               (grid.x==2048 && dense_mode>=2) || (grid.x==151936 && dense_mode>=3));
+    bool down=grid.y==8 && grid.x==2048 && tail_mode;
+    if ((!dense && !down && !(grid.y==8 && grid.x==768 && mode)) ||
+            grid.z!=1 || block.x!=32 || block.y!=4 || block.z!=1 || sm)
         return launch(fn,grid,block,args,sm,stream);
-    static const void *matched[2]{};
-    if (fn!=matched[down]) {
+    static const void *matched[5]{};
+    int kind=down?1:0;
+    if (dense) {
+        if (fn==matched[2]) kind=2;
+        else if (fn==matched[1]) kind=1;
+        else if (fn==matched[3]) kind=3;
+        else if (fn==matched[4]) kind=4;
+        else {
+            const char *name;
+            check(cudaFuncGetName(&name,fn));
+            if (!strcmp(name,query_symbol)) kind=2;
+            else if (!strcmp(name,down_symbol)) kind=1;
+            else if (!strcmp(name,bias_symbol)) kind=3;
+            else if (!strcmp(name,vocab_symbol)) kind=4;
+            else return launch(fn,grid,block,args,sm,stream);
+            matched[kind]=fn;
+        }
+        if (dense_mode<2 && kind!=2) return launch(fn,grid,block,args,sm,stream);
+    } else if (fn!=matched[kind]) {
         const char *name;
         check(cudaFuncGetName(&name,fn));
         if (strcmp(name,down?down_symbol:symbol)) return launch(fn,grid,block,args,sm,stream);
-        matched[down]=fn;
+        matched[kind]=fn;
     }
     auto weights=arg<const void *>(args[0]);
     auto x=arg<const Q8 *>(args[1]);
     auto ids=arg<const int *>(args[2]);
     auto f=arg<Fusion>(args[3]);
     auto dst=arg<float *>(args[4]);
-    require(weights && x && ids && dst && !f.bias && !f.gate_bias &&
+    if (dense) {
+        unsigned cols=grid.x==2048?4096:2048;
+        require(weights && x && !ids && dst && !f.gate && !f.gate_bias && (bool(f.bias)==(kind==3)) &&
+                ((kind==2 && (grid.x==4096 || grid.x==512)) || (kind==1 && (grid.x==512 || grid.x==2048)) ||
+                 (kind==3 && grid.x==2048) || (kind==4 && grid.x==151936)) &&
+                arg<unsigned>(args[5])==cols && arg<unsigned>(args[7])==cols/256,"unexpected dense layout");
+    } else require(weights && x && ids && dst && !f.bias && !f.gate_bias &&
             (down?!f.gate:f.gate && f.op==GGML_GLU_OP_SWIGLU) &&
             arg<unsigned>(args[5])==(down?768:2048) && arg<uint3>(args[6]).z==(down?8:1) &&
             arg<unsigned>(args[7])==(down?3:8) && arg<unsigned>(args[11])==6144 &&
             (!down || arg<unsigned>(args[12])==32) && arg<unsigned>(args[13])==grid.x,"unexpected expert layout");
-    int outputs=grid.x*8;
+    int outputs=grid.x*grid.y;
     // The split client has one submitting thread. Keep the audit buffers
     // off the hot launch stack, including for pass-through kernels.
-    static float reference[2048*8],actual[2048*8];
+    static float reference[151936],actual[151936];
     if (checking) {
         check(launch(fn,grid,block,args,sm,stream));
         check(cudaMemcpyAsync(reference,dst,outputs*sizeof(float),cudaMemcpyDeviceToHost,stream));
         check(cudaStreamSynchronize(stream));
     }
-    if (down) {
+    if (dense) {
+        auto bias=static_cast<const float *>(f.bias);
+        auto blocks=grid.x/4;
+        if (kind==2) micro_dense<3,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
+        else if (kind==4) micro_dense<6,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
+        else if (grid.x==2048) micro_dense<4,16><<<blocks,128,0,stream>>>(weights,x,bias,dst);
+        else micro_dense<4,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
+    } else if (down) {
         auto w=static_cast<const Q4 *>(weights);
         if (tail_mode==1) micro_tail<32><<<dim3(512,8),128,0,stream>>>(w,x,ids,dst);
         else micro_tail<16><<<dim3(256,8),128,0,stream>>>(w,x,ids,dst);
@@ -218,16 +321,16 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
         else micro_gate<1><<<grid,32,0,stream>>>(up,f.gate,x,ids,dst);
     }
     check(cudaGetLastError());
-    int launches=++(down?counts.tail_launches:counts.launches);
+    int launches=++(dense?counts.dense_launches:down?counts.tail_launches:counts.launches);
     if (checking) {
         check(cudaMemcpyAsync(actual,dst,outputs*sizeof(float),cudaMemcpyDeviceToHost,stream));
         check(cudaStreamSynchronize(stream));
         for (int i=0;i<outputs;i++) if (memcmp(reference+i,actual+i,sizeof(float))) {
             std::fprintf(stderr,"%s mismatch launch=%d row=%d reference=%a actual=%a\n",
-                         down?"Down":"Gate",launches,i,reference[i],actual[i]);
+                         dense?"Dense":down?"Down":"Gate",launches,i,reference[i],actual[i]);
             fail();
         }
-        (down?counts.tail_checked:counts.checked)+=outputs;
+        (dense?counts.dense_checked:down?counts.tail_checked:counts.checked)+=outputs;
     }
     return cudaSuccess;
 }
