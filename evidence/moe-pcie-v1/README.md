@@ -14,6 +14,13 @@ is 2,236,416 bytes; a contiguous upload of this size took 733 µs.
 Median of seven batches per direction after warmup. Includes host
 submission and one stream wait per batch. All round trips matched.
 
+[After the retrain request](after.txt), the GPU and CPU port still
+reported Gen3 ×4 under load. Upload remained 3.057 GB/s; download
+was 3.292 GB/s. The [updated display](summary.txt) gives a plain
+language verdict. The test measures the active link, not the reason
+for reduced width. The original source is at `d83e304` and the
+original test binary is preserved as `out/test-moe-pcie-d83e304`.
+
 For perspective, the earlier [CUDA trace](../moe-elastic-v1/profile/reduced.log.gz)
 counted 89,470,272 H2D and 170,970,552 D2H bytes on the requesting
 thread over 174 decode steps. At ideal Gen3 rates the serialized
