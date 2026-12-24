@@ -246,6 +246,19 @@ __global__ void micro_dense(const void *__restrict__ data,const Q8 *__restrict__
 #ifdef MICRO_MULTI
 #include "moe_multi.cuh"
 int sample_width=0,sample_calls=0;
+#ifdef MICRO_ROUTED
+int routed_calls=0;
+#endif
+#ifdef MICRO_FUSED
+int fused_calls=0;
+thread_local cudaStream_t fused_stream=nullptr;
+struct FusedScratch {
+    Q8 *q_in=nullptr,*q_mid=nullptr;
+    int *counts=nullptr,*active=nullptr;
+    unsigned short *picks=nullptr;
+};
+FusedScratch fused_scratch{};
+#endif
 #endif
 #include "moe_warp.cuh"
 
@@ -286,7 +299,68 @@ void check(cudaError_t status) { require(status==cudaSuccess,cudaGetErrorString(
 }
 
 #ifdef MICRO_MULTI
+#ifdef MICRO_ROUTED
+int multi_routed_calls() { return routed_calls; }
+#endif
+#ifdef MICRO_FUSED
+int multi_fused_calls() { return fused_calls; }
+void moe_fused_run(const void *up,const void *gate,const void *down,
+                   const float *input,const int *ids,int width,int id_stride,
+                   float *glu_out,float *down_out) {
+    require(width>=4 && width<=64 && id_stride>=8,"unexpected fused width");
+    if (!fused_scratch.q_in) {
+        check(cudaMalloc(&fused_scratch.q_in,64*64*sizeof(Q8)));
+        check(cudaMalloc(&fused_scratch.q_mid,64*8*24*sizeof(Q8)));
+        check(cudaMalloc(&fused_scratch.counts,128*sizeof(int)));
+        check(cudaMalloc(&fused_scratch.active,129*sizeof(int)));
+        check(cudaMalloc(&fused_scratch.picks,128*64*sizeof(unsigned short)));
+    }
+    cudaStream_t stream=fused_stream;
+    int max_active=width*8<128?width*8:128;
+    moe_index<<<1,128,0,stream>>>(ids,width,id_stride,fused_scratch.counts,
+                                  fused_scratch.picks,fused_scratch.active);
+    moe_quant_q8_1<<<dim3(8,width),256,0,stream>>>(input,fused_scratch.q_in,2048);
+    if (width<=16) {
+        moe_fused_gate_up<4><<<dim3(192,max_active),128,0,stream>>>(
+            static_cast<const Q3 *>(up),static_cast<const Q3 *>(gate),
+            fused_scratch.q_in,fused_scratch.counts,fused_scratch.picks,fused_scratch.active,glu_out);
+    } else {
+        moe_fused_gate_up<8><<<dim3(192,max_active),128,0,stream>>>(
+            static_cast<const Q3 *>(up),static_cast<const Q3 *>(gate),
+            fused_scratch.q_in,fused_scratch.counts,fused_scratch.picks,fused_scratch.active,glu_out);
+    }
+    moe_quant_q8_1<<<dim3(3,width*8),256,0,stream>>>(glu_out,fused_scratch.q_mid,768);
+    if (width<=8) {
+        moe_fused_down<4><<<dim3(256,max_active),128,0,stream>>>(
+            static_cast<const Q4 *>(down),fused_scratch.q_mid,
+            fused_scratch.counts,fused_scratch.picks,fused_scratch.active,down_out);
+    } else {
+        moe_fused_down<8><<<dim3(256,max_active),128,0,stream>>>(
+            static_cast<const Q4 *>(down),fused_scratch.q_mid,
+            fused_scratch.counts,fused_scratch.picks,fused_scratch.active,down_out);
+    }
+    check(cudaGetLastError());
+    fused_calls++;
+}
+#endif
+#ifdef MICRO_FUSED
+template<int T>
+void launch_dense_wide(bool q3,bool q6,unsigned blocks,dim3 grid,const void *w,const Q8 *x,
+                       float *dst,cudaStream_t stream) {
+    dim3 tiles(grid.x/8,grid.z/T);
+    if (q3) multi_dense_wide<T,8><<<tiles,256,0,stream>>>(static_cast<const Q3 *>(w),x,dst);
+    else if (q6) multi_dense_wide<T,8><<<tiles,256,0,stream>>>(static_cast<const Q6 *>(w),x,dst);
+    else if (blocks==16) multi_dense_wide<T,16><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
+    else multi_dense_wide<T,8><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
+}
+#endif
 int multi_begin(int width) {
+#ifdef MICRO_ROUTED
+    routed_calls=0;
+#endif
+#ifdef MICRO_FUSED
+    fused_calls=0;
+#endif
     int n=sample_calls;
     sample_calls=0;
     sample_width=width;
@@ -363,6 +437,9 @@ void pages_start(const int *slots) {
 void pages_prompt(int tokens) {
     routes.prompt(tokens);
 }
+void pages_score(int width) {
+    routes.score(width);
+}
 void pages_check(int steps) {
     require(!remap || routes.finish_decode(steps),"unexpected routed page coverage");
 }
@@ -372,10 +449,38 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
 #ifdef MICRO_GRAPH
     graph_stream(stream);
 #endif
+#ifdef MICRO_FUSED
+    fused_stream=stream;
+#endif
     using Launch=cudaError_t (*)(const void *,dim3,dim3,void **,size_t,cudaStream_t);
     static auto launch=reinterpret_cast<Launch>(dlsym(RTLD_NEXT,"cudaLaunchKernel"));
     require(launch!=nullptr,"CUDA dispatch unavailable");
 #ifdef MICRO_MULTI
+#ifdef MICRO_ROUTED
+    if (sample_width>=4 && grid.z==4 && grid.y==8 && (grid.x==768 || grid.x==2048) &&
+        block.x==32 && block.y==4 && block.z==1 && !sm) {
+        constexpr char q3[]="_Z13mul_mat_vec_qIL9ggml_type11ELi1ELb0ELb1EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+        constexpr char q4[]="_Z13mul_mat_vec_qIL9ggml_type12ELi1ELb0ELb1EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+        const char *name;
+        check(cudaFuncGetName(&name,fn));
+        bool down=grid.x==2048;
+        require(!strcmp(name,down?q4:q3),"unexpected grouped expert kernel");
+        auto w=arg<const void *>(args[0]);
+        auto x=arg<const Q8 *>(args[1]);
+        auto ids=arg<const int *>(args[2]);
+        auto dst=arg<float *>(args[4]);
+        require(w && x && ids && dst && arg<unsigned>(args[5])==(down?768:2048) &&
+                arg<uint3>(args[6]).z==(down?8:1) && arg<unsigned>(args[7])==(down?3:8) &&
+                arg<unsigned>(args[8])==(down?256:64) && arg<unsigned>(args[9])==grid.x*8 &&
+                arg<unsigned>(args[11])==6144 && arg<unsigned>(args[12])==(down?32:64) &&
+                arg<unsigned>(args[13])==grid.x && arg<unsigned>(args[18])==128,
+                "unexpected routed sample strides");
+        if (down) multi_routed<<<dim3(128,32),256,0,stream>>>(static_cast<const Q4 *>(w),x,ids,dst);
+        else multi_routed<<<dim3(96,32),256,0,stream>>>(static_cast<const Q3 *>(w),x,ids,dst);
+        routed_calls++;
+        return cudaGetLastError();
+    }
+#endif
     if (sample_width>=4 && grid.z==unsigned(sample_width) && grid.y==1 &&
         block.x==32 && block.y==4 && block.z==1 && !sm) {
         const char *name;
@@ -392,11 +497,17 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
                     arg<unsigned>(args[17])==grid.x &&
                     ((q3 && (grid.x==4096 || grid.x==512)) || (q4 && (grid.x==512 || grid.x==2048)) ||
                      (q6 && grid.x==151936)),"unexpected independent sample layout");
+#ifdef MICRO_FUSED
+            if (!(grid.z%16)) launch_dense_wide<16>(q3,q6,blocks,grid,w,x,dst,stream);
+            else if (!(grid.z%8)) launch_dense_wide<8>(q3,q6,blocks,grid,w,x,dst,stream);
+            else launch_dense_wide<4>(q3,q6,blocks,grid,w,x,dst,stream);
+#else
             dim3 tiles(grid.x/8,grid.z/4);
             if (q3) multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q3 *>(w),x,dst);
             else if (q6) multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q6 *>(w),x,dst);
             else if (blocks==16) multi_dense<16><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
             else multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
+#endif
             sample_calls++;
             return cudaGetLastError();
         }

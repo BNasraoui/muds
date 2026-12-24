@@ -4,6 +4,22 @@ import moe_width
 
 
 class Width(unittest.TestCase):
+    def test_fused_groups_cover_all_22_gpu_moe_layers(self):
+        for width in (4,8,16,32,64):
+            row={"width":width,"slice":3,"sliced":307*64,"submissions":263*(64//width),
+                 "fused":22*(64//width),"routed":0}
+            moe_width.check_packed(row,fused=True)
+            moe_width.check_fused(row)
+            with self.assertRaises(ValueError):
+                moe_width.check_fused({**row,"fused":21*(64//width)})
+
+    def test_routed_groups_use_all_three_products_per_layer(self):
+        for width in (4,8,16,32,64):
+            row={"width":width,"routed":66*16}
+            moe_width.check_routed(row)
+            with self.assertRaises(ValueError):
+                moe_width.check_routed({**row,"routed":44*16})
+
     def test_multi_projection_coverage_excludes_two_q5_values(self):
         row={"width":16,"multi":(48*4-2+1)*4}
         moe_width.check_multi(row)

@@ -4,6 +4,9 @@
 #include "moe_split_gpu.h"
 #ifdef MICRO_SLICE
 #include "moe_slice.h"
+#ifdef MICRO_FUSED
+#include "moe_gate.h"
+#endif
 static int slice_mode=0,slice_width=0,sliced=0,submissions=0;
 int split_submissions() { return submissions; }
 int split_slice(int mode,int width) {
@@ -442,6 +445,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
         for (int i=0;i<8;i++) {
             int id=reinterpret_cast<const int32_t *>(index)[i],j=8*t+i;
             if (id<0 || id>=128) std::abort();
+            if (refresh && !thread && generating && bank.part==1) forecasts[bank.layer].scores[id]+=6;
             int slot=slots[id];
             if (early && slot<0) {
                 int base=forecasts[bank.layer].slot[id];
@@ -615,7 +619,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
                 job.slot=slots[id];
                 counts.down_predicted+=job.slot>=fixed_down;
 #ifdef MICRO_JOINED
-                if (!generating)
+                if (!generating || n>1)
 #endif
                     quant(static_cast<const float *>(input->data)+768*k,job.input,768);
                 scatter[hot++]=k;
@@ -624,7 +628,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
     }
     if (hot
 #ifdef MICRO_JOINED
-        && !generating
+        && (!generating || n>1)
 #endif
     ) {
         if (!generating && down_predict && !overlap) split_wait(gpu);
@@ -1047,6 +1051,44 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
             int begin=0;
             for (int i=0;i<g->n_nodes;i++) {
                 auto *op=g->nodes[i];
+#ifdef MICRO_FUSED
+                if (slice_mode==3 && slice_width>=4 && i+3<g->n_nodes &&
+                    op->op==GGML_OP_MUL_MAT_ID && g->nodes[i+1]->op==GGML_OP_MUL_MAT_ID &&
+                    g->nodes[i+2]->op==GGML_OP_GLU && ggml_get_glu_op(g->nodes[i+2])==GGML_GLU_OP_SWIGLU &&
+                    g->nodes[i+3]->op==GGML_OP_MUL_MAT_ID) {
+                    auto *glu=g->nodes[i+2],*dn=g->nodes[i+3];
+                    auto *gate=glu->src[0],*up=glu->src[1];
+                    if (((gate==op && up==g->nodes[i+1]) || (up==op && gate==g->nodes[i+1])) &&
+                        up->src[0]->type==GGML_TYPE_Q3_K && gate->src[0]->type==GGML_TYPE_Q3_K &&
+                        dn->src[0]->type==GGML_TYPE_Q4_K && up->src[1]==gate->src[1] &&
+                        up->src[2]==gate->src[2] && up->src[2]==dn->src[2] && dn->src[1]==glu &&
+                        up->src[1]->type==GGML_TYPE_F32 && ggml_is_contiguous(up->src[1]) &&
+                        up->src[1]->ne[0]==2048 && up->src[1]->ne[1]==1 && up->src[1]->ne[2]==slice_width &&
+                        up->src[2]->type==GGML_TYPE_I32 && up->src[2]->ne[0]==8 &&
+                        up->src[2]->ne[1]==slice_width && up->src[2]->nb[0]==4 && !(up->src[2]->nb[1]%4) &&
+                        glu->type==GGML_TYPE_F32 && ggml_is_contiguous(glu) &&
+                        glu->ne[0]==768 && glu->ne[1]==8 && glu->ne[2]==slice_width &&
+                        dn->type==GGML_TYPE_F32 && ggml_is_contiguous(dn) &&
+                        dn->ne[0]==2048 && dn->ne[1]==8 && dn->ne[2]==slice_width) {
+                        if (begin<i) {
+                            auto prefix=ggml_graph_view(g,begin,i);
+                            auto rc=original(backend,&prefix);
+                            if (rc!=GGML_STATUS_SUCCESS) return rc;
+                        }
+                        moe_fused_run(up->src[0]->data,gate->src[0]->data,dn->src[0]->data,
+                                      static_cast<const float *>(up->src[1]->data),
+                                      static_cast<const int *>(up->src[2]->data),
+                                      slice_width,int(up->src[2]->nb[1]/4),
+                                      static_cast<float *>(glu->data),
+                                      static_cast<float *>(dn->data));
+                        sliced+=3*slice_width;
+                        submissions++;
+                        i+=3;
+                        begin=i+1;
+                        continue;
+                    }
+                }
+#endif
                 if (!slice_projection(*op,slice_mode)) continue;
                 if (begin<i) {
                     auto prefix=ggml_graph_view(g,begin,i);
@@ -1205,7 +1247,12 @@ void split_step() {
     stamp=Timer::now();
 }
 void split_decoded() { counts.tail_ns+=tick(); }
-void split_sampled() { counts.sample_ns+=tick(); }
+void split_sampled() {
+#ifdef MICRO_WIDTH
+    if (updates.valid()) updates.get();
+#endif
+    counts.sample_ns+=tick();
+}
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
     if (fixed_pairs<14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");

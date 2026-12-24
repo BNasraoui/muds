@@ -53,9 +53,12 @@ def check_slice(row,task,width,mode):
         raise ValueError("Unexpected projection slice coverage")
 
 
-def check_packed(row):
+def check_packed(row,fused=False):
     w=row["width"]
-    expected=0 if w==1 else 241*(64//w)+66*(64//min(w,4))
+    if fused and w>=4:
+        expected=263*(64//w)
+    else:
+        expected=0 if w==1 else 241*(64//w)+66*(64//min(w,4))
     if (row["slice"]!=(0 if w==1 else 3) or row["submissions"]!=expected
             or row["sliced"]!=(0 if w==1 else 307*64)):
         raise ValueError("Incomplete sample or expert group coverage")
@@ -68,8 +71,22 @@ def check_multi(row):
         raise ValueError("Unexpected four-position projection coverage")
 
 
-def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=False):
+def check_routed(row):
+    if row["routed"]!=(66*16 if row["width"]>=4 else 0):
+        raise ValueError("Incomplete four-position routed coverage")
+
+
+def check_fused(row):
+    w=row["width"]
+    if row["fused"]!=(22*(64//w) if w>=4 else 0) or row.get("routed",0)!=0:
+        raise ValueError("Incomplete cross-width fused MoE coverage")
+
+
+def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=False,routed=False,fused=False,joined=False):
     items=json.loads(CASES.read_bytes())
+    fused=fused or joined
+    routed=routed or fused
+    multi=multi or routed
     samples=samples or multi
     expert=expert or samples
     sliced=sliced or expert
@@ -87,14 +104,18 @@ def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=Fa
             server="out/moe-width-expert-server" if expert else "out/moe-width-slice-server"
         if samples:
             server="out/moe-width-multi-server" if multi else "out/moe-width-samples-server"
+        if routed:
+            server="out/moe-width-joined-server" if joined else "out/moe-width-fused-server" if fused else "out/moe-width-routed-server"
         policy=tune.Policy(gpu_greedy=True,gate=2,tail=2,dense=1)
         if kv:
             if tune.digest(moe.model)!=tune.CHECKPOINT:
                 raise ValueError("Expected pinned full model")
-            policy=tune.replace(policy,cpu_q3=9,cpu_q4=4,merge=2,bridge=1,cta=4)
+            policy=tune.replace(policy,cpu_q3=9,cpu_q4=4,merge=2,bridge=1,cta=4,reuse=3 if joined else 0)
         hw=tune.hardware()
-        tune.compatible(hw,hw,tune.MIN_GPU_MIB-(3 if kv else 0)-(34 if samples else 0))
+        tune.compatible(hw,hw,tune.MIN_GPU_MIB-(3 if kv else 0)-(34 if samples else 0)-(27 if joined else 0))
         env=tune.environment(policy,hw)
+        if joined:
+            env["MOE_MAP"]="evidence/moe-wave-dev-v1/plan368.json"
         env["LD_LIBRARY_PATH"]=os.pathsep.join(str(Path(p).resolve()) for p in
                                              ("out/gtx-build/bin","out/local/gtx-toolkit/lib64",
                                               "out/local/gtx-toolkit/deps/nvidia/cublas/lib"))
@@ -110,8 +131,10 @@ def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=Fa
     if h["target"]!=moe.model or h["audit"] or h["count"]!=26 or h["placement"]!="split":
         raise ValueError("Wrong width probe")
     if kv:
+        expected_slots=12 if joined else 14
         if (h.get("planes")!=5 or h.get("result_mib")!=3 or h["cpu_q3"]!=9 or h["elastic"]
-                or h["gpu_free_ready"]<64<<20 or h["split_slots"]!=14):
+                or h["gpu_free_ready"]<64<<20 or h["split_slots"]!=expected_slots
+                or (joined and h.get("joined_slots")!=25)):
             raise ValueError("Unexpected layout or insufficient reserve")
         reference=serving.read(Path(__file__).resolve().parents[1]/"evidence/moe-width-v1/scores.jsonl")[1]
     groups={}
@@ -124,9 +147,15 @@ def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=Fa
         if sliced:
             check_slice(r,req["task"],*key)
             if samples:
-                check_packed(r)
+                check_packed(r,fused=fused)
                 if multi:
                     check_multi(r)
+                    if fused:
+                        check_fused(r)
+                    elif routed:
+                        check_routed(r)
+                    elif "routed" in r:
+                        raise ValueError("Unexpected grouped experts")
                 elif "multi" in r:
                     raise ValueError("Unexpected four-position kernel")
             elif "submissions" in r:
@@ -160,5 +189,8 @@ if __name__=="__main__":
     parser.add_argument("--expert",action="store_true",help="also slice routed CUDA projections and vocabulary")
     parser.add_argument("--samples",action="store_true",help="batch independent columns and group routed positions")
     parser.add_argument("--multi",action="store_true",help="share dense projection weights across four positions")
+    parser.add_argument("--routed",action="store_true",help="also group repeated GPU experts in sets of four positions")
+    parser.add_argument("--fused",action="store_true",help="use wide dense sharing and cross-width fused GPU MoE")
+    parser.add_argument("--joined",action="store_true",help="combine fused verification with joined 25-slot host placement")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert,args.samples,args.multi)
+    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert,args.samples,args.multi,args.routed,args.fused,args.joined)

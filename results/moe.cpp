@@ -46,6 +46,23 @@ static bool record_routes(ggml_tensor *tensor,bool ask,void *data) {
     return true;
 }
 
+#ifdef MICRO_CHILD_FAST
+extern "C" int child_fast_token();
+#ifdef MICRO_CHILD_WIDTH
+extern "C" void child_width_score(int *choices,int width);
+#endif
+#ifdef MICRO_CHILD_DFLASH
+extern "C" void child_dflash_init(const char *q4_path,const char *st_path);
+extern "C" void child_dflash_reset();
+extern "C" void child_dflash_capture(int n);
+extern "C" void child_dflash_ingest(int n_accepted);
+extern "C" void child_dflash_ingest_range(int row_off,int n_accepted);
+extern "C" void child_dflash_propose(int anchor_id,int *top1,int *top2,float *gaps);
+extern "C" void child_dflash_propose3(int anchor_id,int *top1,int *top2,int *top3,float *gaps,float *gaps2);
+extern "C" int child_dflash_in_vocab(int token_id);
+extern "C" void child_dflash_kv_shift(int src_base,int dst_base,int count);
+#endif
+#endif
 static int number(const std::string &value,int limit) {
     size_t n;
     int x=std::stoi(value,&n);
@@ -189,7 +206,7 @@ int main(int argc,char **argv) try {
     if (map_plan) unsetenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY");
 #endif
     if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");
-#ifdef MICRO_CHILD
+#if defined(MICRO_CHILD) && !defined(MICRO_CHILD_ANY)
     if (llama_model_n_params(model.get())!=16036608000ULL)
         throw std::invalid_argument("Expected a half-width calibration child");
 #endif
@@ -218,12 +235,24 @@ int main(int argc,char **argv) try {
     if (local) p.op_offload=false;
     p.type_k=p.type_v=GGML_TYPE_F16;
     p.flash_attn_type=LLAMA_FLASH_ATTN_TYPE_ENABLED;
+#ifdef MICRO_CHILD_DFLASH
+    p.n_seq_max=4;
+    p.kv_unified=true;
+#endif
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
 #ifdef MICRO_SPLIT
     split_init(model.get(),audit,split_decode,reserve,down!="off",elastic);
 #endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
+#ifdef MICRO_CHILD_DFLASH
+    bool use_dflash=(!std::getenv("DF_OFF") || std::string(std::getenv("DF_OFF"))=="0");
+    if (use_dflash) {
+        const char *q4p=std::getenv("DFLASH_Q4")?std::getenv("DFLASH_Q4"):"out/redhat-30b-dflash.q4";
+        const char *stp=std::getenv("DFLASH_ST")?std::getenv("DFLASH_ST"):"out/redhat-30b-dflash.safetensors";
+        child_dflash_init(q4p,stp);
+    }
+#endif
     ggml_backend_dev_memory(gpu,&free,&total);
     if (json) {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
@@ -271,6 +300,12 @@ int main(int argc,char **argv) try {
             return id;
         }
 #endif
+#ifdef MICRO_CHILD_FAST
+        {
+            int id=child_fast_token();
+            if (id>=0) return id;
+        }
+#endif
         return llama_sampler_sample(sampler.get(),ctx.get(),-1);
     };
     auto predict=[&](llama_token *tokens,int n) {
@@ -299,6 +334,39 @@ int main(int argc,char **argv) try {
         }
         llama_memory_clear(llama_get_memory(ctx.get()),false);
         llama_sampler_reset(sampler.get());
+#ifdef MICRO_CHILD_WIDTH
+        if (req.contains("width")) {
+            int width=req.at("width");
+            int prefix=n-64;
+            if (!json || prefix<8 || width<1 || width>64 || 64%width)
+                throw std::invalid_argument("Expected child scoring request");
+            child_width_score(nullptr,0);
+            predict(input.data(),prefix);
+            std::array<int8_t,64> logits;
+            logits.fill(1);
+            std::array<int,64> choices;
+            choices.fill(-1);
+            auto score_start=Clock::now();
+            for (int i=0;i<64;i+=width) {
+                auto batch=llama_batch_get_one(input.data()+prefix+i,width);
+                batch.logits=logits.data();
+                child_width_score(choices.data()+i,width);
+                if (llama_decode(ctx.get(),batch)) throw std::runtime_error("Child score failed");
+                llama_synchronize(ctx.get());
+            }
+            auto score_time=ns(Clock::now()-score_start);
+            child_width_score(nullptr,0);
+            static std::map<std::string,std::vector<uint8_t>> references;
+            std::vector<uint8_t> snapshot(llama_state_seq_get_size(ctx.get(),0));
+            if (snapshot.empty() || llama_state_seq_get_data(ctx.get(),snapshot.data(),snapshot.size(),0)!=snapshot.size())
+                throw std::runtime_error("Could not read sequence snapshot");
+            if (width==1) references.try_emplace(prompt,snapshot);
+            std::cout<<Json{{"task",req.at("task")},{"width",width},{"input",n},{"prefix",prefix},
+                            {"choices",choices},{"wall_ns",score_time},
+                            {"kv_changed",compare_kv(references.at(prompt),snapshot,n)}}<<std::endl;
+            continue;
+        }
+#endif
 #ifdef MICRO_SPLIT
         int minimum=dispatch?req.value("minimum",dispatch):0;
         bool predict_weights=reserve && req.value("prefetch",true);
@@ -347,10 +415,22 @@ int main(int argc,char **argv) try {
         // at several batch widths. None of these positions are answers.
         int width=req.at("width");
         int prefix=n-64;
-        if (!json || prefix<8 || width<1 || width>64 || 64%width || !greedy || reuse || draft_depth || audit)
+#ifdef MICRO_JOINED
+        bool ok_reuse=reuse==3;
+#else
+        bool ok_reuse=!reuse;
+#endif
+        if (!json || prefix<8 || width<1 || width>64 || 64%width || !greedy || !ok_reuse || draft_depth || audit)
             throw std::invalid_argument("Expected a scoring request");
+#ifdef MICRO_PAGES
+        pages_prompt(prefix);
+#endif
         predict(input.data(),prefix);
         split_finish_prompt();
+#ifdef MICRO_PAGES
+        pages_check(0);
+        pages_score(width);
+#endif
         split_counts();
         split_execution(rows,discount,true,q4);
         std::array<int8_t,64> logits;
@@ -380,6 +460,9 @@ int main(int argc,char **argv) try {
         }
         auto score_time=ns(Clock::now()-score_start);
         if (width==1) gate_end(64);
+#ifdef MICRO_PAGES
+        pages_check(64);
+#endif
         auto cost=split_counts();
         Json score={{"task",req.at("task")},{"width",width},{"input",n},{"prefix",prefix},
                         {"choices",choices},{"graphs",cost.graphs},{"wall_ns",score_time},
@@ -389,6 +472,12 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SAMPLES
         score["submissions"]=split_submissions();
 #ifdef MICRO_MULTI
+#ifdef MICRO_ROUTED
+        score["routed"]=multi_routed_calls();
+#endif
+#ifdef MICRO_FUSED
+        score["fused"]=multi_fused_calls();
+#endif
         score["multi"]=multi_begin(0);
 #endif
 #endif
@@ -422,7 +511,21 @@ int main(int argc,char **argv) try {
         pages_prompt(n);
 #endif
         auto prefill=Clock::now();
+#ifdef MICRO_CHILD_DFLASH
+        long long df_rounds=0,df_proposed=0,df_accepted=0,df_w1=0,df_w4=0,df_w8=0;
+        long long df_forked=0,df_alt_wins=0,df_alt_extra=0;
+        long long df_draft_ns=0,df_verify_ns=0,df_ingest_ns=0;
+        int df_miss_streak=0,df_skip_left=0;
+        child_width_score(nullptr,0);
+        if (use_dflash) {
+            child_dflash_reset();
+            child_dflash_capture(1);
+        }
+#endif
         Tokens ids{predict(input.data(),n)};
+#ifdef MICRO_CHILD_DFLASH
+        if (use_dflash) child_dflash_capture(0);
+#endif
 #ifdef MICRO_SPLIT
         split_finish_prompt();
 #ifdef MICRO_PAGES
@@ -498,7 +601,331 @@ int main(int argc,char **argv) try {
             } else
 #endif
             {
+#ifdef MICRO_CHILD_DFLASH
+                if (use_dflash) {
+                    static float g1=std::getenv("DF_G1")?std::stof(std::getenv("DF_G1")):0.9f;
+                    static float g8_0=std::getenv("DF_G8_0")?std::stof(std::getenv("DF_G8_0")):2.8f;
+                    static float g8_1=std::getenv("DF_G8_1")?std::stof(std::getenv("DF_G8_1")):1.8f;
+                    static float g8_2=std::getenv("DF_G8_2")?std::stof(std::getenv("DF_G8_2")):1.3f;
+                    static float g8_3=std::getenv("DF_G8_3")?std::stof(std::getenv("DF_G8_3")):0.9f;
+                    static int fixed_w=std::getenv("DF_FIXED_W")?std::stoi(std::getenv("DF_FIXED_W")):0;
+                    static int cool_trig=std::getenv("DF_COOL_TRIG")?std::stoi(std::getenv("DF_COOL_TRIG")):0;
+                    static int cool_skip=std::getenv("DF_COOL_SKIP")?std::stoi(std::getenv("DF_COOL_SKIP")):2;
+                    static int use_tree=std::getenv("DF_TREE")?std::stoi(std::getenv("DF_TREE")):1;
+                    static float ev_c1=std::getenv("DF_C1")?std::stof(std::getenv("DF_C1")):16.59f;
+                    static float ev_c4=std::getenv("DF_C4")?std::stof(std::getenv("DF_C4")):25.22f;
+                    static float ev_c8=std::getenv("DF_C8")?std::stof(std::getenv("DF_C8")):31.0f;
+                    static float ev_a=std::getenv("DF_EVA")?std::stof(std::getenv("DF_EVA")):1.30f;
+                    static float ev_b=std::getenv("DF_EVB")?std::stof(std::getenv("DF_EVB")):1.55f;
+                    static float ev_p2=std::getenv("DF_P2")?std::stof(std::getenv("DF_P2")):0.20f;
+                    static float ev_p3=std::getenv("DF_P3")?std::stof(std::getenv("DF_P3")):0.12f;
+
+                    struct ForkSpec { int s; int tok; int len; int batch_idx; };
+                    int anchor=ids.back();
+                    int rem=cap-int(ids.size());
+                    int pos=n+int(ids.size())-1;
+                    int W=1,main_len=0,n_forks=0;
+                    ForkSpec forks[2]{};
+                    int top1[7]{},top2[7]{},top3[7]{};
+                    float gaps[7]{},gaps2[7]{};
+                    bool drafted=false;
+                    if (fixed_w==1) {
+                        W=1;
+                    } else if (df_skip_left>0 && fixed_w==0) {
+                        df_skip_left--;
+                        W=1;
+                    } else if (rem>=2 && (fixed_w>1 || child_dflash_in_vocab(anchor))) {
+                        auto t0=Clock::now();
+                        child_dflash_propose3(anchor,top1,top2,top3,gaps,gaps2);
+                        df_draft_ns+=ns(Clock::now()-t0);
+                        drafted=true;
+                        if (fixed_w==4) { W=(rem>=3)?4:1; main_len=W-1; }
+                        else if (fixed_w==8) { W=(rem>=7)?8:(rem>=3?4:1); main_len=W-1; }
+                        else if (!use_tree) {
+                            if (gaps[0]<g1) { W=1; main_len=0; }
+                            else if (rem>=6 && gaps[0]>g8_0 && gaps[1]>g8_1 && gaps[2]>g8_2 && gaps[3]>g8_3) { W=8; main_len=7; }
+                            else if (rem>=3) { W=4; main_len=3; }
+                            else { W=1; main_len=0; }
+                        } else {
+                            // EV-optimal sibling tree planner over W in {1, 4, 8}
+                            float p1[7],p2[7],p3[7];
+                            for (int j=0;j<7;j++) {
+                                p1[j]=1.0f/(1.0f+std::exp(-(ev_a*gaps[j]-ev_b)));
+                                p2[j]=ev_p2*std::exp(-0.45f*gaps[j]);
+                                p3[j]=ev_p3*std::exp(-0.45f*gaps2[j]);
+                                if (top2[j]==top1[j] || llama_vocab_is_eog(vocab,top2[j])) p2[j]=0.0f;
+                                if (top3[j]==top1[j] || top3[j]==top2[j] || llama_vocab_is_eog(vocab,top3[j])) p3[j]=0.0f;
+                            }
+                            float best_rate=1.0f/ev_c1;
+                            auto consider=[&](int cand_w,int cand_ml,int cand_nf,const ForkSpec *cf,float cost) {
+                                int ml=std::min(cand_ml,rem);
+                                // Verify slot count fits cand_w and every fork is valid (< ml, non-zero prob)
+                                int total_slots=1+ml;
+                                for (int f=0;f<cand_nf;f++) {
+                                    if (cf[f].s>=ml || cf[f].len<1) return;
+                                    if (cf[f].tok==top1[cf[f].s] || llama_vocab_is_eog(vocab,cf[f].tok)) return;
+                                    if (f==1 && cf[1].s==cf[0].s && cf[1].tok==cf[0].tok) return;
+                                    total_slots+=cf[f].len;
+                                }
+                                if (total_slots!=cand_w) return;
+                                float ev=1.0f,surv=1.0f;
+                                for (int j=0;j<ml;j++) {
+                                    ev+=surv*p1[j];
+                                    for (int f=0;f<cand_nf;f++) if (cf[f].s==j) {
+                                        float pf=(cf[f].tok==top2[j])?p2[j]:p3[j];
+                                        ev+=surv*pf;
+                                        if (cf[f].len>=2 && j+1<rem) ev+=surv*pf*(0.28f*p1[j+1]);
+                                    }
+                                    surv*=p1[j];
+                                }
+                                float rate=ev/cost;
+                                if (rate>best_rate) {
+                                    best_rate=rate;
+                                    W=cand_w; main_len=ml; n_forks=cand_nf;
+                                    for (int f=0;f<cand_nf;f++) forks[f]=cf[f];
+                                }
+                            };
+                            ForkSpec tmp[2]{};
+                            // W=4 candidates
+                            if (rem>=3) {
+                                consider(4,3,0,tmp,ev_c4);
+                                tmp[0]={0,top2[0],1,0}; consider(4,2,1,tmp,ev_c4);
+                                tmp[0]={1,top2[1],1,0}; consider(4,2,1,tmp,ev_c4);
+                                if (use_tree>=2) {
+                                    tmp[0]={0,top2[0],1,0}; tmp[1]={0,top3[0],1,0};
+                                    consider(4,1,2,tmp,ev_c4);
+                                }
+                            }
+                            // W=8 candidates
+                            if (rem>=7) {
+                                consider(8,7,0,tmp,ev_c8);
+                                for (int s=0;s<5;s++) {
+                                    tmp[0]={s,top2[s],1,0}; consider(8,6,1,tmp,ev_c8);
+                                    if (s+1<6) { tmp[0]={s,top2[s],2,0}; consider(8,5,1,tmp,ev_c8); }
+                                }
+                                if (use_tree>=2) {
+                                    for (int s1=0;s1<4;s1++) {
+                                        tmp[0]={s1,top2[s1],1,0}; tmp[1]={s1,top3[s1],1,0};
+                                        consider(8,5,2,tmp,ev_c8);
+                                        for (int s2=s1+1;s2<5;s2++) {
+                                            tmp[0]={s1,top2[s1],1,0}; tmp[1]={s2,top2[s2],1,0};
+                                            consider(8,5,2,tmp,ev_c8);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    auto memory=llama_get_memory(ctx.get());
+                    int ver_out[8]{};
+                    int batch_toks[8]{};
+                    llama_pos batch_pos[8]{};
+                    int32_t batch_n_seq[8]{};
+                    llama_seq_id batch_seq_storage[8][4]{};
+                    llama_seq_id *batch_seq_ptrs[8]{};
+                    int8_t logit_flags[8]={1,1,1,1,1,1,1,1};
+                    for (int k=0;k<8;k++) batch_seq_ptrs[k]=batch_seq_storage[k];
+
+                    if (n_forks==0) {
+                        batch_toks[0]=anchor;
+                        for (int j=0;j<W-1;j++) batch_toks[j+1]=top1[j];
+                        auto tv0=Clock::now();
+                        child_width_score(ver_out,W);
+                        child_dflash_capture(W);
+                        auto batch=llama_batch_get_one(batch_toks,W);
+                        batch.logits=logit_flags;
+                        if (llama_decode(ctx.get(),batch)!=0) throw std::runtime_error("DFlash verify failed");
+                        child_dflash_capture(0);
+                        child_width_score(nullptr,0);
+                        df_verify_ns+=ns(Clock::now()-tv0);
+
+                        int acc=0;
+                        for (int j=0;j<W-1;j++) {
+                            int got=ver_out[j];
+                            ids.push_back(got);
+                            if (!json) emit(got);
+                            if (llama_vocab_is_eog(vocab,got) || int(ids.size())>=cap) { acc=j; goto df_done_lin; }
+                            if (got==top1[j]) acc=j+1;
+                            else { acc=j; goto df_done_lin; }
+                        }
+                        {
+                            int bonus=ver_out[W-1];
+                            ids.push_back(bonus);
+                            if (!json) emit(bonus);
+                        }
+df_done_lin:
+                        int kept=acc+1;
+                        if (kept<W) {
+                            if (!llama_memory_seq_rm(memory,0,pos+kept,-1))
+                                throw std::runtime_error("DFlash KV rollback failed");
+                        }
+                        if (!llama_vocab_is_eog(vocab,ids.back()) && int(ids.size())<cap) {
+                            auto ti0=Clock::now();
+                            child_dflash_ingest_range(0,kept);
+                            df_ingest_ns+=ns(Clock::now()-ti0);
+                        }
+                        df_rounds++;
+                        df_proposed+=(W-1);
+                        df_accepted+=acc;
+                        if (W==1) df_w1++; else if (W==4) df_w4++; else df_w8++;
+                        if (drafted && acc==0) {
+                            df_miss_streak++;
+                            if (cool_trig>0 && df_miss_streak>=cool_trig) { df_skip_left=cool_skip; df_miss_streak=0; }
+                        } else if (acc>0) df_miss_streak=0;
+                    } else {
+                        // Multi-sequence tree verification (seq 0 = primary, seq 1..n_forks = alt branches)
+                        for (int b=1;b<=n_forks;b++) llama_memory_seq_cp(memory,0,b,0,pos);
+                        int idx=0;
+                        // Primary nodes: j=0 (anchor) .. main_len (top1[main_len-1])
+                        for (int j=0;j<=main_len;j++) {
+                            batch_toks[idx]=(j==0)?anchor:top1[j-1];
+                            batch_pos[idx]=pos+j;
+                            int ns_cnt=0;
+                            batch_seq_storage[idx][ns_cnt++]=0;
+                            for (int b=1;b<=n_forks;b++) {
+                                if (forks[b-1].s>=j) batch_seq_storage[idx][ns_cnt++]=b;
+                            }
+                            batch_n_seq[idx]=ns_cnt;
+                            idx++;
+                        }
+                        // Alt branch nodes
+                        for (int b=1;b<=n_forks;b++) {
+                            forks[b-1].batch_idx=idx;
+                            int fs=forks[b-1].s;
+                            for (int c=0;c<forks[b-1].len;c++) {
+                                batch_toks[idx]=(c==0)?forks[b-1].tok:top1[fs+c];
+                                batch_pos[idx]=pos+1+fs+c;
+                                batch_seq_storage[idx][0]=b;
+                                batch_n_seq[idx]=1;
+                                idx++;
+                            }
+                        }
+                        if (idx!=W) throw std::runtime_error("Tree batch size mismatch");
+                        llama_batch batch{};
+                        batch.n_tokens=W;
+                        batch.token=batch_toks;
+                        batch.pos=batch_pos;
+                        batch.n_seq_id=batch_n_seq;
+                        batch.seq_id=batch_seq_ptrs;
+                        batch.logits=logit_flags;
+
+                        auto tv0=Clock::now();
+                        child_width_score(ver_out,W);
+                        child_dflash_capture(W);
+                        if (llama_decode(ctx.get(),batch)!=0) throw std::runtime_error("DFlash tree verify failed");
+                        child_dflash_capture(0);
+                        child_width_score(nullptr,0);
+                        df_verify_ns+=ns(Clock::now()-tv0);
+
+                        int acc=0,win_b=0,shared_kept=1,alt_kept=0,alt_idx=0;
+                        bool primary_full=true;
+                        for (int j=0;j<main_len;j++) {
+                            int got=ver_out[j];
+                            ids.push_back(got);
+                            if (!json) emit(got);
+                            if (llama_vocab_is_eog(vocab,got) || int(ids.size())>=cap) {
+                                acc=j; shared_kept=j+1; primary_full=false; break;
+                            }
+                            if (got==top1[j]) {
+                                acc=j+1;
+                                continue;
+                            }
+                            // Primary missed at j: check if any alt branch at s==j matched got!
+                            primary_full=false;
+                            shared_kept=j+1;
+                            for (int b=1;b<=n_forks;b++) {
+                                if (forks[b-1].s==j && forks[b-1].tok==got) {
+                                    win_b=b;
+                                    alt_idx=forks[b-1].batch_idx;
+                                    acc=j+1;
+                                    df_alt_wins++;
+                                    int alen=forks[b-1].len;
+                                    for (int c=0;c<alen;c++) {
+                                        int got_a=ver_out[alt_idx+c];
+                                        ids.push_back(got_a);
+                                        if (!json) emit(got_a);
+                                        alt_kept=c+1;
+                                        if (llama_vocab_is_eog(vocab,got_a) || int(ids.size())>=cap) break;
+                                        if (c+1<alen && got_a==batch_toks[alt_idx+c+1]) {
+                                            acc++; df_alt_extra++;
+                                        } else break;
+                                    }
+                                    break;
+                                }
+                            }
+                            break;
+                        }
+                        if (primary_full) {
+                            int bonus=ver_out[main_len];
+                            ids.push_back(bonus);
+                            if (!json) emit(bonus);
+                            shared_kept=main_len+1;
+                        }
+                        int total_kept=shared_kept+alt_kept;
+                        if (win_b==0) {
+                            for (int b=1;b<=n_forks;b++) llama_memory_seq_rm(memory,b,-1,-1);
+                            if (shared_kept<main_len+1) {
+                                if (!llama_memory_seq_rm(memory,0,pos+shared_kept,-1))
+                                    throw std::runtime_error("Tree primary KV rollback failed");
+                            }
+                        } else {
+                            // Compact alt_kept KV rows [pos+alt_idx] -> [pos+shared_kept] on GPU (~15 us)
+                            // so physical KV cells stay strictly contiguous and 100% bit-exact to AR.
+                            for (int b=1;b<=n_forks;b++) llama_memory_seq_rm(memory,b,-1,-1);
+                            if (!llama_memory_seq_rm(memory,0,pos+shared_kept,-1))
+                                throw std::runtime_error("Tree alt KV rollback failed");
+                            int rtoks[4]{},rdummy[4]{};
+                            int8_t rlf[4]{};
+                            for (int c=0;c<alt_kept;c++) rtoks[c]=batch_toks[alt_idx+c];
+                            static bool redec=std::getenv("DF_REDECODE_ALT") && std::string(std::getenv("DF_REDECODE_ALT"))=="1";
+                            if (redec) {
+                                int8_t rlf1[4]={1,1,1,1};
+                                child_width_score(rdummy,alt_kept);
+                                auto rb=llama_batch_get_one(rtoks,alt_kept);
+                                rb.logits=rlf1;
+                                if (llama_decode(ctx.get(),rb)!=0) throw std::runtime_error("Tree alt redecode failed");
+                                child_width_score(nullptr,0);
+                            } else {
+                                child_dflash_kv_shift(pos+alt_idx,pos+shared_kept,alt_kept);
+                                auto rb=llama_batch_get_one(rtoks,alt_kept);
+                                rb.logits=rlf;
+                                if (llama_decode(ctx.get(),rb)!=0) throw std::runtime_error("Tree KV shift failed");
+                            }
+                        }
+                        if (llama_memory_seq_pos_max(memory,0)!=pos+total_kept-1)
+                            throw std::runtime_error("Tree KV position mismatch");
+                        if (!llama_vocab_is_eog(vocab,ids.back()) && int(ids.size())<cap) {
+                            auto ti0=Clock::now();
+                            child_dflash_ingest_range(0,shared_kept);
+                            if (alt_kept>0) child_dflash_ingest_range(alt_idx,alt_kept);
+                            df_ingest_ns+=ns(Clock::now()-ti0);
+                        }
+                        df_rounds++;
+                        df_forked++;
+                        df_proposed+=(W-1);
+                        df_accepted+=acc;
+                        if (W==4) df_w4++; else df_w8++;
+                        if (drafted && acc==0) {
+                            df_miss_streak++;
+                            if (cool_trig>0 && df_miss_streak>=cool_trig) { df_skip_left=cool_skip; df_miss_streak=0; }
+                        } else if (acc>0) df_miss_streak=0;
+                    }
+                    continue;
+                } else {
+                    int tok=ids.back();
+                    int out_tok=-1;
+                    int8_t lf=1;
+                    child_width_score(&out_tok,1);
+                    auto batch=llama_batch_get_one(&tok,1);
+                    batch.logits=&lf;
+                    if (llama_decode(ctx.get(),batch)!=0) throw std::runtime_error("AR decode failed");
+                    child_width_score(nullptr,0);
+                    ids.push_back(out_tok);
+                }
+#else
                 ids.push_back(predict(&ids.back(),1));
+#endif
             }
             if (!json) emit(ids.back());
         }
@@ -525,6 +952,14 @@ int main(int argc,char **argv) try {
                       {"prefill_ns",ns(ready-prefill)},{"decode_ns",ns(render-ready)},
                       {"render_ns",ns(Clock::now()-render)}};
             if (trace) row["routes"]=routes;
+#ifdef MICRO_CHILD_DFLASH
+            if (use_dflash) {
+                row["dflash"]={{"rounds",df_rounds},{"proposed",df_proposed},{"accepted",df_accepted},
+                               {"w1",df_w1},{"w4",df_w4},{"w8",df_w8},
+                               {"forked",df_forked},{"alt_wins",df_alt_wins},{"alt_extra",df_alt_extra},
+                               {"draft_ns",df_draft_ns},{"verify_ns",df_verify_ns},{"ingest_ns",df_ingest_ns}};
+            }
+#endif
 #ifdef MICRO_SPLIT
             row["decode_hot"]=stats.hot;
             row["decode_total"]=stats.total;
