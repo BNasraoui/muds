@@ -1,0 +1,8 @@
+[
+  {"task":"craft","prompt":"Lara has 7 rolls of ribbon, each 3 meters long. She cuts 18 pieces of 85 cm each. How many centimeters of ribbon are left in total? Show your reasoning briefly.","cap":100},
+  {"task":"reminder","prompt":"Write a short, friendly reminder email to volunteers. The river cleanup is on June 8 from 8 to 11 am, meeting by the stone bridge. Ask them to bring gloves and a refillable water bottle. Breakfast is provided. Sign it Lin.","cap":118},
+  {"task":"balanced","prompt":"Write only Python code for a function balanced(s) that checks whether parentheses in s are balanced. Ignore all other characters. Include no tests or explanations.","cap":144},
+  {"task":"swedish","prompt":"Translate into Swedish without commentary: When the rain stopped, we put on our boots and walked along the shore looking for colorful stones.","cap":82},
+  {"task":"sky","prompt":"Why does the sky often look orange or pink just before sunset? Explain in three short sentences for a middle school class.","cap":104},
+  {"task":"pantry","prompt":"An inventory lists 18 jars of honey, 9 jars of jam and 31 tins of tea. Four jars of honey are sold and six jars of jam arrive. Return the updated counts in a JSON object with keys honey, jam and tea, followed by a total key. No extra text.","cap":78}
+]

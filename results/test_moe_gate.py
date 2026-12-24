@@ -5,6 +5,23 @@ import moe_tune as tune
 
 
 class Gate(unittest.TestCase):
+    def test_down_requires_every_routed_row_and_no_prompt_work(self):
+        base=tune.replace(tune.BASE,gpu_greedy=True,gate=2)
+        p=tune.replace(base,tail=1)
+        self.assertIn(p,tune.neighbors(base,8,4))
+        row={"ids":[2,3,151645],"gate":2,"gate_launches":44,"gate_checked":270336,
+             "tail":1,"tail_launches":44,"tail_checked":720896}
+        tune.gate_coverage(p,row,True)
+        for mistake in ({"tail":0},{"tail_launches":66},{"tail_checked":720895}):
+            with self.assertRaises(ValueError):
+                tune.gate_coverage(p,{**row,**mistake},True)
+
+    def test_mixed_policy_rates_charge_only_their_own_tokens(self):
+        base=tune.replace(tune.BASE,gpu_greedy=True,gate=2)
+        opt=tune.replace(base,tail=2)
+        rows=[{"ids":[1,2,151645],"eog":True,"gate":2,"tail":p.tail} for p in (base,opt,opt,base)]
+        self.assertEqual(moe_gate.visible_tokens(rows,[base,opt,opt,base],1),{base:4,opt:4})
+
     def test_all_gpu_layers_checked_after_prefill_only(self):
         policy=tune.replace(tune.BASE,gate=1)
         row={"ids":[11,19,151645],"gate":1,"gate_launches":44,"gate_checked":270336}
@@ -30,3 +47,10 @@ class Gate(unittest.TestCase):
         self.assertEqual(moe_gate.gate_times(text,160),[30,26,28])
         with self.assertRaises(ValueError):
             moe_gate.gate_times(text.replace("220 280","198 280"),160)
+
+    def test_tail_event_accounting_keeps_gate_separate(self):
+        data="""MICRO_KERNEL 30 660 20000 768x8x1 micro_gateILi1E
+MICRO_KERNEL 30 220 1900 2048x8x1 mul_mat_vec_q
+MICRO_KERNEL 30 220 1450 512x8x1 micro_tailILi32E
+MICRO_KERNEL 30 220 1320 256x8x1 micro_tailILi16E"""
+        self.assertEqual(moe_gate.gate_times(data,160,"tail"),[190,145,132])

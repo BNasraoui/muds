@@ -111,6 +111,7 @@ int main(int argc,char **argv) try {
     int threads=setting("MOE_THREADS",4,8),tile=setting("MOE_TILE",16,32);
     int balance=setting("MOE_BALANCE",0,2);
     int gate_mode=setting("MOE_GATE",0,2);
+    int tail_mode=setting("MOE_TAIL",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -258,8 +259,9 @@ int main(int argc,char **argv) try {
         bool timeline=req.value("timeline",false);
         greedy=req.value("gpu_greedy",gpu_greedy);
         int gate=req.value("gate",gate_mode);
-        if (gate<0 || gate>2 || (gate && draft_depth))
-            throw std::invalid_argument("Expected gate mode 0..2 without drafting");
+        int tail_kernel=req.value("tail",tail_mode);
+        if (gate<0 || gate>2 || tail_kernel<0 || tail_kernel>2 || ((gate || tail_kernel) && draft_depth))
+            throw std::invalid_argument("Expected GPU expert modes 0..2 without drafting");
         reductions=checked=0;
         if (team<1 || team>8 || (draft_depth && (team!=4 || timeline || greedy)))
             throw std::invalid_argument("Invalid worker count or draft profiler");
@@ -281,7 +283,7 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         split_finish_prompt();
         auto prompt_counts=split_counts();
-        gate_begin(gate,audit);
+        gate_begin(gate,tail_kernel,audit);
 #endif
         auto ready=Clock::now();
         std::string text;
@@ -372,6 +374,9 @@ int main(int argc,char **argv) try {
             row["gate"]=gate;
             row["gate_launches"]=tail.launches;
             row["gate_checked"]=tail.checked;
+            row["tail"]=tail_kernel;
+            row["tail_launches"]=tail.tail_launches;
+            row["tail_checked"]=tail.tail_checked;
             row["workers"]=stats.workers;
             row["prompt_workers"]=prompt_counts.workers;
             row["threads"]=team;

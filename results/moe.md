@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests five groups of changes. Each group starts from the
+process tests six groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -275,6 +275,8 @@ requests in forward and reverse policy order.
 4. `MOE_GREEDY` (0, 1): select the greedy ID on the CPU or GPU.
 5. `MOE_GATE` (unset, 1, 2): compare stock CUDA with the two
    Pascal GPU expert kernels described below.
+6. `MOE_TAIL` (unset, 1, 2): compare stock CUDA with 32 or 16
+   lanes per GPU down row.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -352,6 +354,22 @@ requests plus microbatch boundaries. The control uses GPU greedy
 selection. Kernel event profiling and audits run outside the timed
 sessions. Append `--verify` and the pinned tokenizer to `measure`
 or `check` for independent tokenizer checks.
+
+### GPU-resident down projections
+
+`MOE_TAIL=1` or `2` replaces the Q4_K × Q8_1 projection in the last
+22 layers during single-token decode. Mode 1 uses a warp per row,
+mode 2 uses a half-warp. JSON `tail` accepts 0 (stock), 1 or 2.
+The separate `MOE_DOWN` controls the first 26 hybrid layers.
+Audit checks all 16,384 results per launch against the original kernel.
+The [down trial](../evidence/moe-tail-v1/) uses the one-warp gate
+and GPU greedy selection in every arm. With the same build and probe:
+
+```sh
+python3 results/moe_tail.py measure out/my-tail
+python3 results/moe_tail.py check out/my-tail
+python3 results/moe_tune.py run out/my-tail
+```
 
 ## Reproduce
 

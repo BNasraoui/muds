@@ -14,19 +14,21 @@ POLICIES=[replace(CONTROL,gate=k) for k in range(3)]
 CASES=Path(__file__).with_name("moe_gate_cases.json")
 
 
-def gate_times(text,steps):
+def gate_times(text,steps,field="gate"):
     """Per-step event nanoseconds; sampling continues across policy boundaries."""
     result=[None]*3
+    kernels=(("768x8x1","mul_mat_vec_q"),("768x8x1","micro_gateILi4E"),("768x8x1","micro_gateILi1E"))
+    if field=="tail":
+        kernels=(("2048x8x1","mul_mat_vec_q"),("512x8x1","micro_tailILi32E"),("256x8x1","micro_tailILi16E"))
     for line in text.splitlines():
         if not line.startswith("MICRO_KERNEL "):
             continue
         _,total,count,ns,grid,name=line.split()
-        if grid!="768x8x1":
+        key=next((i for i,(shape,pattern) in enumerate(kernels) if grid==shape and pattern in name),None)
+        if key is None:
             continue
-        key=next((i for i,pattern in enumerate(("mul_mat_vec_q","micro_gateILi4E","micro_gateILi1E"))
-                  if pattern in name),None)
-        if key is None or result[key] is not None:
-            raise ValueError("Unexpected gate kernel")
+        if result[key] is not None:
+            raise ValueError("Duplicate expert kernel")
         samples=(key+1)*steps//16-key*steps//16
         if (not samples or int(total)!=3*steps//16 or int(count)!=22*samples or int(ns)<=0):
             raise ValueError("Incorrect GPU layer sample count")
@@ -36,7 +38,14 @@ def gate_times(text,steps):
     return result
 
 
-def run(folder,name,policies,items,refs,device,measure,tokenizer):
+def visible_tokens(rows,policies,size):
+    totals=dict.fromkeys(policies,0)
+    for i,row in enumerate(rows):
+        totals[policies[i//size]]+=len(row["ids"])-row["eog"]
+    return totals
+
+
+def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
     path=folder/(name+".jsonl")
     audit=name in ("verify","audit")
     profile=name=="kernels"
@@ -59,40 +68,43 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer):
         text=log.read_text() if log.exists() else gzip.decompress(path.with_suffix(".log.gz").read_bytes()).decode()
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
-        print("gate event ms/step",[ns/1e6 for ns in gate_times(text,steps)])
+        print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
     elif audit:
-        print(name,"GPU gate values",sum(r["gate_checked"] for r in rows),
+        print(name,"GPU",field,"values",sum(r[field+"_checked"] for r in rows),
               "greedy IDs",sum(r["greedy_checked"] for r in rows))
     else:
         print(name,"mixed session",summary)
+        counts=visible_tokens(rows,policies,len(items))
         for policy,passes in times.items():
-            visible=sum(len(r["ids"])-r["eog"] for r in rows if r["gate"]==policy.gate)
-            print("mode",policy.gate,passes,visible*1e9/sum(passes),"visible tok/s",flush=True)
+            mode=getattr(policy,field)
+            print(field,mode,passes,counts[policy]*1e9/sum(passes),"visible tok/s",flush=True)
     return times,h
 
 
-def evaluate(folder,device,measure,tokenizer):
-    fresh=json.loads(CASES.read_bytes())
+def evaluate(folder,device,measure,tokenizer,field="gate"):
+    control=CONTROL if field=="gate" else POLICIES[2]
+    policies=[replace(control,**{field:k}) for k in range(3)]
+    fresh=json.loads(CASES.with_name(f"moe_{field}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
-    run(folder,"verify",POLICIES[1:],dev,targets,device,measure,tokenizer)
-    screen,_=run(folder,"screen",POLICIES+POLICIES[::-1],dev,targets,device,measure,tokenizer)
-    candidate=min(POLICIES[1:],key=lambda p:sum(screen[p]))
-    print("frozen mode",candidate.gate,flush=True)
-    run(folder,"kernels",POLICIES,dev,targets,device,measure,tokenizer)
-    order=[CONTROL,candidate,candidate,CONTROL]
-    times,header=run(folder,"transfer",order,fresh,refs,device,measure,tokenizer)
+    run(folder,"verify",policies[1:],dev,targets,device,measure,tokenizer,field)
+    screen,_=run(folder,"screen",policies+policies[::-1],dev,targets,device,measure,tokenizer,field)
+    candidate=min(policies[1:],key=lambda p:sum(screen[p]))
+    print("frozen mode",getattr(candidate,field),flush=True)
+    run(folder,"kernels",policies,dev,targets,device,measure,tokenizer,field)
+    order=[control,candidate,candidate,control]
+    times,header=run(folder,"transfer",order,fresh,refs,device,measure,tokenizer,field)
     base=moe_cuda.EVIDENCE/"moe-split-v1"
     boundary=json.loads((base/"boundary.json").read_bytes())
     prior=serving.read(base/"check-local.jsonl")[1][:len(boundary)]
-    run(folder,"audit",[candidate],boundary+fresh,prior+refs,device,measure,tokenizer)
-    selected=tune.promote(candidate,times,set(),True,CONTROL)
-    if tune.choose(CONTROL,screen,set())!=candidate:
-        selected=CONTROL
+    run(folder,"audit",[candidate],boundary+fresh,prior+refs,device,measure,tokenizer,field)
+    selected=tune.promote(candidate,times,set(),True,control)
+    if tune.choose(control,screen,set())!=candidate:
+        selected=control
     footprint=(header["gpu_free_before"]-header["gpu_free_ready"]+2**20-1)//2**20
     return {"hardware":device,"checkpoint":tune.CHECKPOINT,"footprint_mib":footprint,
-            "policy":asdict(selected),"challenger":asdict(candidate),"gain":sum(times[CONTROL])/sum(times[selected])-1}
+            "policy":asdict(selected),"challenger":asdict(candidate),"gain":sum(times[control])/sum(times[selected])-1}
 
 
 if __name__=="__main__":
