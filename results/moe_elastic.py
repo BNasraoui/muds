@@ -54,6 +54,29 @@ def run(folder,measure,tokenizer):
               {key:sum(r[key] for r in rows) for key in
                ("prefill_ns","decode_ns","decode_hot","pair_changes","down_changes")},
               "down hits",sum(r["down_decode"]["hot"] for r in rows))
+    for k in (1,0):
+        path=folder/f"time{k}.jsonl"
+        p=tune.replace(base,reuse=3 if k else 0)
+        if measure:
+            env=tune.environment(p,hw)
+            if k:
+                env["MOE_ELASTIC"]=str(k)
+            moe.measure(path,"split",26,[dict(i,timeline=True) for i in dev],env)
+        _,rows,_=moe_down.session(path,dev,p.down,False,False,tokenizer,p.cpu_q3,device=hw["gpu"],elastic=k)
+        phases=("start","expert","gaps","tail","sample")
+        for ref,row in zip(refs,rows,strict=True):
+            times=row["timeline"]
+            if (not tune.validate(p,hw,ref,row,False,k) or times["graphs"]!=26*(len(row["ids"])-1)
+                    or not 0<=sum(times[key] for key in phases)<=row["decode_ns"]):
+                raise ValueError("Invalid timeline")
+        steps=sum(len(r["ids"])-1 for r in rows)
+        print(k,"ms/step",{key:round(sum(r["timeline"][key] for r in rows)/steps/1e6,4) for key in phases})
+    profile=folder/"profile"
+    if measure:
+        profile.mkdir()
+        tune.write(profile/"device.json",hw)
+    for kernels in (False,True):
+        moe_cuda.profile(profile,base,dev,refs,hw,measure,tokenizer,kernels)
 
 
 if __name__=="__main__":
