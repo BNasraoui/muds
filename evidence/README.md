@@ -79,6 +79,8 @@ Its ZIP instructions refer to the standalone handoff package.
   checked against actual host work on 24 earlier requests.
 - [30B elastic slots](moe-elastic-v1/): time the reduction in host
   work against the cost of moving weights during decode.
+- [30B shared Q3 inputs](moe-cta-v1/): CUDA block-level input reuse;
+  exact outputs, mixed results across transfer orders.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
