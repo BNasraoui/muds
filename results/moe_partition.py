@@ -33,7 +33,8 @@ def ranking(rows):
         scores=Counter()
         for r in rows:
             g=r["routes"][layer]
-            for part in (g[:r["input"]],g[r["input"]:]):
+            n=1 if layer==47 else r["input"]
+            for part in (g[:n],g[n:]):
                 for i,count in Counter(i for ids in part for i in ids).items():
                     scores[i]+=sqrt(count/len(part))
         result.append(sorted(range(128),key=lambda i:(-scores[i],i)))
@@ -42,9 +43,9 @@ def ranking(rows):
 
 def work(row,profile,removed):
     pairs,downs=capacities(removed)
-    n=row["input"]
     total=Counter(prefix_bytes=0,tail_bytes=0,tail_upload=0,tail_contacts=0)
     for l,(history,rank) in enumerate(zip(row["routes"],profile,strict=True)):
+        n=1 if l==47 else row["input"]
         prompt=Counter(i for ids in history[:n] for i in ids)
         if l>=26:
             cold=set(rank[128-removed:])
@@ -74,7 +75,8 @@ def replay(path):
         raise ValueError("Expected 24 intact local answers")
     for ref,r in zip(refs,rows,strict=True):
         if (len(r["routes"])!=48 or r["routes"][:26]!=ref["routes"]
-                or any(len(g)!=r["input"]+len(r["ids"])-1 for g in r["routes"])
+                or any(len(g)!=r["input"]+len(r["ids"])-1 for g in r["routes"][:47])
+                or len(r["routes"][47])!=len(r["ids"])
                 or any(len(ids)!=8 or len(set(ids))!=8 or min(ids)<0 or max(ids)>=128
                        for g in r["routes"] for ids in g)):
             raise ValueError("Invalid routes or prefix drift")

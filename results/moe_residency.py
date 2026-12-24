@@ -21,7 +21,9 @@ def attach(rows,lines,all_layers=False):
         row["routes"]=[[] for _ in range(48 if all_layers else 26)]
         for n in [row["input"]]+[1]*(len(row["ids"])-1):
             for layer,history in enumerate(row["routes"]):
-                for t in range(n):
+                # Only the final prompt position requires output logits.
+                width=1 if layer==47 else n
+                for t in range(width):
                     if layer<26:
                         values=next(records,None)
                         if not values or len(values)!=9 or int(values[0])!=layer:
@@ -29,7 +31,7 @@ def attach(rows,lines,all_layers=False):
                         ids=list(map(int,values[1:]))
                     if all_layers:
                         data=list(map(int,next(top,[])))
-                        if (len(data)!=10 or data[:2]!=[n,t] or layer<26 and data[2:]!=ids):
+                        if (len(data)!=10 or data[:2]!=[width,t] or layer<26 and data[2:]!=ids):
                             raise ValueError("Incomplete or inconsistent GPU top-k")
                         ids=data[2:]
                     history.append(ids)

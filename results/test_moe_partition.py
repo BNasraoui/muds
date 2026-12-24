@@ -17,7 +17,7 @@ class Partition(unittest.TestCase):
         cold=list(range(8))
         prompt=list(range(8,16))
         profile=[list(range(16,128))+cold+prompt]*48
-        row={"input":3,"routes":[[prompt]*3+[cold,prompt]]*48}
+        row={"input":3,"routes":[[prompt]*3+[cold,prompt]]*47+[[prompt,cold,prompt]]}
         result=study.work(row,profile,0)
         self.assertEqual(result["prefix_bytes"],26*12*768*880*2+13*2048*(3*528+23*432))
         self.assertEqual(result["tail_bytes"],0)
@@ -27,6 +27,6 @@ class Partition(unittest.TestCase):
     def test_tail_cold_loads_count_once_per_expert_per_prompt(self):
         g=list(range(8))
         profile=[list(range(127,-1,-1))]*48
-        result=study.work({"input":4,"routes":[[g]*6]*48},profile,8)
+        result=study.work({"input":4,"routes":[[g]*6]*47+[[g]*3]},profile,8)
         self.assertEqual(result["tail_contacts"],44)
         self.assertEqual(result["tail_bytes"],result["tail_upload"]*2)

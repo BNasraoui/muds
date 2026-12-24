@@ -9,12 +9,13 @@ class Residency(unittest.TestCase):
         lines=[]
         for n in (2,1):
             for layer in range(48):
-                for t in range(n):
-                    lines.append(f"MICRO_TOP {n} {t} {layer} 73 74 75 76 77 78 79")
+                width=n if layer<47 else 1
+                for t in range(width):
+                    lines.append(f"MICRO_TOP {width} {t} {layer} 73 74 75 76 77 78 79")
                 if layer<26:
                     lines.extend([f"MICRO_ROUTE {layer} {layer} 73 74 75 76 77 78 79"]*n)
         study.attach(rows,lines,all_layers=True)
-        self.assertEqual(rows[0]["routes"][47],[[47,73,74,75,76,77,78,79]]*3)
+        self.assertEqual(rows[0]["routes"][47],[[47,73,74,75,76,77,78,79]]*2)
         for wrong in (lines[:-1],lines+[lines[-1]],lines[:1]+lines[2:],
                       [lines[0].replace("0 73","1 73")]+lines[1:]):
             with self.assertRaises(ValueError):
