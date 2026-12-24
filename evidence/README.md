@@ -125,6 +125,8 @@ Its ZIP instructions refer to the standalone handoff package.
   passed exact checks but did not improve external time.
 - [Multi-position KV audit](moe-width-kv-v1/): state diverges before
   the first expert at widths 8 and above. Includes perfect-draft costs.
+- [Projection isolation](moe-width-slice-v1/): single-position attention
+  and router products restore the tested rows through layer 26 at widths 8–64.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
