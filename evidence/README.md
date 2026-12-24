@@ -107,6 +107,10 @@ Its ZIP instructions refer to the standalone handoff package.
   in both development orders.
 - [Task mask overlap](moe-fisher-v1/): reconstruct the published
   Qwen3-4B matrix and compare with a separate 30B storage budget.
+- [30B attention input reuse](moe-qkv-v1/): 96 fewer packs per decode
+  step, reverse-order loss on transfer.
+- [Hybrid cache planes](moe-planes-v1/): standalone CUDA timings and
+  exact comparison with the hybrid Q3_K projection.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
