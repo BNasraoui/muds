@@ -73,6 +73,10 @@ Its ZIP instructions refer to the standalone handoff package.
   results on the host before returning one vector to CUDA.
 - [30B pinned handoff](moe-bridge-v1/): enqueue router inputs and
   merged outputs directly on the producer and consumer streams.
+- [30B graph replay](moe-graph-v1/): exact GPU segment outputs but
+  no decode saving on Pascal.
+- [30B expert placement](moe-residency-v1/): causal simulations
+  checked against actual host work on 24 earlier requests.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
