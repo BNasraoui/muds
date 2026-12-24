@@ -22,8 +22,8 @@ For a text-only guide, start with the [docs index](docs/README.md).
 
 - [Evidence and offline checks](evidence/README.md)
 - [GPU setup and interactive usage](gpu/README.md)
-- [30B mixture-of-experts pilot](results/moe.md) — hybrid CPU/GTX 1070
-  inference through the stock llama.cpp library.
+- [30B mixture-of-experts pilot](results/moe.md) — hybrid llama.cpp
+  inference with optional [Blood dispatch and CUDA expert prefetch](evidence/moe-dispatch-v1/).
 - [Accelerated engine, build and benchmark method](results/accelerated.md)
 - [2K context, adaptive verification and SGLang comparison](results/serving.md)
 - [Quality audit and agent handoff](results/quality-audit/HANDOFF.md)
