@@ -131,6 +131,8 @@ Its ZIP instructions refer to the standalone handoff package.
   4–64 matched all tested choices and saved rows, but took at least 18.28 ms/input.
 - [Whole-expert screen](moe-whole-v1/): keep the activation and its
   quantization on the GPU, with four CPU workers processing misses.
+- [Joined placement](moe-joined-v1/): 35.74 → 39.53 visible tok/s
+  on six fresh ×16 requests with complete greedy agreement.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
