@@ -129,6 +129,8 @@ Its ZIP instructions refer to the standalone handoff package.
   and router products restore the tested rows through layer 26 at widths 8–64.
 - [GPU expert and vocabulary isolation](moe-width-expert-v1/): widths
   4–64 matched all tested choices and saved rows, but took at least 18.28 ms/input.
+- [Whole-expert screen](moe-whole-v1/): keep the activation and its
+  quantization on the GPU, with four CPU workers processing misses.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
