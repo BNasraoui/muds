@@ -5,6 +5,9 @@
 #include "moe_q3.h"
 #include "moe_q4.h"
 #include "moe_merge.h"
+#ifdef MICRO_GRAPH
+#include "moe_graph.h"
+#endif
 #include "moe_neuron.h"
 #include "dispatch.h"
 #include <ggml-cpu.h>
@@ -670,7 +673,11 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
         dlsym(RTLD_NEXT,"ggml_backend_graph_compute_async"));
     if (!original) std::abort();
     auto submit=[&](ggml_cgraph *g) {
+#ifdef MICRO_GRAPH
+        auto status=graph_submit(backend,g,original);
+#else
         auto status=original(backend,g);
+#endif
         if (status==GGML_STATUS_SUCCESS && bridging()) queue_inputs(backend,g);
         return status;
     };

@@ -80,8 +80,9 @@ def verify_tokens(path,items,rows):
             raise ValueError(f"Tokenization mismatch: {req['task']}")
 
 
-def measure(path,placement,count,items,env=None):
-    cmd=["./ask-moe","--json",placement,str(count)]
+def measure(path,placement,count,items,env=None,*,server=None):
+    cmd=([server,model,placement,str(count),"json"] if server else
+         ["./ask-moe","--json",placement,str(count)])
     rows=[]
     with path.with_suffix(".log").open("x") as device:
         start=perf_counter_ns()

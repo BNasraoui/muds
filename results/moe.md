@@ -455,6 +455,24 @@ python3 results/moe_bridge.py measure out/my-bridge
 python3 results/moe_bridge.py check out/my-bridge
 ```
 
+### Pascal graph diagnostic
+
+The separate `graph` build measures CUDA graph capture and replay
+per request. Build the regular split server and dispatch library first.
+The launcher compares eager decode, capture on the 26 GPU segments
+preceding host experts, and capture including the final GPU segment.
+It checks tensor addresses, dimensions, strides and operator parameters
+before reuse. The first evaluation discovers the CUDA stream; capture,
+instantiation, replay and destruction all count toward external time.
+In a separate paired pass, compare the 26 normalized activations,
+router IDs, weights and every final logit against eager execution.
+
+```sh
+sh results/build_moe_split.sh graph
+python3 results/moe_graph.py measure out/my-graph
+python3 results/moe_graph.py check out/my-graph
+```
+
 ### Decode budget
 
 `python3 results/moe_budget.py evidence/moe-tail-v1 --goal 60` uses

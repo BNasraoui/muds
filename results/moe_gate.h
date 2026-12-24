@@ -7,3 +7,8 @@ struct GateCounts {
 };
 void gate_begin(int mode,int tail,int dense,bool audit);
 GateCounts gate_end(int steps);
+#ifdef MICRO_GRAPH
+GateCounts graph_counts();
+void graph_add(const GateCounts &delta);
+void graph_stream(void *stream);
+#endif

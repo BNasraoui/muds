@@ -245,7 +245,20 @@ GateCounts gate_end(int steps) {
     return counts;
 }
 
+#ifdef MICRO_GRAPH
+GateCounts graph_counts() { return counts; }
+void graph_add(const GateCounts &delta) {
+    require(!checking,"capture during projection audit");
+    counts.launches+=delta.launches;
+    counts.tail_launches+=delta.tail_launches;
+    counts.dense_launches+=delta.dense_launches;
+}
+#endif
+
 extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void **args,size_t sm,cudaStream_t stream) {
+#ifdef MICRO_GRAPH
+    graph_stream(stream);
+#endif
     using Launch=cudaError_t (*)(const void *,dim3,dim3,void **,size_t,cudaStream_t);
     static auto launch=reinterpret_cast<Launch>(dlsym(RTLD_NEXT,"cudaLaunchKernel"));
     require(launch!=nullptr,"CUDA dispatch unavailable");

@@ -12,6 +12,9 @@
 #include <vector>
 #ifdef MICRO_SPLIT
 #include "moe_gate.h"
+#ifdef MICRO_GRAPH
+#include "moe_graph.h"
+#endif
 #include "moe_split.h"
 #include "moe_neuron.h"
 #include <omp.h>
@@ -334,6 +337,11 @@ int main(int argc,char **argv) try {
         split_finish_prompt();
         auto prompt_counts=split_counts();
         gate_begin(gate,tail_kernel,dense,audit);
+#ifdef MICRO_GRAPH
+        int graph=req.at("graph"),compare=req.value("compare",0);
+        if (draft_depth || audit || !json || !greedy) throw std::invalid_argument("Expected graph diagnostic");
+        graph_begin(graph,compare);
+#endif
 #endif
         auto ready=Clock::now();
         std::string text;
@@ -405,6 +413,9 @@ int main(int argc,char **argv) try {
         bool eog=llama_vocab_is_eog(vocab,ids.back());
 #ifdef MICRO_SPLIT
         auto stats=split_counts();
+#ifdef MICRO_GRAPH
+        auto replay=graph_end(int(ids.size())-1);
+#endif
         auto tail=gate_end(int(ids.size())-1);
         if (stats.merged!=(merge?26*(int(ids.size())-1):0) || prompt_counts.merged!=(merge==2?26*n:0))
             throw std::runtime_error("Incomplete CPU merge coverage");
@@ -423,6 +434,11 @@ int main(int argc,char **argv) try {
             row["decode_total"]=stats.total;
             row["minimum"]=minimum;
             row["gpu_greedy"]=greedy;
+#ifdef MICRO_GRAPH
+            row["graph"]=graph;
+            row["segments"]={replay.eager,replay.captured,replay.replayed};
+            row["compared"]=replay.compared;
+#endif
             row["reductions"]=reductions;
             row["greedy_checked"]=checked;
             row["gate"]=gate;
