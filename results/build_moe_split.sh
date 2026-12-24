@@ -62,6 +62,8 @@ compile results/test_moe_q4.cpp
 "$tmp"
 compile results/test_moe_merge.cpp
 "$tmp"
+compile results/test_moe_qkv_order.cpp
+"$tmp"
 compile -isystem "$cuda/include" results/test_moe_split.cpp
 "$tmp"
 if [ "${1:-}" != test ]; then

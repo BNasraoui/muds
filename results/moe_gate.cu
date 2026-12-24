@@ -1,6 +1,7 @@
 // Micro's GPU-resident projections on Pascal. Unlike the
 // hybrid path this consumes the CUDA backend's Q8_1 blocks, not CPU Q8_K.
 #include "moe_gate.h"
+#include "moe_qkv.h"
 #include <cuda_fp16.h>
 #include <ggml.h>
 #include <cstdio>
@@ -258,6 +259,12 @@ template<class T> T arg(void *p) {
     return x;
 }
 GateCounts counts{};
+// This buffer is independent of the backend's temporary pool, whose
+// lifetime ends as soon as each individual projection is submitted.
+__device__ Q8 qkv_input[64];
+Q8 *packed=nullptr;
+QkvOrder order;
+int quantizations=0;
 int mode=0,tail_mode=0,dense_mode=0,cta_mode=0;
 bool checking=false;
 // A failed diagnostic should not dump the resident model to disk.
@@ -278,8 +285,13 @@ void gate_begin(int setting,int tail,int dense,bool audit,int cta) {
     require(setting>=0 && setting<=2,"invalid setting");
     require(tail>=0 && tail<=2,"invalid down setting");
     require(dense>=0 && dense<=3,"invalid dense setting");
-    require(cta>=0 && cta<=5 && (cta<5 || tail==2) && (!cta || dense) && (cta<2 || setting==2) &&
+    require(cta>=0 && cta<=6 && (cta<5 || tail==2) && (!cta || dense) && (cta<2 || setting==2) &&
             (cta<3 || dense==1),"invalid CTA policy");
+#ifdef MICRO_GRAPH
+    require(cta!=6,"QKV reuse requires eager submission");
+#endif
+    if (cta==6 && !packed) check(cudaGetSymbolAddress(reinterpret_cast<void **>(&packed),qkv_input));
+    quantizations=0;
     cta_mode=cta;
     mode=setting;
     tail_mode=tail;
@@ -300,6 +312,9 @@ GateCounts gate_end(int steps) {
     int staged=cta_mode>=2?118:cta_mode?96:0;
     if (cta_mode==5) staged+=22;
     require(counts.cta_launches==(staged+extra)*steps,"incomplete staged projections");
+    if (cta_mode==6)
+        require(order.complete() && quantizations==167*steps && counts.qkv_reused==96*steps &&
+                counts.qkv_checked==(checking?96*steps*int(sizeof(qkv_input)):0),"incomplete QKV reuse");
     mode=tail_mode=dense_mode=cta_mode=0;
     return counts;
 }
@@ -364,6 +379,65 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
         }
     }
 #endif
+    if (cta_mode==6 && grid.x==8 && grid.y==1 && grid.z==1 && block.x==256 && block.y==1 && block.z==1 && !sm) {
+        static const void *quant=nullptr;
+        if (fn!=quant) {
+            const char *name;
+            check(cudaFuncGetName(&name,fn));
+            if (!strcmp(name,"_Z13quantize_q8_1PKfPvlllllj5uint3")) quant=fn;
+        }
+        if (fn==quant) {
+            // The first 26 layers pack Q,V,K; the last 22 also pack
+            // a gate/up input. The remaining row is the vocabulary.
+            int i=quantizations++%167;
+            if (i==166 || (i>=78 && (i-78)%4==3)) {
+                require(order.complete(),"unfinished attention before gate or vocabulary");
+                return launch(fn,grid,block,args,sm,stream);
+            }
+            require(arg<long>(args[2])==2048 && arg<long>(args[6])==2048 &&
+                    arg<unsigned>(args[7])==1 && arg<uint3>(args[8]).z==1,"unexpected QKV quantizer");
+            auto action=order.quant(arg<const float *>(args[0]),arg<void *>(args[1]),stream);
+            require(action!=QkvOrder::invalid,"QKV activation changed");
+            if (action==QkvOrder::first) {
+                void *forward[9];
+                memcpy(forward,args,sizeof forward);
+                forward[1]=&packed;
+                return launch(fn,grid,block,forward,sm,stream);
+            }
+            counts.qkv_reused++;
+            if (checking) {
+                unsigned char stock[sizeof(qkv_input)],saved[sizeof(qkv_input)];
+                check(launch(fn,grid,block,args,sm,stream));
+                check(cudaMemcpyAsync(stock,order.buffer,sizeof stock,cudaMemcpyDeviceToHost,stream));
+                check(cudaMemcpyAsync(saved,packed,sizeof saved,cudaMemcpyDeviceToHost,stream));
+                check(cudaStreamSynchronize(stream));
+                require(!memcmp(stock,saved,sizeof saved),"QKV packed input mismatch");
+                counts.qkv_checked+=sizeof saved;
+            }
+            return cudaSuccess;
+        }
+    }
+    void *projection[19];
+    if (cta_mode==6 && order.pending) {
+        require(grid.y==1 && grid.z==1 && block.x==32 && block.y==4 && block.z==1 && !sm,
+                "unexpected launch after QKV packing");
+        static const void *known[3]{};
+        if (fn!=known[order.next]) {
+            const char *name;
+            check(cudaFuncGetName(&name,fn));
+            constexpr char q5[]="_Z13mul_mat_vec_qIL9ggml_type13ELi1ELb0ELb0EEvPKvS2_PKi31ggml_cuda_mm_fusion_args_devicePfj5uint3jjjS7_jjjS7_jjjj";
+            require(order.next==1?(!strcmp(name,down_symbol) || !strcmp(name,q5)):!strcmp(name,query_symbol),
+                    "unexpected QKV projection type");
+            known[order.next]=fn;
+        }
+        require(order.project(grid.x,arg<const Q8 *>(args[1]),stream) && !arg<const int *>(args[2]) &&
+                arg<unsigned>(args[5])==2048,"unexpected QKV consumer");
+        // Replace only this launch's argument pointer. CUDA copies the
+        // argument bytes during submission, before the next group.
+        memcpy(projection,args,sizeof projection);
+        projection[1]=&packed;
+        args=projection;
+    }
     bool dense=grid.y==1 && dense_mode && (grid.x==4096 || grid.x==512 ||
                (grid.x==2048 && (dense_mode>=2 || cta_mode>=3)) ||
                (grid.x==151936 && (dense_mode>=3 || cta_mode>=4)));

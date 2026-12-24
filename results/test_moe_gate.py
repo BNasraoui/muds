@@ -5,6 +5,18 @@ import moe_tune as tune
 
 
 class Gate(unittest.TestCase):
+    def test_qkv_reuse_audits_both_packed_inputs_in_every_decode_layer(self):
+        p=tune.replace(tune.BASE,gate=2,tail=2,dense=1,cta=6)
+        row={"ids":[17,9,151645],"cta":6,"cta_launches":334,
+             "qkv_reused":192,"qkv_checked":192*64*36}
+        tune.cta_coverage(p,row,True)
+        tune.cta_coverage(p,dict(row,qkv_checked=0),False)
+        for change in ({"qkv_reused":96},{"qkv_checked":0},{"cta_launches":332}):
+            with self.assertRaises(ValueError):
+                tune.cta_coverage(p,{**row,**change},True)
+        with self.assertRaises(ValueError):
+            tune.cta_coverage(tune.replace(p,cta=4),dict(row,cta=4),True)
+
     def test_staging_output_and_vocabulary_does_not_count_value_matrices(self):
         for mode in (3,4):
             p=tune.replace(tune.BASE,gate=2,dense=1,cta=mode)

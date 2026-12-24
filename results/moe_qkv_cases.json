@@ -1,0 +1,8 @@
+[
+  {"task":"rail","prompt":"A train has 12 carriages with 48 seats each. At one stop 27 of the 391 passengers get off and 64 get on. Give a short calculation showing the number of unoccupied seats after the stop.","cap":127},
+  {"task":"bread","prompt":"Why does bread dough rise when it rests somewhere warm? Explain in three simple sentences to a child baking for the first time.","cap":126},
+  {"task":"rotate","prompt":"Write just a Python function rotate_left(xs, k) that returns a copy of a list rotated left by k slots. Support empty lists and negative or large k. Do not change the original list.","cap":137},
+  {"task":"german","prompt":"Translate into German without explanation: The bridge is closed for repairs, so please follow the signs along the river until you reach the second crossing.","cap":99},
+  {"task":"fruit","prompt":"Output a JSON array of fruit names sorted by price from highest to lowest. Use the English names exactly as written. Pear costs 82 cents, Apple costs 95 cents, Peach costs 1 dollar and 20 cents, and Plum costs 64 cents. No prose.","cap":90},
+  {"task":"station","prompt":"Write a 65-word postcard describing the view from a small mountain railway station in autumn. Mention a yellow bicycle and the sound of a bell.","cap":144}
+]

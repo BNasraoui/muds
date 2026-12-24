@@ -4,6 +4,7 @@
 struct GateCounts {
     int launches,checked,tail_launches,tail_checked;
     int dense_launches,dense_checked,cta_launches;
+    int qkv_reused,qkv_checked;
 };
 void gate_begin(int mode,int tail,int dense,bool audit,int cta=0);
 GateCounts gate_end(int steps);

@@ -96,7 +96,7 @@ def compatible(saved,current,weight_mib):
 
 
 def valid_cta(p):
-    return (type(p.cta) is int and p.cta in range(6) and (p.cta<5 or p.tail==2) and (not p.cta or p.dense>0)
+    return (type(p.cta) is int and p.cta in range(7) and (p.cta<5 or p.tail==2) and (not p.cta or p.dense>0)
             and (p.cta<2 or p.gate==2) and (p.cta<3 or p.dense==1))
 
 
@@ -172,10 +172,14 @@ def reuse_coverage(policy,row,elastic=0):
         raise ValueError("Incorrect prompt-local GPU work")
 
 
-def cta_coverage(policy,row):
+def cta_coverage(policy,row,audit=False):
     mode=policy.cta
+    steps=len(row["ids"])-1
+    shared=96*steps if mode==6 else 0
     if (not valid_cta(policy) or row.get("cta",0)!=mode
-            or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118,166,167,189)[mode]):
+            or row.get("cta_launches",0)!=steps*(0,96,118,166,167,189,167)[mode]
+            or row.get("qkv_reused",0)!=shared
+            or row.get("qkv_checked",0)!=(shared*64*36 if audit else 0)):
         raise ValueError("Unexpected shared-input projection work")
 
 
@@ -245,7 +249,7 @@ def validate(policy,device,ref,row,audit=False,elastic=0,extra_down=0):
     expected.pop("merge")
     expected.pop("bridge")
     expected.pop("cta")
-    cta_coverage(policy,row)
+    cta_coverage(policy,row,audit)
     bridge_coverage(policy,row,audit)
     merge_coverage(policy,row,audit)
     q4_coverage(policy,row,extra_down)

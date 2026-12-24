@@ -66,8 +66,8 @@ The 260 MiB of host-backed pages paid for seven more gate/up pairs per
 hybrid layer. CUDA handled 136,748 rather than 109,672 decode projections
 out of 300,352, yet total decode took 22 ms longer. External time fell
 23.184 → 22.971 s (0.92%), short of the 1% threshold; only 1.4 ms of
-that saving came from reverse order. Separate model load totals were
-72.175 and 76.595 s respectively. No promotion.
+that saving came from reverse order. Including both model loads, cold
+totals were 72.175 and 76.595 s respectively. No promotion.
 
 The [audit](confirm/audit.jsonl) matched 1,268,852,352 projection outputs,
 65,708,032 sums, 39,236,704 pinned values and 379 greedy decisions,
