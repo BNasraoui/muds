@@ -2,6 +2,9 @@
 // eight-lane group keeps the AVX2 partial sums and reduction order intact.
 #include "moe_split_gpu.h"
 #include <cuda_fp16.h>
+#ifdef MICRO_WHOLE
+#include <math_constants.h>
+#endif
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -19,6 +22,9 @@ struct Input {
     short sums[16];
 };
 static_assert(sizeof(Weight)==112 && sizeof(Input)==292);
+#ifdef MICRO_WHOLE
+#include "moe_whole.cuh"
+#endif
 #ifdef MICRO_PLANES
 #include "moe_planes.cuh"
 #else
@@ -326,6 +332,21 @@ void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count)
 SplitBatch *split_batch(SplitGPU *g) { return g->host; }
 DownBatch *down_batch(SplitGPU *g) { return g->inputs; }
 
+#ifdef MICRO_WHOLE
+void whole_inspect(SplitGPU *g,const float *pairs,int count,float *activated) {
+    if (count<1 || count>8) std::abort();
+    auto stream=g->stream;
+    auto *values=g->result+16*768;
+    check(cudaMemcpyAsync(g->result,pairs,count*1536*sizeof(float),cudaMemcpyHostToDevice,stream));
+    check(cudaMemcpyAsync(g->device,g->host,24*sizeof(SplitJob),cudaMemcpyHostToDevice,stream));
+    whole_pack<<<dim3(3,count),256,0,stream>>>(g->result,g->device,g->jobs->jobs,values);
+    check(cudaGetLastError());
+    check(cudaMemcpyAsync(g->inputs,g->jobs,count*sizeof(DownJob),cudaMemcpyDeviceToHost,stream));
+    check(cudaMemcpyAsync(activated,values,count*768*sizeof(float),cudaMemcpyDeviceToHost,stream));
+    check(cudaStreamSynchronize(stream));
+}
+#endif
+
 void down_wait(SplitGPU *g) {
     check(cudaEventSynchronize(g->down_ready));
 }
@@ -345,10 +366,7 @@ void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int
     if (overlap) check(cudaEventRecord(g->down_ready,stream));
 }
 
-void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
-    if (jobs<1 || jobs>g->max_jobs || layer<0 || layer>=26) std::abort();
-    check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
-    if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->down_ready,0));
+static void submit_down(SplitGPU *g,int layer,int jobs) {
     auto *w=g->down+down_offset(g,layer);
     int capacity=g->result_bytes/(2048*sizeof(float));
     for (int first=0;first<jobs;first+=capacity) {
@@ -364,7 +382,14 @@ void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
     }
 }
 
-void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
+void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
+    if (jobs<1 || jobs>g->max_jobs || layer<0 || layer>=26) std::abort();
+    check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
+    if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->down_ready,0));
+    submit_down(g,layer,jobs);
+}
+
+static void submit_pairs(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
     check(cudaMemcpyAsync(g->device,g->host,offsetof(SplitBatch,input)+tokens*sizeof(g->host->input[0]),
                           cudaMemcpyHostToDevice,g->stream));
     if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->pairs_ready,0));
@@ -375,6 +400,22 @@ void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
     project<<<dim3(48,jobs),128,0,g->stream>>>(g->weights,g->device,g->result);
 #endif
     check(cudaGetLastError());
+}
+
+#ifdef MICRO_WHOLE
+void whole_start(SplitGPU *g,int layer,int count) {
+    if (!g->down || layer<0 || layer>=26 || count<1 || count>8) std::abort();
+    submit_pairs(g,1,2*count,false);
+    // Reuse the same result tile for both projections. The consumer
+    // packs every activation on this stream before down can overwrite it.
+    whole_pack<<<dim3(3,count),256,0,g->stream>>>(g->result,g->device,g->jobs->jobs,nullptr);
+    check(cudaGetLastError());
+    submit_down(g,layer,count);
+}
+#endif
+
+void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
+    submit_pairs(g,tokens,jobs,wait_upload);
     check(cudaMemcpyAsync(g->staging,g->result,jobs*768*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
 }
 const float *split_finish(SplitGPU *g) {

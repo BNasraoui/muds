@@ -12,6 +12,7 @@ case "${1:-}" in
     planes) layout=-DMICRO_PLANES ;;
     narrow) layout=-DMICRO_SMALL_RESULT ;;
     narrow-planes) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES" ;;
+    whole) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE" ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
     width-slice|width-expert) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
 esac
@@ -23,6 +24,12 @@ compile() {
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
 if [ -n "$layout" ]; then
+    if [ "$1" = whole ]; then
+        compile $layout -fopenmp results/test_moe_whole.cpp
+        "$tmp"
+        mv "$tmp" out/test-moe-whole
+        exit 0
+    fi
     if [ "$1" = width-slice ] || [ "$1" = width-expert ]; then
         compile results/test_moe_slice.cpp
     elif [ "$1" = width-kv ]; then

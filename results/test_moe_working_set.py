@@ -4,6 +4,16 @@ import moe_working_set as ws
 
 
 class WorkingSet(unittest.TestCase):
+    def test_layer_cost_uses_joint_hit_distribution_not_average(self):
+        # The two-miss burst cannot overlap with the fully resident layer.
+        rank=list(range(16))
+        a=ws.bank([], [rank[:8],rank[2:10]],rank,8,8)
+        b=ws.bank([], [rank[1:9],rank[1:9]],rank,8,8)
+        self.assertEqual(a["decode_misses"],b["decode_misses"])
+        costs=[500,400,300,250,200,165,140,100,90]
+        self.assertEqual(ws.layer_time(a,costs),230)
+        self.assertEqual(ws.layer_time(b,costs),200)
+
     def test_admission_cannot_erase_the_first_miss(self):
         report=ws.bank([[1]],[[2],[2],[1]],list(range(3)),fixed=0,capacity=2)
         self.assertEqual(report["decode_misses"],1)

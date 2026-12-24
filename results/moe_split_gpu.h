@@ -36,3 +36,8 @@ void split_start(SplitGPU *,int tokens,int jobs,bool wait_upload=false);
 const float *split_finish(SplitGPU *);
 int split_argmax(SplitGPU *,const float *logits,int n);
 void split_destroy(SplitGPU *);
+#ifdef MICRO_WHOLE
+void whole_inspect(SplitGPU *,const float *pairs,int count,float *activated);
+// Jobs [2*j,2*j+1] give gate and up for input 0; [16+j] gives down.
+void whole_start(SplitGPU *,int layer,int count);
+#endif
