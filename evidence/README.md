@@ -105,6 +105,8 @@ Its ZIP instructions refer to the standalone handoff package.
   tok/s with identical greedy outputs on a separate six-prompt set.
 - [30B page rebalance](moe-rebalance-v1/): more down hits, slower
   in both development orders.
+- [Task mask overlap](moe-fisher-v1/): reconstruct the published
+  Qwen3-4B matrix and compare with a separate 30B storage budget.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
