@@ -14,6 +14,8 @@ compile() {
         "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
+compile results/test_moe_neuron.cpp
+"$tmp"
 compile results/test_moe_q3.cpp
 "$tmp"
 compile results/test_moe_split.cpp

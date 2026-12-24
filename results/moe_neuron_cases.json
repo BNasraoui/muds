@@ -1,0 +1,8 @@
+[
+  {"task":"orchard","prompt":"A gardener harvested 84 apples, put 12 aside and divided the rest equally between six neighbors. How many apples did each neighbor receive? Answer with the number alone.","cap":12},
+  {"task":"email","prompt":"Write a short, polite email to ask a colleague named Jules to send the revised building plans by Thursday afternoon. Include a subject line. Do not sign your name.","cap":80},
+  {"task":"spanish","prompt":"Translate into Spanish, with no extra commentary: The next ferry leaves at half past six. If we miss it we can take the bus across the bridge instead.","cap":56},
+  {"task":"catalog","prompt":"Convert this record into compact JSON using exactly the keys title, year, and pages. The title is The Copper Gate. It was published in 1998 and consists of 296 pages. Use numbers for year and pages. Output only JSON.","cap":56},
+  {"task":"difference","prompt":"Write the Python function deltas(xs) to return the list of differences between successive integers in xs. For example deltas([5,8,4]) returns [3,-4]. Return only code.","cap":96},
+  {"task":"ice","prompt":"Explain in two short sentences why ice can float on water even though most solids sink in their own liquid.","cap":80}
+]

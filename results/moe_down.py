@@ -42,12 +42,15 @@ def coverage(row,mode,audit):
             raise ValueError(f"Inconsistent {name} work")
 
 
-def session(path,requests,server,audit,measure,tokenizer,cpu=0):
+def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0):
     if measure:
         env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN=server,MOE_SPLIT_DECODE="0")
         env.pop("MOE_CPU_Q3",None)
         if cpu:
             env["MOE_CPU_Q3"]=str(cpu)
+        env.pop("MOE_NEURON",None)
+        if depth:
+            env["MOE_NEURON"]=str(depth)
         env.pop("MOE_AUDIT",None)
         if audit:
             env["MOE_AUDIT"]="1"
@@ -59,7 +62,7 @@ def session(path,requests,server,audit,measure,tokenizer,cpu=0):
               "engine":"llama.cpp","experts":128,"active":8,"split_slots":14,
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":"NVIDIA GeForce GTX 1070"}
-    if h.get("cpu_q3",0)!=cpu or any(h[k]!=v for k,v in expected.items()):
+    if h.get("neuron_depth",0)!=depth or h.get("cpu_q3",0)!=cpu or any(h[k]!=v for k,v in expected.items()):
         raise ValueError("Wrong down server configuration")
     summary=moe.summary(requests,h,rows)
     moe_dispatch.intervals(h["wall_ns"],rows)

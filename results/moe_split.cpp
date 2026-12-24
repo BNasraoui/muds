@@ -3,6 +3,7 @@
 #include "moe_split.h"
 #include "moe_split_gpu.h"
 #include "moe_q3.h"
+#include "moe_neuron.h"
 #include "dispatch.h"
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
@@ -44,6 +45,9 @@ SplitGPU *gpu=nullptr;
 bool audit=false;
 bool decode=false;
 SplitCounts counts{};
+SplitCounts draft_counts{};
+bool calibrate=false,drafting=false;
+NeuronMask masks[26][128];
 ggml_tensor custom;
 
 void forecast(int layer,const ggml_tensor *ids) {
@@ -147,7 +151,16 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
             auto *matrix=static_cast<const char *>(w->data)+ids[j]*w->nb[2];
             auto *out=static_cast<float *>(dst[p]->data)+768*j;
             int begin=thread*768/threads,end=(thread+1)*768/threads;
-            if (cpu_q3>=2) {
+            const auto &neurons=masks[first.layer][ids[j]];
+            if (drafting && neurons.seen) {
+                if (threads!=4) std::abort();
+                if (!thread) counts.pruned_rows+=384;
+                for (int r=begin;r<end;r+=2) {
+                    int keep=neurons.keep(r);
+                    out[keep^1]=0.0f;
+                    q3_row<1>(matrix+880*keep,q,out+keep);
+                }
+            } else if (cpu_q3>=2) {
                 for (int r=begin;r<end;r++) q3_row<1>(matrix+880*r,q,out+r);
             } else {
                 for (int r=begin;r<end;r++) dot(2048,out+r,0,matrix+880*r,0,q,0,1);
@@ -257,6 +270,8 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
         for (int j=0;j<8;j++) {
             int id=reinterpret_cast<const int32_t *>(index)[j],k=8*t+j;
             if (id<0 || id>=128) std::abort();
+            if (!thread && calibrate && !generating)
+                masks[layer][id].observe(static_cast<const float *>(input->data)+768*k);
             if (slots[id]<0) {
                 next[k]=head[id];
                 head[id]=k;
@@ -435,9 +450,16 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     ggml_free(ctx);
 }
 
-void split_request(int threshold,bool preload,const std::string &down,int cpu) {
+void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons) {
     if (cpu<0 || cpu>4 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
+    calibrate=neurons;
+    draft_counts={};
+    if (neurons) {
+        if (!threshold || down=="off" || cpu<2 || drafting)
+            throw std::invalid_argument("Neuron draft requires split decode, CPU Q3 and down execution");
+        for (auto &layer:masks) for (auto &mask:layer) mask={};
+    }
     if (threshold<0 || threshold>8 || (preload && (!threshold || !reserve)) || (threshold && decode))
         throw std::invalid_argument("Invalid adaptive dispatch settings");
     minimum=threshold;
@@ -465,6 +487,14 @@ void split_finish_prompt() {
     if (overlap) down_wait(gpu);
     generating=true;
 }
+
+void split_drafting(bool enabled) {
+    if (!calibrate || !generating || enabled==drafting) std::abort();
+    drafting=enabled;
+    std::swap(counts,draft_counts);
+}
+
+SplitCounts split_draft_counts() { return draft_counts; }
 
 void split_close() {
     split_destroy(gpu);
@@ -504,16 +534,16 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
             return t;
         };
         if (nodes[i]->ne[0]==2048) add(down_op);
-        else if (generating && minimum) {
-            if (nodes[i]->ne[2]!=1 || i+1>=n || !partners(nodes[i],nodes[i+1])) {
+        else if (generating && minimum && nodes[i]->ne[2]==1) {
+            if (i+1>=n || !partners(nodes[i],nodes[i+1])) {
                 fprintf(stderr,"Expected adjacent gate/up projections at %s\n",nodes[i]->name);
                 std::abort();
             }
             add(paired).src[3]=nodes[i+1];
-            if (audit) add(checker);
+            if (audit && !drafting) add(checker);
             ++i;
         } else add(custom);
-        if (audit) add(checker);
+        if (audit && !drafting) add(checker);
     }
     auto status=original(view,plan);
     ggml_free(ctx);

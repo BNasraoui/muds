@@ -1,5 +1,4 @@
-// Hybrid Qwen3 MoE feasibility client. The stock libllama backends compute
-// both sides of the split, including routing. No draft or prefix reuse.
+// Hybrid Qwen3 MoE feasibility client. Each request starts with fresh KV.
 #include <llama.h>
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
@@ -13,6 +12,7 @@
 #include <vector>
 #ifdef MICRO_SPLIT
 #include "moe_split.h"
+#include "moe_neuron.h"
 #endif
 
 using Json=nlohmann::json;
@@ -68,6 +68,8 @@ int main(int argc,char **argv) try {
     int dispatch=policy?number(policy,8):0;
     const char *q3=std::getenv("MOE_CPU_Q3");
     int cpu=q3?number(q3,4):0;
+    const char *neurons=std::getenv("MOE_NEURON");
+    int depth=neurons?number(neurons,2):0;
     if (cpu && !dispatch) throw std::invalid_argument("MOE_CPU_Q3 requires MOE_DISPATCH");
     const char *preload=std::getenv("MOE_PREFETCH");
     bool reserve=preload && std::string(preload)=="1";
@@ -143,6 +145,7 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
                         {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
                         {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},
+                        {"neuron_depth",depth},
 #endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
@@ -180,7 +183,11 @@ int main(int argc,char **argv) try {
         bool predict_weights=reserve && req.value("prefetch",true);
         auto down_mode=down=="off"?down:req.value("down",down);
         int cpu_mode=cpu?req.value("cpu_q3",cpu):0;
-        split_request(minimum,predict_weights,down_mode,cpu_mode);
+        int draft_depth=depth?req.value("neuron_depth",depth):0;
+        if (draft_depth<0 || draft_depth>depth) throw std::invalid_argument("Invalid draft depth");
+        split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0);
+        int proposed=0,rounds=0,accepted=0,verified=0;
+        int64_t draft_ns=0,verify_ns=0;
 #endif
         if (trace) for (auto &layer:routes) layer.clear();
         auto prefill=Clock::now();
@@ -201,6 +208,44 @@ int main(int argc,char **argv) try {
         };
         if (!json) emit(ids.back());
         while (int(ids.size())<cap && !llama_vocab_is_eog(vocab,ids.back())) {
+#ifdef MICRO_SPLIT
+            if (draft_depth && int(ids.size())+1<cap) {
+                int before_round=ids.size(),pos=n+before_round-1;
+                auto memory=llama_get_memory(ctx.get());
+                auto rewind=[&](int end) {
+                    if (!llama_memory_seq_rm(memory,0,end,-1) || llama_memory_seq_pos_max(memory,0)!=end-1)
+                        throw std::runtime_error("Speculative KV rollback failed");
+                };
+                auto draft=[&](int id){return predict(&id,1);};
+                auto tick=Clock::now();
+                split_drafting(true);
+                auto verify=[&](int *tokens,int size) {
+                    split_drafting(false);
+                    draft_ns+=ns(Clock::now()-tick);
+                    tick=Clock::now();
+                    auto batch=llama_batch_get_one(tokens,size);
+                    int8_t outputs[]={1,1,1};
+                    batch.logits=outputs;
+                    if (llama_decode(ctx.get(),batch)!=0) throw std::runtime_error("Verification failed");
+                    std::array<int,3> target{};
+                    for (int i=0;i<size;i++) target[i]=llama_sampler_sample(sampler.get(),ctx.get(),i);
+                    verified+=size;
+                    return target;
+                };
+                auto append=[&](int id) {
+                    ids.push_back(id);
+                    if (!json) emit(id);
+                };
+                proposed+=speculate(ids.back(),pos,cap-before_round,draft_depth,draft,rewind,verify,
+                                    [&](int id){return llama_vocab_is_eog(vocab,id);},append);
+                verify_ns+=ns(Clock::now()-tick);
+                rounds++;
+                accepted+=int(ids.size())-before_round-1;
+                if (llama_memory_seq_pos_max(memory,0)!=n+int(ids.size())-2)
+                    throw std::runtime_error("Speculative KV position mismatch");
+                continue;
+            }
+#endif
             ids.push_back(predict(&ids.back(),1));
             if (!json) emit(ids.back());
         }
@@ -225,6 +270,14 @@ int main(int argc,char **argv) try {
             row["groups"]=stats.groups;
             row["uploads"]=prompt_counts.uploads;
             row["predicted"]=stats.predicted;
+            if (depth) {
+                auto guesses=split_draft_counts();
+                row["neuron_depth"]=draft_depth;
+                row["draft"]={{"rounds",rounds},{"proposed",proposed},{"accepted",accepted},
+                              {"verified",verified},{"draft_ns",draft_ns},{"verify_ns",verify_ns},
+                              {"pruned_rows",guesses.pruned_rows},{"total",guesses.total},
+                              {"hot",guesses.hot},{"down",guesses.down_total}};
+            }
             if (cpu) {
                 row["cpu_q3"]=cpu_mode;
                 row["paired"]=prompt_counts.paired;
