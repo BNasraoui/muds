@@ -49,6 +49,10 @@ Its ZIP instructions refer to the standalone handoff package.
   and prompt-selected residency for the last matrix of each expert.
 - [30B CPU gate/up execution](moe-cpu-v1/): AVX2 unpack reuse and
   exact-zero measurements for quantized expert activations.
+- [30B four-token reuse](moe-quad-v1/): same-expert AVX2 groups
+  of four versus pairs, with identical decode policy.
+- [30B neuron drafting](moe-neuron-v1/): prompt-calibrated channel
+  masks with full-width verification and KV rollback.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

@@ -81,17 +81,35 @@ def trial(folder,name,order,items,ref,measure,tokenizer):
     return times,changes
 
 
+def combined(folder,measure,tokenizer):
+    # Interleave both depths and greedy requests to exercise KV and mask resets.
+    items=json.loads(Path(__file__).with_name("moe_quad_cases.json").read_bytes())
+    ref=serving.read(moe_split.root/"evidence/moe-quad-v1/reference.jsonl")[1]
+    order=[(0,0),(2,0),(0,0),(0,3),(1,3),(0,3)]
+    requests=[dict(items[i],neuron_depth=depth) for depth,i in order]
+    _,rows,_=moe_down.session(folder/"combined.jsonl",requests,"overlap",True,measure,tokenizer,4,2)
+    for row,(depth,i) in zip(rows,order,strict=True):
+        coverage(row,depth,True,serial=True)
+        if (moe.changed([ref[i]],[row]) or row["cpu_q3"]!=4 or not row["quads"]
+                or not row["serial_verifier"] or bool(row["draft"]["pruned_rows"])!=bool(depth)):
+            raise ValueError("Combined audit failed")
+    print("Four-way reuse and serial verification matched on",len(rows),"requests")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=["measure","check"])
     parser.add_argument("folder",type=Path)
-    parser.add_argument("suite",choices=["screen","transfer","confirm","serial-transfer","serial-confirm"])
+    parser.add_argument("suite",choices=["screen","transfer","confirm","serial-transfer","serial-confirm","combined"])
     parser.add_argument("--verify",type=Path)
     args=parser.parse_args()
     measure=args.action=="measure"
     folder=args.folder
     if measure:
         folder.mkdir(exist_ok=True,parents=True)
+    if args.suite=="combined":
+        combined(folder,measure,args.verify)
+        return
     base=moe_split.root/"evidence/moe-split-v1"
     ref=serving.read(base/"dev-local.jsonl")[1]
     times,changes=trial(folder,"screen",[0,1,2,2,1,0],moe.requests(),ref,

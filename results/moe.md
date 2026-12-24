@@ -22,7 +22,7 @@ The default is `resident` with 26 CPU expert banks. It gave the best
 an independent question. Press Ctrl-D to quit. Greedy decoding uses the
 single-turn Instruct-2507 template and a 2,048-token limit including the
 prompt and requested output cap. There is no response cache, prefix
-reuse, draft, or batching of requests.
+reuse or batching of requests. Drafting is opt-in on the split client.
 
 For a clean build, follow the [GPU build instructions](../gpu/README.md)
 for llama.cpp revision `684b36101c9eeb7e89c9e602f9ded05f1353a0c6` with
@@ -87,7 +87,7 @@ specific shared b8057 build above. It links its own CPU graph entry
 point and uses the pinned libllama tensor map. The original libraries
 are unmodified. Set `CUDA_HOME` if the toolkit isn't under
 `out/local/gtx-toolkit`. `sh results/build_moe_split.sh test` runs the
-CUDA differential test alone. The full build also creates the deployment
+CPU, speculation and CUDA tests. The full build also creates the deployment
 profile `out/moe-profile.json`. `MOE_AUDIT=1` recomputes all split values
 on the CPU for a bitwise check; exclude these runs from timing.
 
@@ -177,8 +177,9 @@ See [results and validation](../evidence/moe-down-v1/).
 
 With `MOE_DISPATCH` enabled, set `MOE_CPU_Q3=1` to share weight
 unpacking across two prompt tokens sent to the same CPU expert,
-`2` to use Micro's single-input AVX2 kernel in decode, or `3` to
-enable both. Omit the variable for the original CPU dots. The
+`2` to use Micro's single-input AVX2 kernel in decode, `3` to
+enable both or `4` to process groups of four before the pair and
+single tails. Omit the variable for the original CPU dots. The
 packed layout stays Q3_K with Q8_K activations. Unpaired prompt
 tokens fall back to the original dot product. The split build
 targets this x86 host's AVX2, F16C and FMA instructions.
@@ -194,6 +195,41 @@ The screen and transfer both use `MOE_DOWN=overlap`. Each mode
 preserves the GPU schedule. In audit mode the client also counts
 aligned groups of zeros in quantized inputs to the down projection.
 See [measurements and replay](../evidence/moe-cpu-v1/).
+
+### Four-token reuse and experimental self-drafting
+
+```sh
+MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=overlap MOE_CPU_Q3=4 ./ask-moe --warm
+python3 results/moe_cpu.py measure out/quad-new screen --quad
+python3 results/moe_cpu.py measure out/quad-new transfer --quad
+python3 results/moe_cpu.py measure out/quad-new confirm --quad
+```
+
+The [four-way benchmark](../evidence/moe-quad-v1/) holds decode
+fixed and compares mode 4 with mode 3. Each prompt is independent.
+
+For the [neuron experiment](../evidence/moe-neuron-v1/), start with
+mode 3 and add `MOE_NEURON=1` or `2` for up to one or two guesses
+per round. This requires grouped decode and down projections. Each
+request builds its own mask from the prompt, using only that request's
+activations. The same loaded model drafts with reduced CPU gate/up
+width, rolls back the speculative KV suffix, then verifies at full
+width. A rejected suffix is discarded. Only target tokens are
+displayed. Interactive use verifies one position at a time for
+greedy parity. This is a diagnostic and costs extra decode time.
+`MOE_AUDIT=1` checks the full-width projections, excluding drafts.
+
+The JSON benchmark explicitly opts into batched verification for the
+screen. Its `transfer` and `confirm` experiments exercise the rejected
+batched variant; the checker raises on any change in IDs, text or stops.
+For single-position verification use:
+
+```sh
+python3 results/moe_neuron.py measure out/neuron-new screen
+python3 results/moe_neuron.py measure out/neuron-new serial-transfer
+python3 results/moe_neuron.py measure out/neuron-new serial-confirm
+python3 results/moe_neuron.py measure out/neuron-new combined
+```
 
 ## Reproduce
 
