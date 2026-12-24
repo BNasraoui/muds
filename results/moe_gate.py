@@ -76,10 +76,11 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
         print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
-    elif audit and field in ("reuse","cpu_q4","merge"):
+    elif audit and field in ("reuse","cpu_q4","merge","bridge"):
         print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]+r.get("dense_checked",0)
               +r["down_prompt"]["checked"]+r["down_decode"]["checked"] for r in rows),
               "merged values",sum(r.get("merge_checked",0) for r in rows),
+              "pinned values",sum(r.get("bridge_checked",0) for r in rows),
               "greedy IDs",sum(r["greedy_checked"] for r in rows))
     elif audit:
         print(name,"GPU",field,"values",sum(r[field+"_checked"] for r in rows),
@@ -99,10 +100,13 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
         control=replace(control,tail=2)
     profile=field in ("gate","tail")
     modes=range(3 if profile else 4)
-    if field in ("cpu_q4","merge"):
-        prior="dense" if field=="cpu_q4" else "q4"
+    controls={"cpu_q4":"dense","merge":"q4","bridge":"merge"}
+    if field in controls:
+        prior=controls[field]
         saved=json.loads((moe_cuda.EVIDENCE/f"moe-{prior}-v1/tuned.json").read_bytes())
         control=tune.Policy(**saved["policy"])
+        if field=="bridge" and control.merge!=2:
+            raise ValueError("The full bridge trial requires a validated full merge")
         modes=(0,1,2,4) if field=="cpu_q4" else (0,1,2)
     policies=[replace(control,**{field:k}) for k in modes]
     fresh=json.loads(CASES.with_name(f"moe_{field.removeprefix('cpu_')}_cases.json").read_bytes())

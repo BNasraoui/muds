@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests up to ten groups of changes. Each group starts from the
+process tests up to eleven groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -285,6 +285,8 @@ requests in forward and reverse policy order.
    sharing each unpacked Q4_K block.
 10. `MOE_MERGE` (unset, 1, 2): reduce the expert outputs before
     transferring them to CUDA during decode or throughout the request.
+11. `MOE_BRIDGE` (unset, 1, 2): queue inputs and returns on the
+    producer stream for the corresponding subset of merged positions.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -436,6 +438,21 @@ each weighted sum for bitwise comparison.
 ```sh
 python3 results/moe_merge.py measure out/my-merge
 python3 results/moe_merge.py check out/my-merge
+```
+
+### Pinned handoff
+
+`MOE_BRIDGE=1` stages decode activations, top-eight indices and the
+eight routing weights in pinned host memory directly after the CUDA
+graph that produces them. The existing scheduler wait makes them
+available to the CPU. The return upload runs on the consumer stream
+before the residual sum. Mode 2 includes prompt evaluation as well.
+The `bridge` setting must not exceed `merge`. In audit mode the client
+compares all four transfers with independent synchronous copies.
+
+```sh
+python3 results/moe_bridge.py measure out/my-bridge
+python3 results/moe_bridge.py check out/my-bridge
 ```
 
 ### Decode budget

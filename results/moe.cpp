@@ -116,6 +116,7 @@ int main(int argc,char **argv) try {
     int dense_mode=setting("MOE_DENSE",0,3);
     int q4_mode=setting("MOE_CPU_Q4",0,4);
     int merge_mode=setting("MOE_MERGE",0,2);
+    int bridge_mode=setting("MOE_BRIDGE",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -285,7 +286,8 @@ int main(int argc,char **argv) try {
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0,reuse);
         int merge=req.value("merge",merge_mode);
         if (merge && (down_mode=="off" || draft_depth)) throw std::invalid_argument("Merge requires full down execution");
-        split_merge(merge);
+        int bridge=req.value("bridge",bridge_mode);
+        split_merge(merge,bridge);
 #ifdef MICRO_WIDTH
         // Diagnostic binary only: score a suffix of a real input prompt
         // at several batch widths. None of these positions are answers.
@@ -406,6 +408,8 @@ int main(int argc,char **argv) try {
         auto tail=gate_end(int(ids.size())-1);
         if (stats.merged!=(merge?26*(int(ids.size())-1):0) || prompt_counts.merged!=(merge==2?26*n:0))
             throw std::runtime_error("Incomplete CPU merge coverage");
+        if (stats.bridged!=(bridge?26*(int(ids.size())-1):0) || prompt_counts.bridged!=(bridge==2?26*n:0))
+            throw std::runtime_error("Incomplete pinned handoff coverage");
 #endif
         if (json) {
             for (int id:ids) emit(id);
@@ -433,6 +437,9 @@ int main(int argc,char **argv) try {
             row["merge"]=merge;
             row["merged"]=stats.merged+prompt_counts.merged;
             row["merge_checked"]=stats.merge_checked+prompt_counts.merge_checked;
+            row["bridge"]=bridge;
+            row["bridged"]=stats.bridged+prompt_counts.bridged;
+            row["bridge_checked"]=stats.bridge_checked+prompt_counts.bridge_checked;
             row["reuse"]=reuse;
             row["early_hits"]=prompt_counts.early_hits;
             row["pair_changes"]=stats.pair_changes;

@@ -77,6 +77,10 @@ SplitCounts draft_counts{};
 bool calibrate=false,drafting=false;
 int merge_mode=0;
 ggml_tensor *pending_down=nullptr,*pending_dst=nullptr;
+int bridge_mode=0;
+SplitBridge *staging=nullptr;
+ggml_tensor *incoming_norm=nullptr,*incoming_ids=nullptr,*incoming_weights=nullptr;
+bool bridging() { return bridge_mode==2 || (bridge_mode==1 && generating); }
 NeuronMask masks[26][128];
 ggml_tensor custom,prepare;
 
@@ -596,9 +600,36 @@ void split_greedy(int vocab) {
     selected=-1;
 }
 
-void split_merge(int mode) {
-    if (mode<0 || mode>2 || pending_down) throw std::invalid_argument("Invalid CPU merge state");
+void split_merge(int mode,int bridge) {
+    if (mode<0 || mode>2 || pending_down || bridge<0 || bridge>mode || incoming_weights)
+        throw std::invalid_argument("Invalid CPU merge or pinned bridge state");
     merge_mode=mode;
+    bridge_mode=bridge;
+    staging=bridge?split_bridge(gpu):nullptr;
+}
+
+// Queue downloads on the producer stream before the scheduler waits on
+// it for the first CPU input. The top-k tensor is an eight-column view
+// with a full 128-column stride between prompt positions.
+static void queue_inputs(ggml_backend_t backend,ggml_cgraph *graph) {
+    int n=ggml_graph_n_nodes(graph);
+    if (n<8 || strcmp(ggml_backend_name(backend),"CUDA0")) return;
+    auto **v=ggml_graph_nodes(graph);
+    auto *norm=v[n-1],*w=v[n-2],*ids=v[n-8];
+    if (strncmp(norm->name,"ffn_norm-",9)) return;
+    int tokens=norm->ne[2];
+    if (incoming_weights || tokens<1 || tokens>128 || norm->type!=GGML_TYPE_F32 || norm->ne[0]!=2048 ||
+            ggml_nbytes(norm)!=tokens*2048*sizeof(float) || !ggml_is_contiguous(norm) ||
+            ids->type!=GGML_TYPE_I32 || ids->ne[0]!=8 || ids->ne[1]!=tokens || ids->nb[0]!=4 ||
+            ggml_nbytes(ids)>sizeof(staging->ids) || w->type!=GGML_TYPE_F32 || ggml_nelements(w)!=8*tokens ||
+            !ggml_is_contiguous(w) || v[n-7]->op!=GGML_OP_GET_ROWS || v[n-7]->src[1]!=ids)
+        throw std::runtime_error("Unexpected CUDA router boundary");
+    incoming_norm=norm;
+    incoming_ids=ids;
+    incoming_weights=w;
+    ggml_backend_tensor_get_async(backend,norm,staging->norm,0,ggml_nbytes(norm));
+    ggml_backend_tensor_get_async(backend,ids,staging->ids,0,ggml_nbytes(ids));
+    ggml_backend_tensor_get_async(backend,w,staging->weights,0,ggml_nbytes(w));
 }
 
 // The b8057 scheduler has synchronized both backends here. Delay the
@@ -607,6 +638,20 @@ extern "C" void ggml_backend_tensor_copy(ggml_tensor *src,ggml_tensor *dst) {
     static auto original=reinterpret_cast<decltype(&ggml_backend_tensor_copy)>(
         dlsym(RTLD_NEXT,"ggml_backend_tensor_copy"));
     if (!original) std::abort();
+    if (src==incoming_norm || src==incoming_ids) {
+        bool norm=src==incoming_norm;
+        if (!ggml_backend_buffer_is_host(dst->buffer) || ggml_nbytes(dst)!=ggml_nbytes(src))
+            throw std::runtime_error("Unexpected CPU input destination");
+        const void *data=norm?static_cast<void *>(staging->norm):static_cast<void *>(staging->ids);
+        if (audit) {
+            original(src,dst);
+            if (memcmp(dst->data,data,ggml_nbytes(src))) throw std::runtime_error("Pinned input mismatch");
+            counts.bridge_checked+=ggml_nelements(src);
+        }
+        memcpy(dst->data,data,ggml_nbytes(src));
+        (norm?incoming_norm:incoming_ids)=nullptr;
+        return;
+    }
     if (gpu && (merge_mode==2 || (merge_mode==1 && generating)) &&
             src->op==GGML_OP_MUL_MAT_ID && down_layers.contains(src->src[0]->data)) {
         if (pending_down || !ggml_backend_buffer_is_host(src->buffer) || ggml_backend_buffer_is_host(dst->buffer)
@@ -624,7 +669,12 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
     static auto original=reinterpret_cast<decltype(&ggml_backend_graph_compute_async)>(
         dlsym(RTLD_NEXT,"ggml_backend_graph_compute_async"));
     if (!original) std::abort();
-    if (!pending_down) return original(backend,graph);
+    auto submit=[&](ggml_cgraph *g) {
+        auto status=original(backend,g);
+        if (status==GGML_STATUS_SUCCESS && bridging()) queue_inputs(backend,g);
+        return status;
+    };
+    if (!pending_down) return submit(graph);
     // Check the full multiply, eight views, seven adds and residual edge
     // before substituting a single vector per position for the eight.
     auto **v=ggml_graph_nodes(graph);
@@ -645,8 +695,17 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
             throw std::runtime_error("Unexpected routed sum order");
     }
     alignas(64) static float weights[128*8],merged[128*2048],reference[128*2048];
-    ggml_backend_tensor_get(w,weights,0,ggml_nbytes(w));
-    merge_experts(static_cast<const float *>(pending_down->data),weights,merged,tokens);
+    bool pinned=bridging();
+    if (pinned && (incoming_norm || incoming_ids || incoming_weights!=w))
+        throw std::runtime_error("Incomplete pinned input handoff");
+    if (!pinned || audit) ggml_backend_tensor_get(w,weights,0,ggml_nbytes(w));
+    if (pinned && audit) {
+        if (memcmp(weights,staging->weights,ggml_nbytes(w))) throw std::runtime_error("Pinned weights mismatch");
+        counts.bridge_checked+=8*tokens;
+    }
+    auto *result=pinned?staging->merged:merged;
+    merge_experts(static_cast<const float *>(pending_down->data),pinned?staging->weights:weights,result,tokens);
+    incoming_weights=nullptr;
     pending_down=pending_dst=nullptr;
     if (audit) {
         auto head=ggml_graph_view(graph,0,16);
@@ -654,13 +713,23 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
         if (status!=GGML_STATUS_SUCCESS) return status;
         ggml_backend_synchronize(backend);
         ggml_backend_tensor_get(out,reference,0,ggml_nbytes(out));
-        if (memcmp(reference,merged,ggml_nbytes(out))) throw std::runtime_error("CPU routed sum mismatch");
+        if (memcmp(reference,result,ggml_nbytes(out))) throw std::runtime_error("CPU routed sum mismatch");
         counts.merge_checked+=2048*tokens;
     }
-    ggml_backend_tensor_set(out,merged,0,ggml_nbytes(out));
+    if (pinned) {
+        // No reuse until the next scheduler wait (or final greedy sync).
+        ggml_backend_tensor_set_async(backend,out,result,0,ggml_nbytes(out));
+        if (audit) {
+            ggml_backend_synchronize(backend);
+            ggml_backend_tensor_get(out,reference,0,ggml_nbytes(out));
+            if (memcmp(result,reference,ggml_nbytes(out))) throw std::runtime_error("Pinned return mismatch");
+            counts.bridge_checked+=2048*tokens;
+        }
+        counts.bridged+=tokens;
+    } else ggml_backend_tensor_set(out,result,0,ggml_nbytes(out));
     counts.merged+=tokens;
     auto rest=ggml_graph_view(graph,16,n);
-    return original(backend,&rest);
+    return submit(&rest);
 }
 
 int split_token() {

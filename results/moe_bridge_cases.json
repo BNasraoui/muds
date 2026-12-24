@@ -1,0 +1,8 @@
+[
+  {"task":"peaches","prompt":"A shop has 18 trays with 15 peaches each. It sells 96 peaches in the morning and 57 more in the afternoon. How many peaches are left? Show the arithmetic briefly.","cap":144},
+  {"task":"choir","prompt":"Write a friendly email to a community choir. This week's rehearsal is moving from the church hall to the library auditorium, but will still start at 7 pm. Ask singers to bring their own water and sheet music. Sign it Morgan.","cap":156},
+  {"task":"chunk","prompt":"Write a Python function chunks(xs, n) returning a list of consecutive groups of n items, with a possibly shorter final group. Raise ValueError if n is not positive. Give only Python code.","cap":158},
+  {"task":"german","prompt":"Translate this into German without commentary: After dinner, we followed the stream through the pine forest until we reached a wooden bridge that was nearly hidden by the mist.","cap":118},
+  {"task":"soap","prompt":"How does washing your hands with soap remove oil better than washing with water alone? Explain in three sentences, using language suitable for a school science club.","cap":140},
+  {"task":"agenda","prompt":"Put these events in time order and return only a JSON array. Use objects with keys time and event, and use 24-hour HH:MM time. Lunch is at 1:15 pm, registration is at 8:45 am, the closing talk is at 4 pm, and the workshop is at 10:30 am.","cap":165}
+]

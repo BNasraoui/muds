@@ -12,12 +12,13 @@ struct SplitCounts {
     int early_hits,pair_changes,down_changes;
     int q4[3];
     int merged,merge_checked;
+    int bridged,bridge_checked;
     int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
 void split_execution(int tile,int balance,bool timeline,int q4);
 void split_greedy(int vocab);
-void split_merge(int mode);
+void split_merge(int mode,int bridge);
 int split_token();
 #ifdef MICRO_WIDTH
 void split_score(int *choices,int width);

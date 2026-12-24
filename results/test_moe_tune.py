@@ -5,6 +5,18 @@ import moe_tune as tune
 
 
 class Tuning(unittest.TestCase):
+    def test_bridge_covers_activations_ids_weights_and_uploads(self):
+        p=replace(tune.BASE,merge=2,bridge=1)
+        row={"input":32,"ids":[4,5,151645],"bridge":1,"bridged":52,
+             "bridge_checked":52*(2048+8+8+2048)}
+        tune.bridge_coverage(p,row,True)
+        for bad in ({"bridge":0},{"bridged":26},{"bridge_checked":52*4096}):
+            with self.assertRaises(ValueError):
+                tune.bridge_coverage(p,{**row,**bad},True)
+        full=replace(p,bridge=2)
+        tune.bridge_coverage(full,dict(row,bridge=2,bridged=34*26,bridge_checked=0),False)
+        self.assertNotIn(replace(full,merge=1),tune.neighbors(full,8,4))
+
     def test_merge_audits_each_handoff_including_short_prompt_tails(self):
         row={"input":129,"ids":[5,7,151645],"merge":2,"merged":131*26,"merge_checked":131*26*2048}
         policy=replace(tune.BASE,merge=2)

@@ -1,6 +1,11 @@
 #pragma once
 
 struct SplitGPU;
+struct SplitBridge {
+    float norm[128*2048],weights[128*8],merged[128*2048];
+    int ids[128*128];
+};
+SplitBridge *split_bridge(SplitGPU *);
 struct SplitJob { int slot,token; };
 struct SplitBatch {
     SplitJob jobs[128*8];

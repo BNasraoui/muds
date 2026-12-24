@@ -146,6 +146,7 @@ void check(cudaError_t rc) {
 }
 
 struct SplitGPU {
+    SplitBridge *bridge=nullptr;
     cudaStream_t stream,transfer;
     Weight *weights,*pack=nullptr;
     SplitBatch *host,*device;
@@ -155,6 +156,11 @@ struct SplitGPU {
     cudaStream_t down_transfer;
     cudaEvent_t down_ready,pairs_ready;
 };
+
+SplitBridge *split_bridge(SplitGPU *g) {
+    if (!g->bridge) check(cudaMallocHost(&g->bridge,sizeof(SplitBridge)));
+    return g->bridge;
+}
 
 static size_t down_offset(int layer) {
     int q5=layer<3?layer:3;
@@ -275,6 +281,7 @@ int split_argmax(SplitGPU *g,const float *logits,int n) {
 }
 void split_destroy(SplitGPU *g) {
     split_wait(g);
+    if (g->bridge) check(cudaFreeHost(g->bridge));
     if (g->down) {
         down_wait(g);
         check(cudaEventDestroy(g->down_ready));
