@@ -4,6 +4,16 @@ import moe_width
 
 
 class Width(unittest.TestCase):
+    def test_state_drift_even_when_greedy_ids_match(self):
+        row={"width":2,"kv_changed":[0]*96}
+        row["kv_changed"][49]=63
+        row["kv_changed"][46]=64
+        self.assertEqual(moe_width.first_changed(row),(46,1))
+        with self.assertRaises(ValueError):
+            moe_width.first_changed(dict(row,width=1))
+        with self.assertRaises(ValueError):
+            moe_width.first_changed(dict(row,kv_changed=[0]*95))
+
     def test_cost_per_scored_input_and_disagreement(self):
         row={"width":4,"task":"note","input":104,"prefix":40,
              "choices":[12]*64,"wall_ns":720_000_000,"graphs":416,

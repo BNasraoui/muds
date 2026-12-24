@@ -10,6 +10,10 @@
 #include <memory>
 #include <string>
 #include <vector>
+#ifdef MICRO_WIDTH_KV
+#include "moe_width_kv.h"
+#include <map>
+#endif
 #ifdef MICRO_SPLIT
 #include "moe_gate.h"
 #ifdef MICRO_GRAPH
@@ -347,7 +351,7 @@ int main(int argc,char **argv) try {
         logits.fill(1);
         std::array<int,64> choices;
         choices.fill(-1);
-        if (width==1) gate_begin(gate,tail_kernel,dense,false);
+        if (width==1) gate_begin(gate,tail_kernel,dense,false,cta);
         auto score_start=Clock::now();
         for (int i=0;i<64;i+=width) {
             auto batch=llama_batch_get_one(input.data()+prefix+i,width);
@@ -362,10 +366,23 @@ int main(int argc,char **argv) try {
         auto score_time=ns(Clock::now()-score_start);
         if (width==1) gate_end(64);
         auto cost=split_counts();
-        std::cout<<Json{{"task",req.at("task")},{"width",width},{"input",n},{"prefix",prefix},
+        Json score={{"task",req.at("task")},{"width",width},{"input",n},{"prefix",prefix},
                         {"choices",choices},{"graphs",cost.graphs},{"wall_ns",score_time},
                         {"host_ns",cost.graphs_ns},{"tail_ns",cost.tail_ns},
-                        {"rest_ns",cost.gaps_ns+cost.first_ns+cost.sample_ns}}<<std::endl;
+                        {"rest_ns",cost.gaps_ns+cost.first_ns+cost.sample_ns}};
+#ifdef MICRO_WIDTH_KV
+        static std::map<std::string,std::vector<uint8_t>> references;
+        std::vector<uint8_t> snapshot(llama_state_seq_get_size(ctx.get(),0));
+        if (snapshot.empty() || llama_state_seq_get_data(ctx.get(),snapshot.data(),snapshot.size(),0)!=snapshot.size())
+            throw std::runtime_error("Could not read sequence snapshot");
+        if (width==1) references.try_emplace(prompt,snapshot);
+        score["kv_changed"]=compare_kv(references.at(prompt),snapshot,n);
+        score["cta"]=cta;
+        score["cpu_q4"]=q4;
+        score["merge"]=merge;
+        score["bridge"]=bridge;
+#endif
+        std::cout<<score<<std::endl;
         continue;
 #endif
         int proposed=0,rounds=0,accepted=0,verified=0;

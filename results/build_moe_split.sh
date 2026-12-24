@@ -12,6 +12,7 @@ case "${1:-}" in
     planes) layout=-DMICRO_PLANES ;;
     narrow) layout=-DMICRO_SMALL_RESULT ;;
     narrow-planes) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES" ;;
+    width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
 esac
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 $layout -c results/moe_split.cu -o "$tmp.o"
 compile() {
@@ -21,7 +22,11 @@ compile() {
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
 if [ -n "$layout" ]; then
-    compile $layout -isystem "$cuda/include" results/test_moe_split.cpp
+    if [ "$1" = width-kv ]; then
+        compile results/test_moe_width_kv.cpp
+    else
+        compile $layout -isystem "$cuda/include" results/test_moe_split.cpp
+    fi
     "$tmp"
     "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
         -c results/moe_gate.cu -o "$tmp.gate.o"
