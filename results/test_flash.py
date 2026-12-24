@@ -38,6 +38,15 @@ class Flash(unittest.TestCase):
         self.assertEqual(flash_pack.captures,[1,9,17,25,33])
         self.assertEqual(flash_pack.slots(),[4,20,36,52,68])
 
+    def test_causal_draft_cannot_be_loaded_as_bidirectional(self):
+        self.assertEqual(flash_pack.packing("dflash",True),(flash_pack.sha,b"DFQ4B16\n"))
+        self.assertEqual(flash_pack.packing("onpolicy",False),(flash_pack.onpolicy_sha,b"DFQ8B16\n"))
+        digest,magic=flash_pack.packing("redhat",True)
+        self.assertEqual(digest,"afda76166ccd6a2d3ef55b214889bd045be3b8fc41b41be330d06d25059f88e8")
+        self.assertEqual(magic,b"DFQ4C16\n")
+        with self.assertRaises(ValueError):
+            flash_pack.packing("unknown",True)
+
 
 if __name__=="__main__":
     unittest.main()

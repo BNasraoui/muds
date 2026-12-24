@@ -38,6 +38,14 @@ struct Fan {
     int main=1,count=0,split[3]{},rank[3]{},length[3]{};
 };
 
+// Only verified matches from this request inform the next proposal.
+// Exclude the opening and the one guaranteed token in every pass.
+struct FanHistory {
+    int rounds=0,matches=0;
+    void observe(int accepted) {++rounds; matches+=accepted;}
+    bool uncertain() const {return rounds>=4 && matches<3*rounds;}
+};
+
 // Allow several siblings at the same uncertain token. Only the first
 // four draft positions have third/fourth choices. The score estimates
 // useful tokens per tile; the 8B pass still verifies every proposed ID.

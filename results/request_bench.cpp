@@ -107,6 +107,7 @@ int main(int argc,char **argv) try {
         row["simt"]=wide.simt;
         row["stage"]=wide.stage;
         row["panel"]=wide.aligned;
+        if (wide.shared_tail) row["shared_tail"]=true;
         row["panels"]=wide.panels;
         row["vocab"]=wide.vocab;
         row["fuse"]=wide.fuse;
@@ -121,6 +122,12 @@ int main(int argc,char **argv) try {
         row["mapped_panel"]=draft.mapped_panel;
         row["adaptive_verify"]=draft.adaptive_verify;
         if (draft.extra_choices) row["fan"]=true;
+        if (draft.soft_fan) {
+            row["soft_fan"]=true;
+            row["soft_rounds"]=draft.soft_rounds;
+        }
+        if (draft.half_module) row["draft8"]=true;
+        if (draft.causal) row["causal_draft"]=true;
         if (wide.long_tile) row["long_tile"]=true;
         row["narrow_rounds"]=draft.narrow_rounds;
         row["solo_rounds"]=draft.solo_rounds;

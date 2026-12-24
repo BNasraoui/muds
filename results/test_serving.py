@@ -22,10 +22,17 @@ class Serving(unittest.TestCase):
         self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(),
                          "6d488376a625199a11735f374665d9005e51a45d2f0bff919eab5095b4a0f04c")
 
+    def test_transfer_workload(self):
+        cases=serving.transfer_requests()
+        self.assertEqual(len({r["prompt"] for r in cases+serving.general_requests()+serving.requests()}),44)
+        raw=json.dumps(cases,indent=2,ensure_ascii=False)+"\n"
+        self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(),
+                         "0b4ba452c29e6a7852e5884bc957208507b90422960edceb28cd537938e4dbde")
+
     def test_general_runs_are_not_interchangeable_with_baseline(self):
         base={"width":15,"shortlist":4096,"copy":1,"draft4":0,"grouped":False,
               "paired_attention":True,"gap":1.5}
-        for key in ("fan","long_tile"):
+        for key in ("fan","long_tile","draft8","causal_draft","soft_fan","shared_tail"):
             with self.assertRaises(ValueError):
                 serving.accelerate.configuration([base,dict(base,**{key:True})])
 
@@ -35,6 +42,27 @@ class Serving(unittest.TestCase):
             header,rows=serving.read(p/f"{name}.jsonl")
             with self.assertRaisesRegex(ValueError,"configuration"):
                 serving.check_settings(wrong,header,rows)
+
+    def test_proposer_control_keeps_previous_optimizations(self):
+        p=serving.root/"evidence/general-v1/general"
+        header,rows=serving.read(p/"candidate-1.jsonl")
+        serving.check_settings("previous-1",header,rows)
+        for bad in (dict(header,draft="out/redhat-b16.q4"),dict(header,target="out/other.gguf")):
+            with self.assertRaisesRegex(ValueError,"configuration"):
+                serving.check_settings("previous-1",bad,rows)
+        header,rows=serving.read(p/"fixed-1.jsonl")
+        with self.assertRaisesRegex(ValueError,"configuration"):
+            serving.check_settings("previous-2",header,rows)
+
+    def test_proposer_replay_requires_both_changes_and_plausible_rounds(self):
+        header,rows=serving.read(serving.root/"evidence/general-v1/general/candidate-1.jsonl")
+        variants=[dict(r,soft_fan=True,shared_tail=True,soft_rounds=0) for r in rows]
+        serving.check_settings("proposer-1",header,variants)
+        for key in ("soft_fan","shared_tail"):
+            with self.assertRaises(ValueError):
+                serving.check_settings("proposer-1",header,[{k:v for k,v in r.items() if k!=key} for r in variants])
+        with self.assertRaises(ValueError):
+            serving.check_settings("proposer-1",header,[dict(r,soft_rounds=r["passes"]) for r in variants])
 
     def test_exact_comparison_checks_order_and_stops(self):
         request = {"task":"a","cap":3}

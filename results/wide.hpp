@@ -32,6 +32,7 @@ static struct Wide {
     CUmodule fused_module{};
     CUfunction panel_rms{},panel_gate{};
     CUmodule aligned_module{},narrow_module{};
+    CUmodule shared_tail{};
     CUfunction aligned_pack[17]{},aligned_tile[2][17]{};
     CUmodule butterfly_mod{},head_mod{},short_mod{};
     CUfunction scatter{},butter[2][2]{},head[17]{},early{},late{};
@@ -56,6 +57,13 @@ static struct Wide {
     CUfunction branch_rotate{},branch_attention{},branch_copy{};
     CUfunction small[3][4]{};
     std::vector<Matrix> bank;
+    int panel_width(int n) const {
+        if (shared_tail) {
+            if (n>=6 && n<=8) return 8;
+            if (n>=13) return 16;
+        }
+        return n<=8?n:std::min(16,(n+1)&~1);
+    }
     void configure() {
         if (auto p=std::getenv("SHORT")) shortlist=std::clamp(std::stoi(p),0,vocab_size-1024)/8*8;
         if (auto p=std::getenv("COPY")) copy=std::stoi(p);
@@ -72,6 +80,8 @@ static struct Wide {
         if (panels && (!aligned || (panels&~7))) throw std::runtime_error("Use PANELS=1..7 with PANEL");
         if (auto p=std::getenv("FUSE")) fuse=std::stoi(p);
         if (fuse && !aligned) throw std::runtime_error("FUSE requires PANEL");
+        if (std::getenv("SHARED_TAIL") && (!aligned || fuse))
+            throw std::runtime_error("SHARED_TAIL requires PANEL without FUSE");
         if (aligned && (!simt || stage)) throw std::runtime_error("Use PANEL with SIMT and without STAGE");
         if (stage && !simt) throw std::runtime_error("STAGE requires SIMT");
         if (auto p=std::getenv("ATTN")) reuse_kv=std::stoi(p);
@@ -141,6 +151,13 @@ static struct Wide {
                             "narrow_"+std::to_string(t)+"_"+std::to_string(b)+"_0";
             cuda_check(cuModuleGetFunction(&aligned_tile[b==384][t],
                                           t==16?aligned_module:narrow_module,name.c_str()));
+        }
+        if (std::getenv("SHARED_TAIL")) {
+            cuda_check(cuModuleLoad(&shared_tail,"out/shared_tail.cubin"));
+            for (int b:{128,384}) {
+                auto name="tail8_"+std::to_string(b);
+                cuda_check(cuModuleGetFunction(&aligned_tile[b==384][8],shared_tail,name.c_str()));
+            }
         }
         // The last QKV projection uses disjoint row slices. Keep its
         // planar addressing, and keep the full Q6_K output head intact.
@@ -383,7 +400,7 @@ extern "C" void __wrap_micro_project(uint64_t handle,uint32_t slot) {
             g.launch(g.single,rows/8,1,256,m.scales+start*m.blocks*2,m.words+start*m.blocks*4,
                      g.quant,g.scores+start*4,m.blocks,m.rows,1);
     } else if (wide.aligned && wide.aligned_module && m.bits==5 && slot!=140) {
-        int t=n<=8?n:std::min(16,(n+1)&~1);
+        int t=wide.panel_width(n);
         auto dst=slot%2?g.residual:g.scratch;
         if (!wide.fuse || slot%4==1)
             g.launch(wide.aligned_pack[t==8 || t==16?t:1],m.blocks/128,n,128,g.quant,wide.temp,m.blocks);
@@ -581,6 +598,7 @@ struct Verified {
             [[maybe_unused]] int accepted=stats.accepted;
             bool more=commit(predictions,Input(proposed).subspan(1));
             if constexpr (!std::is_same_v<Draft,Micro>) {
+                if (draft.soft_fan) draft.history.observe(stats.accepted-accepted);
                 if (draft.adaptive_verify && guesses) {
                     if (draft.budget.positions()==1) draft.budget.skipped();
                     else draft.budget.observe(stats.accepted-accepted);

@@ -17,6 +17,18 @@ int main() {
         assert(budget.positions()==16);
     }
     assert(VerifyBudget{}.positions()==16);
+    // Do not switch based on the prompt or on one early miss.
+    FanHistory history;
+    for (int i=0;i<4;i++) {
+        assert(!history.uncertain());
+        history.observe(1);
+    }
+    assert(history.uncertain());
+    history.observe(15);
+    assert(!history.uncertain());
+    for (int i=0;i<8;i++) history.observe(0);
+    assert(history.uncertain());
+    assert(!FanHistory{}.uncertain());
     float certain[15],uncertain[15];
     for (int i=0;i<15;i++) {
         certain[i]=15;

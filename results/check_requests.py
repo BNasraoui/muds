@@ -83,6 +83,14 @@ def scheduled(row):
     issued = positions*(36*4096*(4096+2048)+35*last)+padded(1+guesses)*last
     if row.get("tail"):
         issued -= (positions-padded(1+guesses))*4096**2
+    if row.get("shared_tail"):
+        # Only the last chunk can be this small; slot 140 (last QKV)
+        # stays on the original planar kernels in all chunks.
+        def extra(size):
+            if 6<=size<=7:
+                return 8-size
+            return 2 if 13<=size<=14 else 0
+        issued += extra(left)*35*(4096*6144+last)+extra(1+guesses)*last
     return issued
 
 

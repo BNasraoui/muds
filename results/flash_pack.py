@@ -1,7 +1,7 @@
 """Pack a pinned block draft for Micro. Only reads safetensors data."""
+import argparse
 import hashlib
 import json
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +10,7 @@ captures = [1,9,17,25,33]
 sha = "c702878094f38ad5843e6ac40b327720b3147ffbf669a5d9ca1974865ca6c080"
 distilled_sha = "026fa775bc6b0fa7b35f21781d49a94b57f5724ccb8fcfc29876320adcb72162"
 onpolicy_sha = "64e2a0688c3f811b4f38cb0eb61ce04c9824e17039eb5b7e1800cc4ce39fd8f4"
+redhat_sha = "afda76166ccd6a2d3ef55b214889bd045be3b8fc41b41be330d06d25059f88e8"
 
 
 def slots():
@@ -41,11 +42,18 @@ def head4(values,scales):
     return (scales.reshape(len(values),-1,2)/4).astype("<f2"),(q[:,:,0]&15)|(q[:,:,1]<<4)
 
 
-def convert(path,output,compact,distilled=False,onpolicy=False):
-    if distilled and onpolicy:
-        raise ValueError("Choose one draft")
+def packing(name,compact):
+    # Identical tensor shapes do not imply identical attention masks.
+    digests = {"dflash":sha,"distilled":distilled_sha,"onpolicy":onpolicy_sha,"redhat":redhat_sha}
+    if name not in digests:
+        raise ValueError("Unknown draft")
+    mask = "C" if name=="redhat" else "B"
+    return digests[name],f"DFQ{4 if compact else 8}{mask}16\n".encode()
+
+
+def convert(path,output,compact,name="dflash"):
+    expected,magic = packing(name,compact)
     with path.open("rb") as f:
-        expected = onpolicy_sha if onpolicy else distilled_sha if distilled else sha
         if hashlib.file_digest(f,"sha256").hexdigest()!=expected:
             raise ValueError("Unexpected block draft checkpoint")
     with path.open("rb") as f:
@@ -80,7 +88,7 @@ def convert(path,output,compact,distilled=False,onpolicy=False):
         dst.seek(pos+(size//2 if compact and small else size)+size//16)
 
     with output.open("wb") as dst:
-        dst.write(b"DFQ4B16\n" if compact else b"DFQ8B16\n")
+        dst.write(magic)
         norm("hidden_norm")
         norm("norm")
         matrix([("fc",4096)],20480)
@@ -100,8 +108,12 @@ def convert(path,output,compact,distilled=False,onpolicy=False):
 
 
 if __name__=="__main__":
-    compact = "--compact" in sys.argv
-    distilled = "--distilled" in sys.argv
-    onpolicy = "--onpolicy" in sys.argv
-    name = "onpolicy" if onpolicy else "distilled" if distilled else "dflash"
-    convert(Path(sys.argv[1]),Path(f"out/{name}-b16.q{4 if compact else 8}"),compact,distilled,onpolicy)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("path",type=Path)
+    parser.add_argument("--compact",action="store_true")
+    drafts = parser.add_mutually_exclusive_group()
+    for name in ("distilled","onpolicy","redhat"):
+        drafts.add_argument("--"+name,dest="name",action="store_const",const=name)
+    parser.set_defaults(name="dflash")
+    args = parser.parse_args()
+    convert(args.path,Path(f"out/{args.name}-b16.q{4 if args.compact else 8}"),args.compact,args.name)

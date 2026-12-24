@@ -272,7 +272,7 @@ extern "C" __global__ void NAME##_##R##_##T(const unsigned short *d,const unsign
         const void *x,float *y,int blocks,int rows,int pitch,int n) { \
     fast_tile<R,T,V,O,S>(d,w,x,y,blocks,rows,pitch,n); \
 }
-#if defined(FIVE_TEST) || defined(PANEL_TEST) || defined(NARROW_TEST) || defined(OCCUPY_TEST)
+#if defined(FIVE_TEST) || defined(PANEL_TEST) || defined(NARROW_TEST) || defined(OCCUPY_TEST) || defined(SHARED_TAIL)
 // Per byte lane, put the signed five-bit codes of words 0..4 in
 // bits 7..3. The other 15 bits encode words 5..7 without padding.
 template<bool Vec>
@@ -315,7 +315,17 @@ INPUT(1)
 INPUT(8)
 INPUT(16)
 #endif
-#if defined(OCCUPY_TEST)
+#if defined(SHARED_TAIL)
+// Match the 16-wide signed panel's reduction with half as many live
+// accumulators. The longer FFN down projection benefits from a fifth CTA.
+#define TAIL8(B,C) \
+extern "C" __global__ __launch_bounds__(128,C) void tail8_##B( \
+        const unsigned short *d,const unsigned *w,const void *x,float *y,int blocks,int rows,int pitch,int n) { \
+    fast_tile<4,8,1,0,0,1,B,1,0,1,0,0,0,1,1,5,4>(d,w,x,y,blocks,rows,pitch,n); \
+}
+TAIL8(128,3)
+TAIL8(384,5)
+#elif defined(OCCUPY_TEST)
 #define OCCUPY(B,W,C,V) \
 extern "C" __global__ __launch_bounds__(W*32,C) void occupy_##B##_##W##_##C##_##V( \
         const unsigned short *d,const unsigned *w,const void *x,float *y,int blocks,int rows,int pitch,int n) { \
@@ -447,10 +457,15 @@ extern "C" __global__ void context_kv(const int *state,const float *qkv,const fl
     values[pos+64]=head[1088+j];
 }
 #elif defined(DRAFT_PANEL)
+#ifdef HALF_PANEL
+constexpr int draft_tile=8;
+#else
+constexpr int draft_tile=16;
+#endif
 #define STAGE_DRAFT(B,Q) \
 extern "C" __global__ __launch_bounds__(128,4) void draft_panel_##B##_##Q( \
         const unsigned short *d,const unsigned *w,const void *x,float *y,int blocks,int rows,int pitch,int n) { \
-    fast_tile<4,16,1,0,0,0,B,1,0,1,0,0,0,1,0,Q,4>(d,w,x,y,blocks,rows,pitch,n); \
+    fast_tile<4,draft_tile,1,0,0,0,B,1,0,1,0,0,0,1,0,Q,4>(d,w,x,y,blocks,rows,pitch,n); \
 }
 STAGE_DRAFT(128,4)
 STAGE_DRAFT(384,4)
@@ -630,7 +645,7 @@ HEADS4(8,3)
 HEADS4(12,3)
 HEADS4(16,3)
 #endif
-#elif defined(OCCUPY_TEST) || defined(FUSED_TEST) || defined(NARROW_TEST) || defined(FIVE_TEST)
+#elif defined(OCCUPY_TEST) || defined(FUSED_TEST) || defined(NARROW_TEST) || defined(FIVE_TEST) || defined(SHARED_TAIL)
 // Definitions above use the aligned layout without an input scatter.
 #elif defined(BIASED_TEST)
 #define BIAS(T,R,B,W,V) \

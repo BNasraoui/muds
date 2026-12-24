@@ -46,7 +46,8 @@ def configuration(rows):
     keys = ("width","shortlist","copy","draft4","grouped","paired_attention","gap")
     extra = ("tuned","trim","tree","draft_block","kernel","tail","policy","draft_head","simt",
              "carry","shuffle","lexicon","stage","panel","panels","reprice","fuse","vocab","paths",
-             "context_panel","mapped_panel","adaptive_verify","context_limit","fan","long_tile")
+             "context_panel","mapped_panel","adaptive_verify","context_limit","fan","long_tile",
+             "draft8","causal_draft","soft_fan","shared_tail")
     if not rows or any(k not in rows[0] for k in keys):
         raise ValueError("Missing inference configuration")
     cfg = {k:rows[0][k] for k in keys+extra if k in rows[0]}

@@ -9,10 +9,17 @@ int main(int argc,char **argv) try {
     if (argc!=3) return 2;
     wide.configure();
     Micro g(argv[1]);
+#ifdef MICRO_LONG
+    wide.init_target(g);
+#endif
     FlashDraft draft(g,argv[2]);
     if (!draft.shuffle) throw std::runtime_error("Set SHUFFLE=1");
+#ifdef MICRO_LONG
+    if (!draft.half_panel[0][0] || !draft.half_panel[1][0] || !draft.half_panel[0][1])
+        throw std::runtime_error("Missing 8-position draft kernels");
+#endif
     int panels=wide.panels;
-    wide.temp=g.alloc(batch*15360);
+    if (!wide.temp) wide.temp=g.alloc(batch*15360);
     std::mt19937 rng(1070);
     std::vector<unsigned> input(batch*384*10);
     for (auto &word:input) word=rng();
@@ -77,7 +84,7 @@ int main(int argc,char **argv) try {
     }
     for (int layer:{0,4}) {
         auto &l=draft.layers[layer];
-        for (auto m:{l.qkv,l.up,l.down,l.out}) for (int n:{5,15,16}) {
+        for (auto m:{l.qkv,l.up,l.down,l.out}) for (int n:{1,2,3,4,5,6,7,8,15,16}) {
             Vector ref(n*m.rows),actual(n*m.rows);
             auto run=[&]{draft.project(m,n,g.scratch);};
             wide.panels=0;
@@ -92,10 +99,34 @@ int main(int argc,char **argv) try {
             if (std::memcmp(actual.data(),ref.data(),ref.size()*4))
                 throw std::runtime_error("Changed draft projection");
             checked+=ref.size();
-            if (n==16) std::cout<<layer<<" "<<m.rows<<" x "<<32*m.blocks<<": "
+            if (n==8 || n==16) std::cout<<layer<<" "<<n<<" positions "<<m.rows<<" x "<<32*m.blocks<<": "
                                 <<1000*old<<" -> "<<1000*now<<" us\n";
         }
     }
+#ifdef MICRO_LONG
+    if (draft.causal) {
+        if (!draft.context_panel || !draft.mapped_panel) throw std::runtime_error("Set both draft panels");
+        draft.rewind(0);
+        draft.context();
+        // The 8- and 16-wide computations take different projection paths.
+        // No later mask may influence the seven shared predictions.
+        auto prefix=[&](int count) {
+            draft.forward_block(count,42,7);
+            draft.score_rows(19856,7);
+            Vector scores(19856*7);
+            cuda_check(g.status);
+            cuda_check(cuMemcpyDtoH(scores.data(),g.scores,scores.size()*4));
+            return scores;
+        };
+        auto full=prefix(16),half=prefix(8);
+        if (std::memcmp(full.data(),half.data(),full.size()*4) ||
+            full.front()==full.back() ||
+            !std::all_of(full.begin(),full.end(),[](float x){return std::isfinite(x);}))
+            throw std::runtime_error("Causal draft prefix changed");
+        checked+=full.size();
+        std::cout<<full.size()<<" matching causal draft logits\n";
+    }
+#endif
     std::cout<<checked<<" bitwise identical draft outputs\n";
 } catch (const std::exception &e) {
     std::cerr<<e.what()<<'\n';

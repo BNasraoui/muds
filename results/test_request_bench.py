@@ -50,6 +50,16 @@ class Requests(unittest.TestCase):
         self.assertEqual(check_requests.scheduled(row|{"input":1,"tail":True}),
                          check_requests.scheduled(row|{"input":1}))
 
+    def test_shared_tail_only_pads_aligned_projections(self):
+        # Seven inputs and six live queries. The last QKV uses its own
+        # non-panel bank, so it does not incur the extra panel lanes.
+        row={"input":2,"reused":0,"accepted":0,"rejected":5,"opening":0,"proposals":0,"tail":True}
+        delta=check_requests.scheduled(row|{"shared_tail":True})-check_requests.scheduled(row)
+        ffn=4096*(4096+3*12288)
+        self.assertEqual(delta,35*(4096*6144+ffn)+2*ffn)
+        row.update(input=64,rejected=0)
+        self.assertEqual(check_requests.scheduled(row|{"shared_tail":True}),check_requests.scheduled(row))
+
     def test_branch_occupancy_checks(self):
         r = {"passes":8,"forks":5,"alternate":2,"proposals":12,"tree":8,
              "accepted":7,"rejected":7,"opening":1}

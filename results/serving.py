@@ -28,9 +28,17 @@ def requests():
     return items
 
 
+def prompt_set(name):
+    prompts = json.loads(Path(__file__).with_name(f"{name}_cases.json").read_bytes())
+    return [{"task":f"{name}/{i}","prompt":text,"cap":128} for i,text in enumerate(prompts)]
+
+
 def general_requests():
-    prompts = json.loads(Path(__file__).with_name("general_cases.json").read_bytes())
-    return [{"task":f"general/{i}","prompt":text,"cap":128} for i,text in enumerate(prompts)]
+    return prompt_set("general")
+
+
+def transfer_requests():
+    return prompt_set("transfer")
 
 
 def compare(items,refs,rows):
@@ -101,9 +109,13 @@ def measure(path,name,items,experiment=False):
     env.update(pair.split("=") for pair in settings.split())
     if adaptive:
         env["ADAPT_VERIFY"]="1"
-    if name.startswith("candidate"):
+    if name.startswith(("candidate","previous","proposer")):
         env.update(FAN="1",LONG_TILE="1")
     server = "general_server_long" if experiment else "flash_server_long"
+    if name.startswith(("previous","proposer")):
+        server = "proposer_server_long"
+    if name.startswith("proposer"):
+        env.update(SOFT_FAN="1",SHARED_TAIL="1")
     cmd = [f"out/{server}",accelerate.model,"out/dflash-b16.q4",mode]
     rows = []
     with path.open("x") as log:
@@ -132,8 +144,12 @@ def check_settings(name,header,rows):
     cfg = accelerate.configuration(rows)
     expected = json.loads((root/"evidence/siblings-v1/speedup.json").read_bytes())["fresh"]["configuration"]
     expected = dict(expected,context_limit=2048,adaptive_verify=name.startswith("adaptive"))
-    if name.startswith("candidate"):
+    if name.startswith(("candidate","previous","proposer")):
         expected.update(fan=True,long_tile=True)
+    if name.startswith("proposer"):
+        expected.update(soft_fan=True,shared_tail=True)
+        if any(not 0<=r.get("soft_rounds",-1)<=max(0,r["passes"]-4) for r in rows):
+            raise ValueError("Invalid soft fan rounds")
     if dict(cfg,draft=Path(header["draft"]).name)!=expected or header["target"]!=str(accelerate.model):
         raise ValueError("Wrong candidate configuration")
 
@@ -163,13 +179,13 @@ def check(folder,name,items):
     return header,rows
 
 
-def human_control(folder,generate):
+def human_control(folder,generate,control="fixed",candidate="candidate"):
     original,baseline = check_requests.reference_run(root/"evidence/baseline")
     if generate:
         tasks = quality.dataset(quality.out/"HumanEval.jsonl.gz")
         items = [request_bench.request(t) for t in tasks]
     runs = {}
-    for name in ("candidate","fixed"):
+    for name in (candidate,control):
         path = folder/name/f"{check_requests.stem}-requests-fresh.jsonl"
         if generate:
             path.parent.mkdir(parents=True)
@@ -180,34 +196,37 @@ def human_control(folder,generate):
         check_requests.check(path.parent,"fresh",original,baseline,None,"dflash-b16.q4")
         runs[name] = [(header,rows)]
         print(name,summary(runs[name]))
-    print("Candidate vs fixed, fresh:",accelerate.speedup(*pool(runs["fixed"]),*pool(runs["candidate"])))
+    print(f"{candidate.title()} vs {control}, fresh:",accelerate.speedup(*pool(runs[control]),*pool(runs[candidate])))
 
 
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=("reference","measure","check"))
     parser.add_argument("folder",type=Path)
-    parser.add_argument("--trial",choices=("general","mixed","humaneval"),help="Fresh runs of the 2K general server")
+    parser.add_argument("--trial",choices=("general","mixed","transfer","humaneval"),help="Fresh runs of the 2K server")
+    parser.add_argument("--proposer",action="store_true",help="Compare with the previous FAN + LONG_TILE configuration")
     args = parser.parse_args()
-    items = general_requests() if args.trial=="general" else requests()
+    if args.proposer and not args.trial:
+        parser.error("--proposer needs a fresh --trial")
+    items = {"general":general_requests,"transfer":transfer_requests}.get(args.trial,requests)()
+    control,other = ("previous","proposer") if args.proposer else ("fixed","candidate" if args.trial else "adaptive")
     if args.trial=="humaneval":
         if args.action=="reference":
             parser.error("HumanEval uses the pinned evidence/baseline reference")
-        human_control(args.folder,args.action=="measure")
+        human_control(args.folder,args.action=="measure",control,other)
     elif args.action=="reference":
         reference(args.folder,items)
     else:
         runs = {}
-        other = "candidate" if args.trial else "adaptive"
-        tags = ["fixed-1",f"{other}-1",f"{other}-2","fixed-2"]
+        tags = [f"{control}-1",f"{other}-1",f"{other}-2",f"{control}-2"]
         if not args.trial:
             tags.append("adaptive-prefix")
         for tag in tags:
             if args.action=="measure":
                 measure(args.folder/f"{tag}.jsonl",tag,items,bool(args.trial))
             runs[tag] = check(args.folder,tag,items)
-        fixed = [runs["fixed-1"],runs["fixed-2"]]
+        fixed = [runs[f"{control}-1"],runs[f"{control}-2"]]
         candidate = [runs[f"{other}-1"],runs[f"{other}-2"]]
-        print("Fixed:",summary(fixed))
+        print(control.title()+":",summary(fixed))
         print(other.title(),summary(candidate))
-        print(f"{other.title()} vs fixed, fresh:",accelerate.speedup(*pool(fixed),*pool(candidate)))
+        print(f"{other.title()} vs {control}, fresh:",accelerate.speedup(*pool(fixed),*pool(candidate)))

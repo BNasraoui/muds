@@ -17,6 +17,9 @@ struct FlashDraft {
     CUfunction collect{},compact_ids{},map_choices{};
     CUmodule fan_module{};
     CUfunction extra_choices{};
+    bool soft_fan=std::getenv("SOFT_FAN")!=nullptr;
+    FanHistory history;
+    int soft_rounds=0;
     CUdeviceptr mask{},size{};
     long long draft_rows=0,draft_positions=0;
     bool shuffle=std::getenv("SHUFFLE")!=nullptr;
@@ -24,6 +27,8 @@ struct FlashDraft {
     CUfunction scatter{},shuffled[2][2]{};
     CUmodule panel_module{};
     CUfunction staged[2][2]{};
+    CUmodule half_module{};
+    CUfunction half_panel[2][2]{},scatter8{};
     bool context_panel=std::getenv("CONTEXT_PANEL")!=nullptr;
     bool mapped_panel=std::getenv("MAPPED_PANEL")!=nullptr;
     CUmodule mapped_module{};
@@ -33,6 +38,7 @@ struct FlashDraft {
     bool trace=std::getenv("TRACE_FLASH")!=nullptr;
     bool trim=std::getenv("TRIM")!=nullptr;
     int block=16;
+    bool causal=false;
     float policy=0;
     bool reprice=std::getenv("REPRICE")!=nullptr;
     bool adaptive_verify=std::getenv("ADAPT_VERIFY")!=nullptr;
@@ -71,12 +77,16 @@ struct FlashDraft {
             cuda_check(cuModuleLoad(&fan_module,"out/fan.cubin"));
             cuda_check(cuModuleGetFunction(&extra_choices,fan_module,"extra_choices"));
         }
+        if (soft_fan && (!extra_choices || policy!=.8f))
+            throw std::runtime_error("SOFT_FAN requires FAN and POLICY=0.8");
         MappedFile file;
         file.open(path);
         auto src=static_cast<const char *>(file.data);
-        bool compact=file.size>=8 && !std::memcmp(src,"DFQ4B16\n",8);
-        if (file.size<8 || (!compact && std::memcmp(src,"DFQ8B16\n",8)))
+        if (file.size<8 || std::memcmp(src,"DFQ",3) || (src[3]!='4' && src[3]!='8') ||
+            (src[4]!='B' && src[4]!='C') || std::memcmp(src+5,"16\n",3))
             throw std::runtime_error("Wrong DFlash model");
+        bool compact=src[3]=='4';
+        causal=src[4]=='C';
         size_t pos=8;
         auto take=[&](size_t bytes) {
             if (pos+bytes>file.size) throw std::runtime_error("Truncated DFlash weights");
@@ -112,12 +122,19 @@ struct FlashDraft {
             cuda_check(cuModuleGetFunction(&context_fc,context_module,"context_fc"));
             cuda_check(cuModuleGetFunction(&context_kv,context_module,"context_kv"));
         }
+        if (std::getenv("DRAFT8")) {
+            if (!shuffle || !(wide.panels&2)) throw std::runtime_error("DRAFT8 requires staged draft");
+            cuda_check(cuModuleLoad(&half_module,"out/draft8.cubin"));
+            cuda_check(cuModuleGetFunction(&scatter8,half_module,"scatter_8"));
+        }
         if (shuffle) {
             if (wide.panels&2) {
                 cuda_check(cuModuleLoad(&panel_module,"out/draft_panel.cubin"));
                 for (int b:{128,384}) for (int q:{4,8}) {
                     auto name="draft_panel_"+std::to_string(b)+"_"+std::to_string(q);
                     cuda_check(cuModuleGetFunction(&staged[b==384][q==8],panel_module,name.c_str()));
+                    if (half_module)
+                        cuda_check(cuModuleGetFunction(&half_panel[b==384][q==8],half_module,name.c_str()));
                 }
             }
             cuda_check(cuModuleLoad(&shuffle_module,"out/shuffle.cubin"));
@@ -143,7 +160,10 @@ struct FlashDraft {
             return fn;
         };
         feature=get("features");
-        attention=get("block_2");
+        // A causal mask block uses the target's attention arithmetic with
+        // the draft's own KV. At 2K or less the 2K sliding window is full.
+        attention=causal?wide.attn[0][1]:get("block_2");
+        if (!attention) throw std::runtime_error("Causal draft requires paired attention");
         select=get("draft_select");
         head=get("propose_head");
         if (std::getenv("HEAD4") && wide.shortlist) {
@@ -169,6 +189,8 @@ struct FlashDraft {
     void candidates(const llama_vocab *vocab,Input input) {
         draft_rows=draft_positions=0;
         budget={};
+        history={};
+        soft_rounds=0;
         narrow_rounds=solo_rounds=0;
         if (!wide.shortlist) return;
         if (base_ids.empty()) {
@@ -203,9 +225,10 @@ struct FlashDraft {
         bool input=m.blocks==640;
         int t=m.bits==4?16:n<=2?2:n<=4?4:n<=8?8:16;
         int offset=skip*m.blocks;
-        if (shuffle && !input && !skip && t==16) {
-            g.launch(scatter,m.blocks/128,n,128,g.quant,wide.temp,m.blocks);
-            auto fn=(wide.panels&2?staged:shuffled)[m.blocks==384][m.bits==8];
+        bool use8=half_module && n<=8;
+        if (shuffle && !input && !skip && (use8 || t==16)) {
+            g.launch(use8?scatter8:scatter,m.blocks/128,n,128,g.quant,wide.temp,m.blocks);
+            auto fn=(use8?half_panel:wide.panels&2?staged:shuffled)[m.blocks==384][m.bits==8];
             return g.launch(fn,(n+15)/16,m.rows/16,128,
                             m.scales,m.words,wide.temp,dst,m.blocks,m.rows,m.rows,n);
         }
@@ -253,6 +276,26 @@ struct FlashDraft {
         } else g.launch(head,rows/16,(n+7)/8,128,m.scales,tiny_head?tiny_head:m.words,
                         g.quant,g.scores,index,rows,n);
     }
+    void forward_block(int count,int anchor,int n) {
+        int state[17]={length,anchor};
+        std::fill(state+2,state+17,151669);
+        cuda_check(cuMemcpyHtoD(g.state,state,sizeof(state)));
+        g.launch(g.embed,16,count,256,g.state,g.embedding.scales,g.embedding.words,g.x);
+        for (int i=0;i<5;i++) {
+            auto &l=layers[i];
+            g.launch(g.rms,count,1,256,g.x,i?g.residual:CUdeviceptr(0),l.pre,g.quant,0);
+            project(l.qkv,count,g.scratch);
+            rotate(i,count);
+            g.launch(attention,32,(count+1)/2,256,g.state,g.scratch,
+                     keys+i*g.layer_bytes,values+i*g.layer_bytes,g.quant,0,count);
+            project(l.out,count,g.residual);
+            g.launch(g.rms,count,1,256,g.x,g.residual,l.post,g.quant,0);
+            project(l.up,count,g.scratch);
+            g.launch(g.swiglu,48,count,256,g.scratch,g.quant);
+            project(l.down,count,g.residual);
+        }
+        g.launch(g.rms,n,1,256,g.x,g.residual+4096*4,norm,g.quant,1);
+    }
     void propose(const llama_vocab *vocab,Tokens &proposed,int guesses) {
         int tree=wide.tree;
         if (adaptive_verify) {
@@ -273,25 +316,8 @@ struct FlashDraft {
         context();
         int count=std::min(block,context_len-length);
         if (count<2) return;
-        int state[17]={length,proposed[0]};
-        std::fill(state+2,state+17,151669);
-        cuda_check(cuMemcpyHtoD(g.state,state,sizeof(state)));
-        g.launch(g.embed,16,count,256,g.state,g.embedding.scales,g.embedding.words,g.x);
-        for (int i=0;i<5;i++) {
-            auto &l=layers[i];
-            g.launch(g.rms,count,1,256,g.x,i?g.residual:CUdeviceptr(0),l.pre,g.quant,0);
-            project(l.qkv,count,g.scratch);
-            rotate(i,count);
-            g.launch(attention,32,(count+1)/2,256,g.state,g.scratch,
-                     keys+i*g.layer_bytes,values+i*g.layer_bytes,g.quant,0,count);
-            project(l.out,count,g.residual);
-            g.launch(g.rms,count,1,256,g.x,g.residual,l.post,g.quant,0);
-            project(l.up,count,g.scratch);
-            g.launch(g.swiglu,48,count,256,g.scratch,g.quant);
-            project(l.down,count,g.residual);
-        }
         int n=std::min(guesses,count-1);
-        g.launch(g.rms,n,1,256,g.x,g.residual+4096*4,norm,g.quant,1);
+        forward_block(count,proposed[0],n);
         int rows=active.empty()?vocab_size:int(active.size());
         if (carry) {
             cuda_check(cuMemcpyDtoH(&rows,size,4));
@@ -339,7 +365,9 @@ struct FlashDraft {
             if (wide.paths && length+wide.tree<=512) {
                 Fan plan;
                 if (fan) {
-                    plan=choose_fan(output.gaps,output.margins,n,tree,policy,wide.paths);
+                    bool soften=soft_fan && history.uncertain();
+                    soft_rounds+=soften;
+                    plan=choose_fan(output.gaps,output.margins,n,tree,soften?1.2f:policy,wide.paths);
                 } else {
                     auto paths=choose_paths(output.gaps,n,tree,context_len-length,policy,wide.paths);
                     plan.main=paths.main;

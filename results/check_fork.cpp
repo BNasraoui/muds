@@ -11,11 +11,19 @@ int main(int argc,char **argv) try {
     wide.tree=8;
     Micro g(argv[1]);
     wide.init_target(g);
+    if (std::getenv("SHARED_TAIL")) {
+        if (!wide.shared_tail) throw std::runtime_error("Missing shared tail");
+        for (int n=1;n<=32;n++) {
+            int expected=n<=5?n:n<=8?8:n<=10?10:n<=12?12:16;
+            if (wide.panel_width(n)!=expected) throw std::runtime_error("Wrong tail dispatch");
+        }
+    }
     std::size_t checked=0;
     for (auto [depth,split,primary,side]:{std::tuple{7,1,2,1},{123,3,7,4},{254,5,8,2},
                                          {370,2,11,3},{496,5,12,4},{511,4,9,5},{1007,1,8,7}
 #ifdef MICRO_LONG
-                                         ,{1021,3,8,4},{2033,1,8,7}
+                                         ,{1021,3,8,4},{2033,1,8,7},{29,2,4,2},{43,1,4,3},
+                                          {68,1,5,3},{101,2,9,4},{119,3,9,5}
 #endif
                                          }) {
 #ifdef MICRO_LONG

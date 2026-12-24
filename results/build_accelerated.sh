@@ -34,7 +34,7 @@ long=
 if [ "${1:-}" = --long ]; then
     long=1
     shift
-    case "${1:-}" in --flash|--fork|--quality|--attention|--general|--general-fork) ;; *) exit 2 ;; esac
+    case "${1:-}" in --flash|--fork|--quality|--attention|--general|--general-fork|--test-draft|--proposer|--proposer-fork) ;; *) exit 2 ;; esac
 fi
 if [ "${1:-}" = --tiles ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fast_tiles.cu -o out/fast_tiles.cubin
@@ -60,6 +60,9 @@ fi
 if [ "${1:-}" = --narrow ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DNARROW_TEST -cubin results/fast_tiles.cu -o out/narrow.cubin
 fi
+if [ "${1:-}" = --shared-tail ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DSHARED_TAIL -cubin results/fast_tiles.cu -o out/shared_tail.cubin
+fi
 if [ "${1:-}" = --fused ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DFUSED_TEST -cubin results/fast_tiles.cu -o out/fused.cubin
 fi
@@ -68,6 +71,9 @@ if [ "${1:-}" = --occupy ]; then
 fi
 if [ "${1:-}" = --draft-panel ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DDRAFT_PANEL -cubin results/fast_tiles.cu -o out/draft_panel.cubin
+fi
+if [ "${1:-}" = --draft8 ]; then
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DDRAFT_PANEL -DHALF_PANEL -cubin results/fast_tiles.cu -o out/draft8.cubin
 fi
 if [ "${1:-}" = --vocab ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -DVOCAB_TEST -cubin results/fast_tiles.cu -o out/vocab.cubin
@@ -114,7 +120,9 @@ fi
 if [ "${1:-}" = --profile ]; then name=wide_profile; source=wide_profile; fi
 if [ "${1:-}" = --fork ]; then name=check_fork; source=check_fork; fi
 if [ "${1:-}" = --general-fork ]; then name=check_general; source=check_fork; fi
+if [ "${1:-}" = --proposer-fork ]; then name=check_proposer; source=check_fork; fi
 if [ "${1:-}" = --general ]; then name=general_server; flags="$flags -DMICRO_FLASH"; fi
+if [ "${1:-}" = --proposer ]; then name=proposer_server; flags="$flags -DMICRO_FLASH"; fi
 if [ "${1:-}" = --quality ] && [ -n "$long" ]; then name=quality; source=quality; flags=; fi
 if [ "${1:-}" = --test-fused ]; then name=check_fused; source=check_fused; fi
 if [ "${1:-}" = --flash ] || [ "${1:-}" = --trace ] || [ "${1:-}" = --test-draft ]; then
