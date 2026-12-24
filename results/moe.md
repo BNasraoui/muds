@@ -24,6 +24,17 @@ single-turn Instruct-2507 template and a 2,048-token limit including the
 prompt and requested output cap. There is no response cache, prefix
 reuse or batching of requests. Drafting is opt-in on the split client.
 
+The [validated split policy](../evidence/moe-offset-v1/) is opt-in.
+It needs almost the entire 8 GiB device (104 MiB free at ready on
+the test machine) and uses `local` as its greedy reference:
+
+```sh
+sh results/build_moe_split.sh
+MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=overlap \
+MOE_CPU_Q3=5 MOE_CPU_Q4=4 MOE_GREEDY=1 MOE_GATE=2 MOE_TAIL=2 \
+MOE_DENSE=1 MOE_MERGE=2 MOE_BRIDGE=1 MOE_CTA=4 ./ask-moe --warm 256
+```
+
 For a clean build, follow the [GPU build instructions](../gpu/README.md)
 for llama.cpp revision `684b36101c9eeb7e89c9e602f9ded05f1353a0c6` with
 CUDA 12.8 and `CMAKE_CUDA_ARCHITECTURES=61-real`. Use
