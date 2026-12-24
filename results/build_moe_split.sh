@@ -13,7 +13,9 @@ case "${1:-}" in
     narrow) layout=-DMICRO_SMALL_RESULT ;;
     narrow-planes) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES" ;;
     whole) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE" ;;
-    joined) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE -DMICRO_JOINED" ;;
+    joined|wave)
+        layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE -DMICRO_JOINED"
+        if [ "$1" = wave ]; then layout="$layout -DMICRO_WAVE"; fi ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
     width-slice|width-expert) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
 esac
@@ -24,7 +26,7 @@ compile() {
         "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
-if [ -n "$layout" ] && [ "$1" != joined ]; then
+if [ -n "$layout" ] && [ "$1" != joined ] && [ "$1" != wave ]; then
     if [ "$1" = whole ]; then
         compile $layout -fopenmp results/test_moe_whole.cpp
         "$tmp"
@@ -57,7 +59,7 @@ if [ "${1:-}" = graph ]; then
     mv "$tmp" out/moe-graph-server
     exit 0
 fi
-if [ "${1:-}" = pages ] || [ "${1:-}" = rebalance ] || [ "${1:-}" = joined ]; then
+if [ "${1:-}" = pages ] || [ "${1:-}" = rebalance ] || [ "${1:-}" = joined ] || [ "${1:-}" = wave ]; then
     compile results/test_moe_pages.cpp
     "$tmp"
     "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -DMICRO_PAGES -I"$src/ggml/include" \

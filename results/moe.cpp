@@ -242,6 +242,9 @@ int main(int argc,char **argv) try {
                         {"extra_down",split_fixed_down()-3},
 #ifdef MICRO_JOINED
                         {"joined_slots",split_capacity()},
+#ifdef MICRO_WAVE
+                        {"wave_limit",9},
+#endif
 #endif
 #endif
 #endif

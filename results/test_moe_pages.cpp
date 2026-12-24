@@ -1,4 +1,5 @@
 #include "moe_pages.h"
+#include "moe_wave.h"
 #define MICRO_PAGES
 #include "moe_gate.h"
 #include <array>
@@ -6,6 +7,18 @@
 #include <cstdio>
 
 int main() {
+    for (int n=0;n<=9;n++) {
+        PromptWave wave;
+        wave.count=n;
+        wave.layer=23;
+        wave.first=12;
+        int offset=0;
+        wave.each([&](int pos,int slot,int count) {
+            assert(pos==offset && slot==12+pos && count>=1 && count<=3);
+            offset+=count;
+        });
+        assert(offset==n);
+    }
     assert(joined_slots(0)==13);
     assert(joined_slots(260ull<<20)==17);
     assert(joined_slots(640ull<<20)==24);

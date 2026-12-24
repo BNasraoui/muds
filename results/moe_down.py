@@ -25,7 +25,8 @@ def coverage(row,mode,audit,elastic=0,extra_down=0,joined=0):
     uploads=row["down_uploads"]
     if not 0<=extra_down<=11 or extra_down and (elastic or mode!="overlap"):
         raise ValueError("Unexpected extra down slots")
-    if mode not in [*modes,"overlap"] or row["down"]!=mode or not 0<=uploads<=(78 if predicted else 0):
+    limit=min(9,joined-12) if joined else 3
+    if mode not in [*modes,"overlap"] or row["down"]!=mode or not 0<=uploads<=(26*limit if predicted else 0):
         raise ValueError("Unexpected down placement")
     prompt=row["input"]
     if prompt%128<8:
@@ -43,7 +44,7 @@ def coverage(row,mode,audit,elastic=0,extra_down=0,joined=0):
         if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
                 or hot>total
                 or not 0<=uses<=tokens*capacity
-                or name=="down_prompt" and (uses<3*uploads or uploads>3*launches)
+                or name=="down_prompt" and (uses<3*uploads or uploads>limit*launches)
                 or not 0<=hot-uses<=((78+26*extra_down-extra)*tokens if fixed else 0)
                 or not 0<=launches<=min(hot,26*batches)
                 or hot>launches*(128 if name=="down_prompt" else 1)*slots):

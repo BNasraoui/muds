@@ -25,6 +25,7 @@ int split_slice(int mode,int width) {
 #ifdef MICRO_PAGES
 #include "moe_gate.h"
 #include "moe_pages.h"
+#include "moe_wave.h"
 size_t relocate_pages(const std::array<void *,3> &,const std::array<bool,128> &,int *);
 #endif
 #ifdef MICRO_MAP
@@ -56,6 +57,12 @@ int fixed_slots=26*14*2;
 int fixed_pairs=14,fixed_down=3;
 #ifdef MICRO_JOINED
 int capacity=0;
+PromptWave pending_wave;
+#ifdef MICRO_WAVE
+constexpr int prompt_limit=9;
+#else
+constexpr int prompt_limit=3;
+#endif
 #endif
 std::unordered_map<const void *,Bank> banks;
 struct Forecast {
@@ -114,6 +121,15 @@ bool bridging() { return bridge_mode==2 || (bridge_mode==1 && generating); }
 NeuronMask masks[26][128];
 ggml_tensor custom,prepare;
 
+#ifdef MICRO_JOINED
+void upload_wave(const PromptWave &wave) {
+    wave.each([&](int i,int slot,int count) {
+        split_prefetch(gpu,2*(wave.layer*capacity+slot),wave.pairs+2*i,2*count);
+        down_upload(gpu,wave.layer,slot,wave.downs+i,count,true);
+    });
+}
+#endif
+
 void forecast(int layer,const ggml_tensor *ids) {
     auto &f=forecasts[layer];
     if (f.issued) return;
@@ -132,27 +148,32 @@ void forecast(int layer,const ggml_tensor *ids) {
 #ifdef MICRO_JOINED
     // Use one ranking, with identical replaceable slots for all three matrices.
     for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
-    unsigned n=micro_prefetch(freq,128,picks,3);
-    if (blood_last_trap_code() || n>3) std::abort();
-    if (!n) return;
-    const void *matrices[6],*downs[3];
+    if (pending_wave.count) std::abort();
+    PromptWave wave{layer,fixed_pairs};
     auto &bank=down_banks[layer];
-    int first=2*(capacity*layer+fixed_pairs);
-    for (unsigned i=0;i<n;i++) {
-        int id=picks[i];
-        f.slot[id]=first+2*i;
-        bank.active[id]=fixed_pairs+i;
-        for (int p=0;p<2;p++) {
-            auto *w=sources[layer][p];
-            matrices[2*i+p]=static_cast<const char *>(w->data)+id*w->nb[2];
+    int limit=std::min(prompt_limit,capacity-fixed_pairs);
+    while (wave.count<limit) {
+        unsigned want=std::min(3,limit-wave.count);
+        unsigned n=micro_prefetch(freq,128,picks,want);
+        if (blood_last_trap_code() || n>want) std::abort();
+        for (unsigned k=0;k<n;k++) {
+            int id=picks[k],i=wave.count++;
+            freq[id]=0;
+            f.slot[id]=2*(capacity*layer+fixed_pairs+i);
+            bank.active[id]=fixed_pairs+i;
+            for (int p=0;p<2;p++) {
+                auto *w=sources[layer][p];
+                wave.pairs[2*i+p]=static_cast<const char *>(w->data)+id*w->nb[2];
+            }
+            wave.downs[i]=static_cast<const char *>(bank.weight->data)+id*bank.weight->nb[2];
         }
-        downs[i]=static_cast<const char *>(bank.weight->data)+id*bank.weight->nb[2];
+        if (n<want) break;
     }
-    f.next_pair+=n;
-    split_prefetch(gpu,first,matrices,2*n);
-    down_upload(gpu,layer,fixed_down,downs,n,true);
-    counts.uploads+=n;
-    counts.down_uploads+=n;
+    f.next_pair+=wave.count;
+    if constexpr (prompt_limit>3) pending_wave=wave;
+    else upload_wave(wave);
+    counts.uploads+=wave.count;
+    counts.down_uploads+=wave.count;
 #else
     if (down_predict) {
         auto &bank=down_banks[layer];
@@ -433,6 +454,18 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
             }
         }
     }
+#ifdef MICRO_WAVE
+    // Only the lead worker has a nonzero hot count. Stage the new
+    // weights concurrently with all four workers' cold gate products.
+    std::future<void> submission;
+    if (hot && pending_wave.count) {
+        if (pending_wave.layer!=bank.layer || bank.part!=1 || generating) std::abort();
+        submission=std::async(std::launch::async,[wave=std::exchange(pending_wave,{}),n,hot] {
+            upload_wave(wave);
+            split_start(gpu,n,hot,true);
+        });
+    } else
+#endif
     if (hot) split_start(gpu,n,hot,early);
     // GPU jobs always use the original signed bytes.
     alignas(32) static thread_local unsigned char shifted[128][8*292];
@@ -514,6 +547,9 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     }
     if (thread) return;
     if (hot) {
+#ifdef MICRO_WAVE
+        if (submission.valid()) submission.get();
+#endif
         auto *result=split_finish(gpu);
         for (int j=0;j<hot;j++)
             memcpy(out+768*scatter[j],result+768*j,768*sizeof(float));
@@ -1205,6 +1241,9 @@ void split_request(int threshold,bool preload,const std::string &down,int cpu,bo
 }
 
 void split_finish_prompt() {
+#ifdef MICRO_WAVE
+    if (pending_wave.count) throw std::runtime_error("Unconsumed prompt wave");
+#endif
     if (predict) split_wait(gpu);
     if (overlap) down_wait(gpu);
     generating=true;

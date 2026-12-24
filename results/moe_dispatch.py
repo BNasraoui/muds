@@ -41,7 +41,8 @@ def coverage(row,minimum,prefetch,audit,elastic=0,joined=0):
     capacity=row["uploads"]+26*(0,6,10,6)[elastic]
     if joined:
         capacity=26*(joined-12)
-    if (not 0<=row["uploads"]<=(104 if prefetch else 0)
+    max_uploads=26*min(9,joined-12) if joined else 104
+    if (not 0<=row["uploads"]<=(max_uploads if prefetch else 0)
             or not 0<=row["predicted"]<=min(row["decode_hot"],2*steps*capacity)
             or row["predicted"]%2):
         raise ValueError("Invalid predicted work")

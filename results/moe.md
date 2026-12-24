@@ -24,7 +24,22 @@ single-turn Instruct-2507 template and a 2,048-token limit including the
 prompt and requested output cap. There is no response cache, prefix
 reuse or batching of requests. Drafting is opt-in on the split client.
 
-The [validated Gen3 ×16 split policy](../evidence/moe-x16-elastic-v1/) is opt-in.
+The fastest [validated Gen3 ×16 policy](../evidence/moe-joined-v1/)
+uses a separate joined server. It had only 65–69 MiB free at ready.
+Run from the Micro root with at least 7,904 MiB free on the GPU and
+9 GiB available in system memory:
+
+```sh
+sh results/build_moe_split.sh
+sh results/build_moe_split.sh joined
+LD_LIBRARY_PATH=out/gtx-build/bin:out/local/gtx-toolkit/lib64:out/local/gtx-toolkit/deps/nvidia/cublas/lib \
+MOE_MAP=evidence/moe-joined-v1/plan352.json MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=overlap \
+MOE_CPU_Q3=9 MOE_CPU_Q4=4 MOE_GREEDY=1 MOE_GATE=2 MOE_TAIL=2 \
+MOE_DENSE=1 MOE_MERGE=2 MOE_BRIDGE=1 MOE_CTA=4 MOE_REUSE=3 \
+out/moe-joined-server out/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf split 26 warm 256
+```
+
+The [earlier Gen3 ×16 split policy](../evidence/moe-x16-elastic-v1/) is opt-in.
 It needs almost the entire 8 GiB device (104 MiB free at ready on
 the earlier ×4 run) and uses `local` as its greedy reference. On
 the [×4 configuration](../evidence/moe-bias-v1/) omit `MOE_REUSE`
@@ -685,7 +700,7 @@ The screen uses elastic mode 1 on both sides. It checks placement,
 external intervals, exact `local` answers, and at least 64 MiB free
 at ready. A separate audit checks projection values and greedy IDs.
 
-### Whole-expert placement diagnostic
+### Whole-expert placement
 
 The [standalone screen](../evidence/moe-whole-v1/) compares two ways
 to process a GPU hit. The `joined` build keeps the gate/up outputs,
@@ -710,6 +725,20 @@ python3 results/moe_joined.py check out/my-joined
 The development audit retrieves the GPU gate/up values as well, so
 the CPU can check each projection against its own SwiGLU and down
 input. Timed runs only return the final expert outputs.
+
+Add `--transfer` for a fresh six-prompt comparison after a qualifying
+development run. It checks the server fingerprints and the six boundary
+requests. The separate `wave` build stages up to nine prompt-selected
+experts per layer in groups of three. The lead worker queues their
+uploads and first projection on a helper thread while four CPU workers
+compute the misses. Use `--wave` on a new folder to compare this with
+the three-expert joined build. Both arms in that comparison use the
+same 368-expert tail map for additional VRAM headroom, keeping 25
+complete slots per hybrid bank. For the trace-only traffic calculation:
+
+```sh
+PYTHONPATH=results python3 -c 'import moe_joined; moe_joined.prompt_screen()'
+```
 
 ### Multi-position diagnostics
 

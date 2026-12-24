@@ -1,0 +1,8 @@
+[
+  {"task":"garden","prompt":"A community garden has 19 beds with 15 seedlings in each one. During a frost, 38 seedlings die, and volunteers later plant another 47. How many live seedlings are there now? Give the calculation in one line.","cap":116},
+  {"task":"bottle","prompt":"Why can a sealed bottle of water crack if you leave it in the freezer overnight? Explain it to a child in three sentences.","cap":140},
+  {"task":"prefixes","prompt":"Write just a Python function prefixes(xs) that takes a list of numbers and returns a list of the running totals, including the current item each time. Do not modify xs. An empty input should give an empty list.","cap":143},
+  {"task":"portuguese","prompt":"Translate this message into Brazilian Portuguese, with no additional commentary: The last ferry departs at half past nine. If you miss it, there is a room available at the inn beside the pier.","cap":106},
+  {"task":"rainfall","prompt":"Give only a JSON object with keys Monday, Tuesday and Wednesday. The values should be the total millimeters of rain on each day. On Monday it rained 3 mm in the morning and 7 mm at night. On Tuesday there was no rain. Wednesday had two showers of 6 mm each.","cap":105},
+  {"task":"map","prompt":"In about 80 words, write a short scene about a cartographer who discovers a street that is missing from every map. Include a line of dialogue and a yellow umbrella.","cap":167}
+]

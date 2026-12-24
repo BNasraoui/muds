@@ -4,6 +4,33 @@ import moe_joined
 
 
 class Joined(unittest.TestCase):
+    def test_matched_wave_map_must_leave_extra_room_without_buying_another_slot(self):
+        h={"joined_slots":25,"split_slots":12,"extra_down":9,"map":"folder/plan368.json",
+           "result_mib":3,"planes":5,"gpu_free_ready":64<<20}
+        def check(mib):
+            return moe_joined.layout(h,f"MICRO_JOINED 368 cold, {mib<<20} host bytes, 25 slots",368)
+        self.assertEqual(check(700),25)
+        for bad in (668,724):
+            with self.assertRaises(ValueError):
+                check(bad)
+
+    def test_answer_checks_reject_incorrect_values_and_missing_fields(self):
+        self.assertEqual(moe_joined.answers([
+            {"task":"bakery","text":"252 - 96 - 85 = 71"},
+            {"task":"classes","text":'{"Pottery":7,"Dance":6}'},
+            {"task":"garden","text":"285 - 38 + 47 = 295"},
+            {"task":"rainfall","text":'{"Wednesday":12,"Tuesday":0,"Monday":10}'}
+        ]),{"bakery":True,"classes":False,"garden":False,"rainfall":True})
+
+    def test_wave_cannot_consume_more_than_nine_slots_per_layer(self):
+        row={"uploads":235,"down_uploads":235,"early_hits":1410,
+             "down_prompt":{"predicted":705,"launches":26}}
+        with self.assertRaises(ValueError):
+            moe_joined.check_wave(row,9)
+        moe_joined.check_wave({**row,"uploads":234,"down_uploads":234},9)
+        with self.assertRaises(ValueError):
+            moe_joined.check_wave({**row,"uploads":234,"down_uploads":234,"early_hits":1402},9)
+
     def test_prompt_tradeoff_charges_the_transfer_for_each_added_expert(self):
         # 12 fixed, 13 and 14 have three or more hits, 15 has only two.
         groups=[[0,13,14,15],[0,13,14,15],[0,13,14,16],[0,13,16,17]]
