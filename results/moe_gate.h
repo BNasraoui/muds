@@ -8,6 +8,9 @@ struct GateCounts {
 };
 void gate_begin(int mode,int tail,int dense,bool audit,int cta=0);
 GateCounts gate_end(int steps);
+#ifdef MICRO_MULTI
+int multi_begin(int width);
+#endif
 #ifdef MICRO_PAGES
 // b8057 requests logits for the last prompt position only. Microbatches
 // with no output rows end after layer 46's experts and layer 47's KV.

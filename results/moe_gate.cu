@@ -243,6 +243,10 @@ __global__ void micro_dense(const void *__restrict__ data,const Q8 *__restrict__
 }
 
 #include "moe_stage.cuh"
+#ifdef MICRO_MULTI
+#include "moe_multi.cuh"
+int sample_width=0,sample_calls=0;
+#endif
 #include "moe_warp.cuh"
 
 // b8057 CUDA 12.8 launch ABI. Never interpret an unrelated kernel's
@@ -280,6 +284,15 @@ void require(bool ok,const char *message) {
 }
 void check(cudaError_t status) { require(status==cudaSuccess,cudaGetErrorString(status)); }
 }
+
+#ifdef MICRO_MULTI
+int multi_begin(int width) {
+    int n=sample_calls;
+    sample_calls=0;
+    sample_width=width;
+    return n;
+}
+#endif
 
 void gate_begin(int setting,int tail,int dense,bool audit,int cta) {
     require(setting>=0 && setting<=2,"invalid setting");
@@ -362,6 +375,33 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
     using Launch=cudaError_t (*)(const void *,dim3,dim3,void **,size_t,cudaStream_t);
     static auto launch=reinterpret_cast<Launch>(dlsym(RTLD_NEXT,"cudaLaunchKernel"));
     require(launch!=nullptr,"CUDA dispatch unavailable");
+#ifdef MICRO_MULTI
+    if (sample_width>=4 && grid.z==unsigned(sample_width) && grid.y==1 &&
+        block.x==32 && block.y==4 && block.z==1 && !sm) {
+        const char *name;
+        check(cudaFuncGetName(&name,fn));
+        bool q3=!strcmp(name,query_symbol),q4=!strcmp(name,down_symbol),q6=!strcmp(name,vocab_symbol);
+        if (q3 || q4 || q6) {
+            auto w=arg<const void *>(args[0]);
+            auto x=arg<const Q8 *>(args[1]);
+            auto dst=arg<float *>(args[4]);
+            unsigned blocks=grid.x==2048?16:8;
+            require(w && x && dst && !arg<const int *>(args[2]) && !(grid.z%4) &&
+                    arg<unsigned>(args[5])==256*blocks && arg<unsigned>(args[7])==blocks &&
+                    arg<uint3>(args[14]).z==grid.z && arg<unsigned>(args[16])==8*blocks &&
+                    arg<unsigned>(args[17])==grid.x &&
+                    ((q3 && (grid.x==4096 || grid.x==512)) || (q4 && (grid.x==512 || grid.x==2048)) ||
+                     (q6 && grid.x==151936)),"unexpected independent sample layout");
+            dim3 tiles(grid.x/8,grid.z/4);
+            if (q3) multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q3 *>(w),x,dst);
+            else if (q6) multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q6 *>(w),x,dst);
+            else if (blocks==16) multi_dense<16><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
+            else multi_dense<8><<<tiles,256,0,stream>>>(static_cast<const Q4 *>(w),x,dst);
+            sample_calls++;
+            return cudaGetLastError();
+        }
+    }
+#endif
 #ifdef MICRO_PAGES
     if (remap && block.x==32 && block.y==4 && block.z==1 && grid.y==1 && grid.z==1 && grid.x<=32) {
         const char *name;

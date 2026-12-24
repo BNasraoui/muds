@@ -4,6 +4,13 @@ import moe_width
 
 
 class Width(unittest.TestCase):
+    def test_multi_projection_coverage_excludes_two_q5_values(self):
+        row={"width":16,"multi":(48*4-2+1)*4}
+        moe_width.check_multi(row)
+        for bad in ({"width":2},{"multi":row["multi"]+8},{"multi":0}):
+            with self.assertRaises(ValueError):
+                moe_width.check_multi({**row,**bad})
+
     def test_packed_submissions_cover_every_row_and_group_of_four(self):
         row={"width":16,"task":"note","slice":3,"sliced":307*64,
              "submissions":241*4+66*16}

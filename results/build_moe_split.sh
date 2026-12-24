@@ -17,9 +17,10 @@ case "${1:-}" in
         layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE -DMICRO_JOINED"
         if [ "$1" = wave ]; then layout="$layout -DMICRO_WAVE"; fi ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
-    width-slice|width-expert|width-samples)
+    width-slice|width-expert|width-samples|width-multi)
         layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE"
-        if [ "$1" = width-samples ]; then layout="$layout -DMICRO_SAMPLES"; fi ;;
+        if [ "$1" = width-samples ] || [ "$1" = width-multi ]; then layout="$layout -DMICRO_SAMPLES"; fi
+        if [ "$1" = width-multi ]; then layout="$layout -DMICRO_MULTI"; fi ;;
 esac
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 $layout -c results/moe_split.cu -o "$tmp.o"
 compile() {
@@ -35,7 +36,10 @@ if [ -n "$layout" ] && [ "$1" != joined ] && [ "$1" != wave ]; then
         mv "$tmp" out/test-moe-whole
         exit 0
     fi
-    if [ "$1" = width-slice ] || [ "$1" = width-expert ] || [ "$1" = width-samples ]; then
+    if [ "$1" = width-multi ]; then
+        "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -DMICRO_MULTI -I"$src/ggml/include" \
+            --cudart shared results/test_moe_multi.cu -o "$tmp"
+    elif [ "$1" = width-slice ] || [ "$1" = width-expert ] || [ "$1" = width-samples ]; then
         compile results/test_moe_slice.cpp
     elif [ "$1" = width-kv ]; then
         compile results/test_moe_width_kv.cpp
@@ -43,7 +47,7 @@ if [ -n "$layout" ] && [ "$1" != joined ] && [ "$1" != wave ]; then
         compile $layout -isystem "$cuda/include" results/test_moe_split.cpp
     fi
     "$tmp"
-    "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
+    "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math $layout -I"$src/ggml/include" \
         -c results/moe_gate.cu -o "$tmp.gate.o"
     compile $layout -DMICRO_SPLIT -fopenmp -Iout results/moe.cpp results/moe_split.cpp "$tmp.gate.o" \
         -Wl,--export-dynamic-symbol=cudaLaunchKernel out/libdispatch.a -lpthread -lm

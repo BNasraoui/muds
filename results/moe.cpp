@@ -363,6 +363,9 @@ int main(int argc,char **argv) try {
         if (serial_projection<0 || serial_projection>3 || (width==1 && serial_projection))
             throw std::invalid_argument("Invalid projection diagnostic");
         split_slice(serial_projection,width);
+#ifdef MICRO_MULTI
+        multi_begin(width);
+#endif
 #endif
         auto score_start=Clock::now();
         for (int i=0;i<64;i+=width) {
@@ -385,6 +388,9 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SLICE
 #ifdef MICRO_SAMPLES
         score["submissions"]=split_submissions();
+#ifdef MICRO_MULTI
+        score["multi"]=multi_begin(0);
+#endif
 #endif
         int sliced=split_slice(0,0);
         constexpr int expected_projections[]={0,3*48,5*48,5*48+3*22+1};

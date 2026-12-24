@@ -61,8 +61,16 @@ def check_packed(row):
         raise ValueError("Incomplete sample or expert group coverage")
 
 
-def run(folder,measure,kv=False,sliced=False,expert=False,samples=False):
+def check_multi(row):
+    w=row["width"]
+    # All Q, K and attention outputs, 46 Q4_K values and the vocabulary.
+    if row["multi"]!=(191*(64//w) if w>=4 else 0):
+        raise ValueError("Unexpected four-position projection coverage")
+
+
+def run(folder,measure,kv=False,sliced=False,expert=False,samples=False,multi=False):
     items=json.loads(CASES.read_bytes())
+    samples=samples or multi
     expert=expert or samples
     sliced=sliced or expert
     if sliced:
@@ -78,7 +86,7 @@ def run(folder,measure,kv=False,sliced=False,expert=False,samples=False):
         if sliced:
             server="out/moe-width-expert-server" if expert else "out/moe-width-slice-server"
         if samples:
-            server="out/moe-width-samples-server"
+            server="out/moe-width-multi-server" if multi else "out/moe-width-samples-server"
         policy=tune.Policy(gpu_greedy=True,gate=2,tail=2,dense=1)
         if kv:
             if tune.digest(moe.model)!=tune.CHECKPOINT:
@@ -117,6 +125,10 @@ def run(folder,measure,kv=False,sliced=False,expert=False,samples=False):
             check_slice(r,req["task"],*key)
             if samples:
                 check_packed(r)
+                if multi:
+                    check_multi(r)
+                elif "multi" in r:
+                    raise ValueError("Unexpected four-position kernel")
             elif "submissions" in r:
                 raise ValueError("Unexpected sample packing")
         elif "slice" in r:
@@ -147,5 +159,6 @@ if __name__=="__main__":
     parser.add_argument("--slice",action="store_true",help="isolate single-row CUDA projection arithmetic")
     parser.add_argument("--expert",action="store_true",help="also slice routed CUDA projections and vocabulary")
     parser.add_argument("--samples",action="store_true",help="batch independent columns and group routed positions")
+    parser.add_argument("--multi",action="store_true",help="share dense projection weights across four positions")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert,args.samples)
+    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert,args.samples,args.multi)
