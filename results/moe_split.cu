@@ -98,6 +98,45 @@ __global__ void down_project(const DownWeight<five> *weights,const DownBatch *ba
     if (!lane) out[j*2048+row]=__fadd_rn(acc,correction);
 }
 
+// Strict '>' in vocabulary order keeps the first maximum. A NaN at
+// index zero wins the scalar scan; all subsequent NaNs are ignored.
+struct Pick { float value; int id; };
+__device__ Pick better(Pick a,Pick b) {
+    return b.value>a.value || (b.value==a.value && b.id<a.id)?b:a;
+}
+__device__ Pick warp_best(Pick x) {
+    for (int d=16;d;d>>=1) {
+        Pick other{__shfl_down_sync(0xffffffff,x.value,d),__shfl_down_sync(0xffffffff,x.id,d)};
+        x=better(x,other);
+    }
+    return x;
+}
+constexpr int partitions=128;
+template<bool final>
+__global__ void greedy(const float *logits,int n,Pick *scratch) {
+    __shared__ Pick warps[8];
+    Pick empty{-INFINITY,INT_MAX};
+    Pick best=empty;
+    int t=threadIdx.x;
+    if (final) {
+        if (t<partitions) best=scratch[t];
+    } else {
+        for (int i=blockIdx.x*256+t;i<n;i+=partitions*256) {
+            best=better(best,{logits[i],i});
+        }
+    }
+    best=warp_best(best);
+    if (!(t%32)) warps[t/32]=best;
+    __syncthreads();
+    if (t<32) {
+        best=warp_best(t<8?warps[t]:empty);
+        if (!t) {
+            if (final && isnan(logits[0])) best.id=0;
+            scratch[final?partitions:blockIdx.x]=best;
+        }
+    }
+}
+
 void check(cudaError_t rc) {
     if (rc!=cudaSuccess) {
         fprintf(stderr,"MoE split: %s\n",cudaGetErrorString(rc));
@@ -217,6 +256,19 @@ void split_start(SplitGPU *g,int tokens,int jobs) {
 const float *split_finish(SplitGPU *g) {
     check(cudaStreamSynchronize(g->stream));
     return g->staging;
+}
+int split_argmax(SplitGPU *g,const float *logits,int n) {
+    // Expert jobs are finished at the output projection. Reuse their
+    // device scratch and pinned staging area instead of allocating per step.
+    auto *scratch=reinterpret_cast<Pick *>(g->result);
+    greedy<false><<<partitions,256,0,g->stream>>>(logits,n,scratch);
+    greedy<true><<<1,256,0,g->stream>>>(logits,n,scratch);
+    check(cudaGetLastError());
+    check(cudaMemcpyAsync(g->staging,&scratch[partitions].id,sizeof(int),cudaMemcpyDeviceToHost,g->stream));
+    int id;
+    memcpy(&id,split_finish(g),sizeof(id));
+    if (id<0 || id>=n) std::abort();
+    return id;
 }
 void split_destroy(SplitGPU *g) {
     split_wait(g);

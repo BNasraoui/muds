@@ -94,6 +94,9 @@ int main(int argc,char **argv) try {
         throw std::invalid_argument("Split server expects split 26 without tracing");
     resident=true;
     bool audit=std::getenv("MOE_AUDIT")!=nullptr;
+    bool gpu_greedy=std::getenv("MOE_GREEDY") && std::string(std::getenv("MOE_GREEDY"))=="1";
+    bool greedy=false;
+    int reductions=0,checked=0;
     const char *option=std::getenv("MOE_SPLIT_DECODE");
     bool split_decode=option && std::string(option)=="1";
     const char *policy=std::getenv("MOE_DISPATCH");
@@ -196,9 +199,25 @@ int main(int argc,char **argv) try {
                         {"gpu_total",total},{"gpu_free_before",before},{"gpu_free_ready",free}}<<std::endl;
     }
     auto ns=[](auto dt){return std::chrono::duration_cast<std::chrono::nanoseconds>(dt).count();};
+    auto sample=[&]() {
+#ifdef MICRO_SPLIT
+        if (greedy) {
+            llama_synchronize(ctx.get());
+            int id=split_token();
+            reductions++;
+            if (audit) {
+                if (llama_sampler_sample(sampler.get(),ctx.get(),-1)!=id)
+                    throw std::runtime_error("GPU greedy mismatch");
+                checked++;
+            }
+            return id;
+        }
+#endif
+        return llama_sampler_sample(sampler.get(),ctx.get(),-1);
+    };
     auto predict=[&](llama_token *tokens,int n) {
         if (llama_decode(ctx.get(),llama_batch_get_one(tokens,n))!=0) throw std::runtime_error("Decode failed");
-        return llama_sampler_sample(sampler.get(),ctx.get(),-1);
+        return sample();
     };
     std::string line;
     while (true) {
@@ -235,8 +254,11 @@ int main(int argc,char **argv) try {
         int team=req.value("threads",threads),rows=req.value("tile",tile),discount=req.value("balance",balance);
         std::string pin=req.value("cores",cores);
         bool timeline=req.value("timeline",false);
-        if (team<1 || team>8 || (draft_depth && (team!=4 || timeline)))
+        greedy=req.value("gpu_greedy",gpu_greedy);
+        reductions=checked=0;
+        if (team<1 || team>8 || (draft_depth && (team!=4 || timeline || greedy)))
             throw std::invalid_argument("Invalid worker count or draft profiler");
+        split_greedy(greedy?llama_vocab_n_tokens(vocab):0);
         if (team!=last_threads || pin!=last_cores) {
             workers(allowed,team,pin);
             llama_set_n_threads(ctx.get(),team,team);
@@ -312,7 +334,7 @@ int main(int argc,char **argv) try {
                 if (llama_decode(ctx.get(),llama_batch_get_one(&ids.back(),1))!=0)
                     throw std::runtime_error("Profile decode failed");
                 split_decoded();
-                ids.push_back(llama_sampler_sample(sampler.get(),ctx.get(),-1));
+                ids.push_back(sample());
                 split_sampled();
             } else
 #endif
@@ -337,6 +359,9 @@ int main(int argc,char **argv) try {
             row["decode_hot"]=stats.hot;
             row["decode_total"]=stats.total;
             row["minimum"]=minimum;
+            row["gpu_greedy"]=greedy;
+            row["reductions"]=reductions;
+            row["greedy_checked"]=checked;
             row["workers"]=stats.workers;
             row["prompt_workers"]=prompt_counts.workers;
             row["threads"]=team;

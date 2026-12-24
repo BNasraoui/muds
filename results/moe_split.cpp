@@ -62,6 +62,7 @@ int boundary(int rows,int i,int threads) {
     return lead+((rows-lead)/16*(i-1)/(threads-1))*16;
 }
 SplitGPU *gpu=nullptr;
+int vocab_size=0,selected=-1;
 bool audit=false;
 bool decode=false;
 SplitCounts counts{};
@@ -480,6 +481,40 @@ void split_execution(int tile,int balance,bool timeline) {
     tile_rows=tile;
     lead_discount=balance;
     timing=timeline;
+}
+
+void split_greedy(int vocab) {
+    vocab_size=vocab;
+    selected=-1;
+}
+
+int split_token() {
+    if (selected<0) throw std::runtime_error("Missing CUDA greedy result");
+    int token=selected;
+    selected=-1;
+    return token;
+}
+
+// This split client consumes just one greedy ID per llama_decode, even
+// for prefill. Only replace the final single-row readback in that mode.
+// Audit keeps the full readback too, for the independent CPU sampler.
+extern "C" void ggml_backend_tensor_get_async(ggml_backend_t backend,const ggml_tensor *t,
+                                              void *dst,size_t offset,size_t size) {
+    static auto original=reinterpret_cast<decltype(&ggml_backend_tensor_get_async)>(
+        dlsym(RTLD_NEXT,"ggml_backend_tensor_get_async"));
+    if (!original) std::abort();
+    if (gpu && vocab_size && !strcmp(t->name,"result_output")) {
+        if (selected!=-1 || offset || size!=vocab_size*sizeof(float) ||
+            t->type!=GGML_TYPE_F32 || t->ne[0]!=vocab_size || ggml_nrows(t)!=1 ||
+            !ggml_is_contiguous(t) || strcmp(ggml_backend_name(backend),"CUDA0"))
+            throw std::runtime_error("Unexpected CUDA logits layout");
+        // The backend owns the producer stream. Finish its output projection
+        // before accessing the row from Micro's nonblocking stream.
+        ggml_backend_synchronize(backend);
+        selected=split_argmax(gpu,static_cast<const float *>(t->data),vocab_size);
+        if (!audit) return;
+    }
+    original(backend,t,dst,offset,size);
 }
 
 void split_step() {

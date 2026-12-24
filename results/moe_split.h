@@ -13,6 +13,8 @@ struct SplitCounts {
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
 void split_execution(int tile,int balance,bool timeline);
+void split_greedy(int vocab);
+int split_token();
 void split_step();
 void split_decoded();
 void split_sampled();

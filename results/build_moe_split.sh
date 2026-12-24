@@ -18,7 +18,7 @@ compile results/test_moe_neuron.cpp
 "$tmp"
 compile results/test_moe_q3.cpp
 "$tmp"
-compile results/test_moe_split.cpp
+compile -isystem "$cuda/include" results/test_moe_split.cpp
 "$tmp"
 if [ "${1:-}" != test ]; then
     sh results/build_dispatch.sh

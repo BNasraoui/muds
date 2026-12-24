@@ -23,4 +23,5 @@ void split_wait(SplitGPU *);
 SplitBatch *split_batch(SplitGPU *);
 void split_start(SplitGPU *,int tokens,int jobs);
 const float *split_finish(SplitGPU *);
+int split_argmax(SplitGPU *,const float *logits,int n);
 void split_destroy(SplitGPU *);

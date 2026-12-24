@@ -1,6 +1,8 @@
 // Exercise the real GTX path and compare against the installed AVX2 backend.
 #include "moe_split_gpu.h"
 #include <ggml-cpu.h>
+#include <cuda_runtime_api.h>
+#include <limits>
 #include <cstdio>
 #include <cstring>
 #include <random>
@@ -55,6 +57,38 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
     return true;
 }
 
+static bool greedy_test(SplitGPU *gpu,std::mt19937 &rng) {
+    float *device;
+    constexpr int vocab=151936;
+    if (cudaMalloc(reinterpret_cast<void **>(&device),vocab*sizeof(float))!=cudaSuccess) return false;
+    int tests=0;
+    for (int n:{1,31,32,33,255,256,257,8193,vocab}) {
+        std::vector<float> logits(n);
+        for (int trial=0;trial<16;trial++) {
+            for (auto &x:logits) x=float(int(rng()%256)-128);
+            if (trial==0) std::fill(logits.begin(),logits.end(),-std::numeric_limits<float>::infinity());
+            if (trial==1) logits.back()=256;
+            if (trial==2 && n>1024) logits[31]=logits[1024]=512;
+            if (trial==3) logits[0]=std::numeric_limits<float>::quiet_NaN();
+            if (trial==4) logits[n/2]=std::numeric_limits<float>::quiet_NaN();
+            int best=0;
+            for (int i=1;i<n;i++) if (logits[i]>logits[best]) best=i;
+            if (cudaMemcpy(device,logits.data(),n*sizeof(float),cudaMemcpyHostToDevice)!=cudaSuccess) return false;
+            // Pageable input may only be staged when cudaMemcpy returns.
+            // The reducer runs on a separate nonblocking stream.
+            if (cudaStreamSynchronize(nullptr)!=cudaSuccess) return false;
+            int got=split_argmax(gpu,device,n);
+            if (got!=best) {
+                fprintf(stderr,"Argmax n=%d trial=%d: %d != %d\n",n,trial,got,best);
+                return false;
+            }
+            tests++;
+        }
+    }
+    printf("%d exact greedy reductions\n",tests);
+    return cudaFree(device)==cudaSuccess;
+}
+
 int main() {
     ggml_cpu_init();
     std::mt19937 rng(590);
@@ -93,5 +127,6 @@ int main() {
     }
     printf("%zu bitwise identical Q3_K outputs\n",compared);
     if (!down_test(gpu,rng,false) || !down_test(gpu,rng,true)) return 1;
+    if (!greedy_test(gpu,rng)) return 1;
     split_destroy(gpu);
 }

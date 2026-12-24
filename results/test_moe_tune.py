@@ -20,6 +20,18 @@ class Tuning(unittest.TestCase):
         with self.assertRaises(ValueError):
             tune.choose(tune.BASE,times,{tune.BASE})
 
+    def test_gpu_greedy_requires_all_ids_including_stop(self):
+        greedy=replace(tune.BASE,gpu_greedy=True)
+        self.assertIn(greedy,tune.neighbors(tune.BASE,8,4))
+        self.assertEqual(tune.environment(greedy,{})["MOE_GREEDY"],"1")
+        row={"ids":[2,3,151645],"gpu_greedy":True,"reductions":3,"greedy_checked":3}
+        tune.greedy_coverage(greedy,row,True)
+        for change in ({"greedy_checked":2},{"reductions":2},{"gpu_greedy":False}):
+            with self.assertRaises(ValueError):
+                tune.greedy_coverage(greedy,{**row,**change},True)
+        with self.assertRaises(ValueError):
+            tune.greedy_coverage(greedy,row,False)
+
     def test_promotion_requires_both_orderings_and_audit(self):
         alt=replace(tune.BASE,pin=True)
         win={tune.BASE:[100,100],alt:[90,95]}

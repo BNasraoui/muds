@@ -25,6 +25,7 @@ class Policy:
     cpu_q3:int=4
     minimum:int=1
     down:str="overlap"
+    gpu_greedy:bool=False
 
     def request(self,device):
         settings=asdict(self)
@@ -93,6 +94,7 @@ def neighbors(p,logical,physical):
     work=[replace(p,tile=t) for t in (8,16,32)]+[replace(p,balance=i) for i in (0,1,2)]
     placement=[replace(p,cpu_q3=k) for k in (3,4)]+[replace(p,minimum=m) for m in (1,2)]
     placement.extend(replace(p,down=d) for d in ("overlap","both","fixed","tiles"))
+    placement.append(replace(p,gpu_greedy=not p.gpu_greedy))
     return list(dict.fromkeys(teams+work+placement))
 
 
@@ -113,8 +115,17 @@ def promote(candidate,times,bad,audited):
     return BASE
 
 
+def greedy_coverage(policy,row,audit):
+    reductions=len(row["ids"]) if policy.gpu_greedy else 0
+    if (row.get("gpu_greedy",False) is not policy.gpu_greedy or row.get("reductions",0)!=reductions
+            or row.get("greedy_checked",0)!=(reductions if audit else 0)):
+        raise ValueError("Incomplete or unexpected GPU greedy work")
+
+
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
+    expected.pop("gpu_greedy")
+    greedy_coverage(policy,row,audit)
     if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
         raise ValueError("Unexpected execution policy")
     if row["workers"]!=(policy.threads if len(row["ids"])>1 else 0) or row["prompt_workers"]!=policy.threads:
@@ -139,13 +150,17 @@ def block(rows,start,policies,device,items,refs,audit=False):
 
 
 def search(rows,device,dev,refs,decision):
-    # Three coordinate steps. Only development responses enter this generator.
+    # Only development responses enter this generator.
     current=BASE
     start=0
     subset=[1,2,4]
     items=[dev[i] for i in subset]
     targets=[refs[i] for i in subset]
-    for fields in (("threads","pin"),("tile","balance"),("cpu_q3","minimum","down")):
+    groups=[("threads","pin"),("tile","balance"),("cpu_q3","minimum","down")]
+    # Replay the original three-stage search for pre-reduction evidence.
+    if not rows or "gpu_greedy" in rows[0]:
+        groups.append(("gpu_greedy",))
+    for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
         order=forward+forward[::-1]
@@ -165,6 +180,7 @@ def environment(policy,device):
     settings=policy.request(device)
     return dict(env,MOE_PLACEMENT="split",MOE_COUNT="26",MOE_DISPATCH=str(policy.minimum),
                 MOE_DOWN=policy.down,MOE_CPU_Q3=str(policy.cpu_q3),MOE_PREFETCH="1",
+                MOE_GREEDY=str(int(policy.gpu_greedy)),
                 MOE_THREADS=str(policy.threads),MOE_TILE=str(policy.tile),MOE_CORES=settings["cores"],
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
@@ -272,7 +288,8 @@ def launch(folder,prompt,cap):
         raise ValueError("Wrong checkpoint")
     compatible(config["hardware"],device,max(MIN_GPU_MIB,config["footprint_mib"]))
     p=Policy(**config["policy"])
-    if (type(p.pin) is not bool or p.threads not in range(1,min(8,len(device["order"]))+1)
+    if (type(p.pin) is not bool or type(p.gpu_greedy) is not bool
+            or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
         raise ValueError("Invalid tuning policy")
@@ -307,8 +324,12 @@ def main():
     config=evaluate(folder,device,measure,args.verify)
     if measure:
         write(folder/"tuned.json",config)
-    elif config!=json.loads((folder/"tuned.json").read_bytes()):
-        raise ValueError("Replayed policy differs from saved recommendation")
+    else:
+        saved=json.loads((folder/"tuned.json").read_bytes())
+        for k in ("policy","challenger"):
+            saved[k].setdefault("gpu_greedy",False)
+        if config!=saved:
+            raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])
 
 

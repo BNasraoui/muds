@@ -1,0 +1,8 @@
+[
+  {"task":"reservoir","prompt":"A reservoir starts with 950 liters. Two pumps remove 13 and 8 liters per minute for 25 minutes, while a pipe adds 5 liters each minute. How much water remains? Show the arithmetic in one sentence.","cap":86},
+  {"task":"proofread","prompt":"Rewrite this message in polite, concise English with correct spelling and punctuation. Keep all dates and times. Return only the revised message: hi maria we cant deliver on tuesday 12 may can your team recieve the boxes at 9:30 am thursday 14 may please let us know by noon tomorrow thanks jules","cap":98},
+  {"task":"runs","prompt":"Write only a Python function runs(xs) returning a list of (value, count) tuples for consecutive equal elements in order. An empty input should give an empty list. Use only the standard library.","cap":128},
+  {"task":"italian","prompt":"Translate into Italian with no commentary: The last ferry leaves the island at sunset. If the wind gets stronger, we may have to spend another night here.","cap":72},
+  {"task":"spoon","prompt":"Why does a metal spoon feel colder than a wooden spoon in the same kitchen drawer? Answer in two sentences for a curious ten-year-old.","cap":80},
+  {"task":"rooms","prompt":"A conference has three rooms. Aspen holds 40 people. Birch holds twice as many as Aspen. Cedar holds 15 fewer than Birch. Return a JSON array of objects sorted by increasing capacity, using keys room and seats. Do not add any explanation.","cap":92}
+]
