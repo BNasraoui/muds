@@ -5,6 +5,19 @@ import moe_tune as tune
 
 
 class Tuning(unittest.TestCase):
+    def test_down_reuse_can_only_group_host_misses_in_q4_layers(self):
+        p=replace(tune.BASE,cpu_q4=4)
+        row={"cpu_q4":4,"input":10,"ids":[4,9,151645],
+             "down_prompt":{"total":2080,"hot":440},"down_decode":{"total":416,"hot":90},
+             "q4_prompt":[200,400,800],"q4_decode":290}
+        tune.q4_coverage(p,row)
+        for bad in ({"q4_prompt":[200,400,802]},{"q4_prompt":[200,400,1040]},
+                    {"q4_decode":326},{"q4_decode":277},{"cpu_q4":2}):
+            with self.assertRaises(ValueError):
+                tune.q4_coverage(p,{**row,**bad})
+        with self.assertRaises(ValueError):
+            tune.q4_coverage(replace(p,cpu_q4=2),dict(row,cpu_q4=2))
+
     def test_topology_uses_allowed_cpus_and_separates_siblings(self):
         cores=tune.cpu_order([(0,0,0),(1,0,0),(2,1,0),(3,1,0),(4,0,1)],{1,2,3,4})
         self.assertEqual(cores,([1,2,4,3],3))

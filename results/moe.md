@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests up to eight groups of changes. Each group starts from the
+process tests up to nine groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -281,6 +281,8 @@ requests in forward and reverse policy order.
    replace slots during decode, or both. Requires GPU greedy and overlap.
 8. `MOE_DENSE` (unset, 1, 2, 3): try single-warp attention and vocabulary
    projections during decode.
+9. `MOE_CPU_Q4` (unset, 1, 2, 4): vary the number of CPU down inputs
+   sharing each unpacked Q4_K block.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -401,6 +403,20 @@ Set `MOE_AUDIT=1` to compare each substituted result bitwise.
 ```sh
 python3 results/moe_dense.py measure out/my-dense
 python3 results/moe_dense.py check out/my-dense
+```
+
+### CPU Q4_K activation sharing
+
+`MOE_CPU_Q4=1` enables the AVX2 single-row implementation for Q4_K
+down misses only. Modes 2 and 4 also group two or four prompt positions
+that chose the same expert, handling tails with smaller groups. Each
+position retains its own activation, block scales and FP32 accumulators.
+Omit the variable or use JSON `cpu_q4: 0` for the original CPU dot.
+The Q5_K banks in layers 0–2 stay on the reference implementation.
+
+```sh
+python3 results/moe_q4.py measure out/my-q4
+python3 results/moe_q4.py check out/my-q4
 ```
 
 ### Decode budget

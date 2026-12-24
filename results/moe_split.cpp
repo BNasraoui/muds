@@ -3,6 +3,7 @@
 #include "moe_split.h"
 #include "moe_split_gpu.h"
 #include "moe_q3.h"
+#include "moe_q4.h"
 #include "moe_neuron.h"
 #include "dispatch.h"
 #include <ggml-cpu.h>
@@ -45,7 +46,7 @@ bool reserve=false,predict=false,generating=false;
 bool early=false,refresh=false,tail_ready=false;
 std::future<void> updates;
 int minimum=0;
-int cpu_q3=0;
+int cpu_q3=0,cpu_q4=0;
 int tile_rows=16,lead_discount=0;
 bool timing=false;
 using Timer=std::chrono::steady_clock;
@@ -347,6 +348,21 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     if (predict && !early && !generating && bank.part==0) forecast(bank.layer,ids);
 }
 
+template<int N>
+int q4_tile(int k,const int *next,const unsigned char q[][3*292],float *out,
+            const char *matrix,int base,int end) {
+    const unsigned char *inputs[N];
+    float *outputs[N];
+    for (int i=0;i<N;i++) {
+        inputs[i]=q[k/8];
+        outputs[i]=out+2048*k;
+        k=next[k];
+    }
+    if (!base) counts.q4[N/2]+=N;
+    for (int r=base;r<end;r++) q4_row<N>(matrix+r*432,inputs,outputs,r);
+    return k;
+}
+
 // Down jobs each have their own activation. Group misses by expert to
 // reuse each CPU tile across tokens during prompt processing.
 void down_project(ggml_tensor *dst,int thread,int threads,void *) {
@@ -395,6 +411,18 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
         int limit=generating?boundary(2048,thread+1,threads):(thread+1)*2048/threads;
         for (int base=begin;base<limit;base+=tile_rows) {
             int end=std::min(base+tile_rows,limit);
+            if (cpu_q4 && layer>=3) {
+                int k=head[id];
+                if (cpu_q4==4) {
+                    while (k>=0 && next[k]>=0 && next[next[k]]>=0 && next[next[next[k]]]>=0)
+                        k=q4_tile<4>(k,next,q,out,matrix,base,end);
+                }
+                if (cpu_q4>=2) {
+                    while (k>=0 && next[k]>=0) k=q4_tile<2>(k,next,q,out,matrix,base,end);
+                }
+                while (k>=0) k=q4_tile<1>(k,next,q,out,matrix,base,end);
+                continue;
+            }
             for (int k=head[id];k>=0;k=next[k])
                 for (int r=base;r<end;r++)
                     dot(768,out+k*2048+r,0,matrix+r*w->nb[1],0,q[k/8],0,1);
@@ -549,12 +577,14 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     ggml_free(ctx);
 }
 
-void split_execution(int tile,int balance,bool timeline) {
+void split_execution(int tile,int balance,bool timeline,int q4) {
     if ((tile!=8 && tile!=16 && tile!=32) || balance<0 || balance>2)
         throw std::invalid_argument("Invalid tile or lead discount");
     tile_rows=tile;
     lead_discount=balance;
     timing=timeline;
+    if (q4!=0 && q4!=1 && q4!=2 && q4!=4) throw std::invalid_argument("Invalid AVX2 down group size");
+    cpu_q4=q4;
 }
 
 void split_greedy(int vocab) {

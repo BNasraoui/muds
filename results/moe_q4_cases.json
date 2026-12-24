@@ -1,0 +1,8 @@
+[
+  {"task":"orchards","prompt":"A farmer packs 156 pears into boxes of 12. Each full box sells for $8. What is the total revenue if every box sells? Explain briefly.","cap":144},
+  {"task":"studio","prompt":"Write a warm, concise note to members of a pottery studio. The kiln will be offline on Thursday for repairs, but classes will continue. Ask members to label their work and leave it on the blue shelf. Sign it Alex.","cap":164},
+  {"task":"singleton","prompt":"Write a Python function first_single(xs) that returns the first integer in a list that occurs exactly once, or None if there is no such integer. Give only Python code.","cap":154},
+  {"task":"finnish","prompt":"Translate into Finnish, without commentary: We took the last ferry to the island, where we spent two days hiking through the forest and swimming in the lake.","cap":112},
+  {"task":"popcorn","prompt":"Why does a kernel of popcorn pop when you heat it, while a grain of rice usually doesn't? Explain in three or four sentences to a curious teenager.","cap":152},
+  {"task":"trains","prompt":"A train departs at 14:27 and travels for 48 minutes. After a wait of 22 minutes a bus leaves and travels for 35 minutes. Return three times as a JSON object with keys train_arrival, bus_departure, bus_arrival. Use 24-hour HH:MM format.","cap":99}
+]

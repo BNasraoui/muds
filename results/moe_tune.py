@@ -30,6 +30,7 @@ class Policy:
     tail:int=0
     reuse:int=0
     dense:int=0
+    cpu_q4:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -102,6 +103,7 @@ def neighbors(p,logical,physical):
     placement.extend(replace(p,gate=k) for k in (0,1,2))
     placement.extend(replace(p,tail=k) for k in (0,1,2))
     placement.extend(replace(p,dense=k) for k in range(4))
+    placement.extend(replace(p,cpu_q4=k) for k in (0,1,2,4))
     if p.down=="overlap" and p.gpu_greedy:
         placement.extend(replace(p,reuse=k) for k in range(4))
     return list(dict.fromkeys(q for q in teams+work+placement if not q.reuse or q.down=="overlap" and q.gpu_greedy))
@@ -167,6 +169,23 @@ def dense_coverage(policy,row,audit):
         raise ValueError("Incomplete or unexpected dense projection work")
 
 
+def q4_coverage(policy,row):
+    mode=policy.cpu_q4
+    a,b,c=row.get("q4_prompt",[0,0,0])
+    single=row.get("q4_decode",0)
+    if (row.get("cpu_q4",0)!=mode or min(a,b,c,single)<0 or b%2 or c%4
+            or mode<4 and c or mode<2 and b or not mode and (a or single)):
+        raise ValueError("Unexpected CPU down grouping")
+    if not mode:
+        return
+    for name,done in (("down_prompt",a+b+c),("down_decode",single)):
+        d=row[name]
+        tokens=d["total"]//208
+        q5=d["total"]-d["hot"]-done
+        if not (6*tokens<=q5<=24*tokens and 46*tokens<=done<=184*tokens):
+            raise ValueError("Unexpected Q4 or Q5 CPU down coverage")
+
+
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
@@ -174,6 +193,8 @@ def validate(policy,device,ref,row,audit=False):
     expected.pop("tail")
     expected.pop("reuse")
     expected.pop("dense")
+    expected.pop("cpu_q4")
+    q4_coverage(policy,row)
     dense_coverage(policy,row,audit)
     reuse_coverage(policy,row)
     gate_coverage(policy,row,audit)
@@ -220,6 +241,8 @@ def search(rows,device,dev,refs,decision):
         groups.append(("reuse",))
     if not rows or "dense" in rows[0]:
         groups.append(("dense",))
+    if not rows or "cpu_q4" in rows[0]:
+        groups.append(("cpu_q4",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
@@ -246,6 +269,7 @@ def environment(policy,device):
                 **({"MOE_TAIL":str(policy.tail)} if policy.tail else {}),
                 **({"MOE_REUSE":str(policy.reuse)} if policy.reuse else {}),
                 **({"MOE_DENSE":str(policy.dense)} if policy.dense else {}),
+                **({"MOE_CPU_Q4":str(policy.cpu_q4)} if policy.cpu_q4 else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -357,6 +381,7 @@ def launch(folder,prompt,cap):
             or type(p.tail) is not int or p.tail not in (0,1,2)
             or type(p.reuse) is not int or p.reuse not in range(4)
             or type(p.dense) is not int or p.dense not in range(4)
+            or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
@@ -401,6 +426,7 @@ def main():
             saved[k].setdefault("tail",0)
             saved[k].setdefault("reuse",0)
             saved[k].setdefault("dense",0)
+            saved[k].setdefault("cpu_q4",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])

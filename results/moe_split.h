@@ -10,10 +10,11 @@ struct SplitCounts {
     int pruned_rows;
     int workers,graphs;
     int early_hits,pair_changes,down_changes;
+    int q4[3];
     int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
-void split_execution(int tile,int balance,bool timeline);
+void split_execution(int tile,int balance,bool timeline,int q4);
 void split_greedy(int vocab);
 int split_token();
 void split_step();

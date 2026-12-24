@@ -114,6 +114,7 @@ int main(int argc,char **argv) try {
     int tail_mode=setting("MOE_TAIL",0,2);
     int reuse_mode=setting("MOE_REUSE",0,3);
     int dense_mode=setting("MOE_DENSE",0,3);
+    int q4_mode=setting("MOE_CPU_Q4",0,4);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -276,7 +277,9 @@ int main(int argc,char **argv) try {
             last_threads=team;
             last_cores=pin;
         }
-        split_execution(rows,discount,timeline);
+        int q4=req.value("cpu_q4",q4_mode);
+        if (q4 && (down_mode=="off" || draft_depth)) throw std::invalid_argument("Q4 requires full down execution");
+        split_execution(rows,discount,timeline,q4);
         int reuse=req.value("reuse",reuse_mode);
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0,reuse);
         int proposed=0,rounds=0,accepted=0,verified=0;
@@ -415,6 +418,9 @@ int main(int argc,char **argv) try {
             }
             if (cpu) {
                 row["cpu_q3"]=cpu_mode;
+                row["cpu_q4"]=q4;
+                row["q4_prompt"]=prompt_counts.q4;
+                row["q4_decode"]=stats.q4[0];
                 row["paired"]=prompt_counts.paired;
                 row["quads"]=prompt_counts.quads;
                 row["singles"]=stats.singles;

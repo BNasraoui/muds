@@ -76,8 +76,8 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
         print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
-    elif audit and field=="reuse":
-        print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]
+    elif audit and field in ("reuse","cpu_q4"):
+        print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]+r.get("dense_checked",0)
               +r["down_prompt"]["checked"]+r["down_decode"]["checked"] for r in rows),
               "greedy IDs",sum(r["greedy_checked"] for r in rows))
     elif audit:
@@ -94,11 +94,16 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
 
 def evaluate(folder,device,measure,tokenizer,field="gate"):
     control=CONTROL if field=="gate" else POLICIES[2]
-    if field in ("reuse","dense"):
+    if field in ("reuse","dense","cpu_q4"):
         control=replace(control,tail=2)
     profile=field in ("gate","tail")
-    policies=[replace(control,**{field:k}) for k in range(3 if profile else 4)]
-    fresh=json.loads(CASES.with_name(f"moe_{field}_cases.json").read_bytes())
+    modes=range(3 if profile else 4)
+    if field=="cpu_q4":
+        saved=json.loads((moe_cuda.EVIDENCE/"moe-dense-v1/tuned.json").read_bytes())
+        control=tune.Policy(**saved["policy"])
+        modes=(0,1,2,4)
+    policies=[replace(control,**{field:k}) for k in modes]
+    fresh=json.loads(CASES.with_name(f"moe_{field.removeprefix('cpu_')}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
