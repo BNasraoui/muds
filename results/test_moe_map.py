@@ -4,6 +4,11 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_pages_transfer_freezes_the_development_choice(self):
+        times={0:[100,110],80:[101,112],160:[99,104]}
+        self.assertEqual(moe_map.transfer_order(times),[0,160,160,0])
+        self.assertEqual(moe_map.transfer_order({**times,160:[99,109]}),[])
+
     def test_only_complete_host_pages_fund_extra_gpu_pairs(self):
         h={"map":"out/moe-pages/plan160.json","split_slots":22}
         log="MICRO_PAGES 160 cold, 301989888 host bytes, 8 extra pairs"

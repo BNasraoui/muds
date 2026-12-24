@@ -1,0 +1,8 @@
+[
+  {"task":"orchard","prompt":"A farmer packs 26 crates with 18 apples each and sets aside 34 bruised apples from the packed crates. How many good apples remain? Explain in one sentence.","cap":95},
+  {"task":"moon","prompt":"Explain to a child why we see nearly the same side of the Moon each night even though the Moon rotates. Use three sentences and one analogy.","cap":151},
+  {"task":"spans","prompt":"Implement a Python function spans(s, ch) returning every index at which the single character ch appears in string s. Use a list of integers, counting from zero. Only output code.","cap":108},
+  {"task":"german","prompt":"Translate into German without notes: Please keep your train ticket until you leave the station. If the machine is broken, speak to the conductor before boarding.","cap":108},
+  {"task":"samples","prompt":"Return a JSON object with keys lowest, highest and count using these temperature readings in Celsius: 7, 3, -2, 5, 6, 9, 5, 8. Use numbers, no explanation or markdown.","cap":97},
+  {"task":"cork","prompt":"In about 70 words, explain why cork floats in water and how that property makes it useful to people. Write one paragraph.","cap":150}
+]

@@ -75,6 +75,33 @@ def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer,pages=False):
     return rows
 
 
+def transfer_order(times):
+    candidate=tune.choose(0,times,set())
+    return [0,candidate,candidate,0] if candidate else []
+
+
+def transfer(folder,order,hw,policy,measure,tokenizer):
+    fresh=json.loads(Path(__file__).with_name("moe_pages_cases.json").read_bytes())
+    refs=moe_cuda.local_reference(folder,fresh,hw,measure,tokenizer)
+    candidate=order[1]
+    times={0:[],candidate:[]}
+    groups={}
+    for tag,k in zip(("forward","forward","reverse","reverse"),order,strict=True):
+        rows=trial(folder,f"{tag}{k}",k,fresh,refs,hw,policy,measure,tokenizer,True)
+        times[k].append(sum(r["interval_ns"] for r in rows))
+        work=[(r["groups"],r["decode_hot"],r["split_hot"],r["uploads"],r["down_decode"]) for r in rows]
+        if work!=groups.setdefault(k,work):
+            raise ValueError("Transfer placement changed between passes")
+    edge=EVIDENCE/"moe-split-v1"
+    boundary=json.loads((edge/"boundary.json").read_bytes())
+    prior=serving.read(edge/"check-local.jsonl")[1][:len(boundary)]
+    trial(folder,"audit",candidate,boundary+fresh,prior+refs,hw,policy,measure,tokenizer,True)
+    visible=2*sum(len(x["ids"])-x["eog"] for x in refs)
+    for k,passes in times.items():
+        print("transfer",k,passes,visible*1e9/sum(passes),"visible tok/s")
+    print("selected cold count",tune.promote(candidate,times,set(),True,0))
+
+
 def run(folder,measure,tokenizer,pages=False):
     with gzip.open(EVIDENCE/"moe-partition-v1/all.routes.jsonl.gz") as f:
         _,*train=map(json.loads,f)
@@ -115,6 +142,8 @@ def run(folder,measure,tokenizer,pages=False):
         visible=2*sum(len(x["ids"])-x["eog"] for x in refs)
         print(k,passes,visible*1e9/sum(passes),"visible tok/s")
     print("development choice",tune.choose(0,times,set()))
+    if pages and (order:=transfer_order(times)):
+        transfer(folder,order,hw,base,measure,tokenizer)
 
 
 if __name__=="__main__":
