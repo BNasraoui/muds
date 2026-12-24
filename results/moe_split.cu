@@ -50,6 +50,54 @@ __global__ void project(const Weight *weights,const SplitBatch *batch,float *out
     if (!lane) out[job*768+row]=acc;
 }
 
+// Down projections have one activation per selected expert. The on-disk
+// K blocks are already 16-byte aligned; keep them packed in the cache.
+template<bool five> struct DownWeight {
+    __half d,minimum;
+    unsigned char scales[12];
+    unsigned bits[five?40:32];
+};
+static_assert(sizeof(DownWeight<false>)==144 && sizeof(DownWeight<true>)==176);
+
+template<bool five>
+__global__ void down_project(const DownWeight<five> *weights,const DownBatch *batch,float *out) {
+    int j=blockIdx.y,lane=threadIdx.x%8,row=blockIdx.x*16+threadIdx.x/8;
+    const auto &job=batch->jobs[j];
+    auto *x=reinterpret_cast<const Input *>(job.input);
+    auto *w=weights+(job.slot*2048+row)*3;
+    float acc=0,correction=0;
+    #pragma unroll 1
+    for (int b=0;b<3;b++) {
+        auto *s=w[b].scales;
+        int dot=0;
+        #pragma unroll
+        for (int k=0;k<8;k++) {
+            int scale=k<4?s[k]&63:(s[k+4]&15)+((s[k-4]>>6)<<4);
+            unsigned lo=w[b].bits[(five?8:0)+8*(k/2)+lane];
+            unsigned q=(lo>>(4*(k%2)))&0x0f0f0f0fu;
+            if (five) q|=((w[b].bits[lane]>>k)&0x01010101u)<<4;
+            dot+=scale*__dp4a(int(q),x[b].q[8*k+lane],0);
+        }
+        acc=__fmaf_rn(__fmul_rn(x[b].d,__half2float(w[b].d)),float(dot),acc);
+        int m=lane<4?s[lane+4]&63:(s[lane+4]>>4)+((s[lane]>>6)<<4);
+        int sum=m*(x[b].sums[2*lane]+x[b].sums[2*lane+1]);
+        // AVX2 Q4_K retains four floating-point corrections. Q5_K
+        // reduces the integer sums first and retains just one.
+        sum+=__shfl_xor_sync(0xffffffff,sum,1,8);
+        if (five) {
+            sum+=__shfl_xor_sync(0xffffffff,sum,2,8);
+            sum+=__shfl_xor_sync(0xffffffff,sum,4,8);
+        }
+        correction=__fmaf_rn(__fmul_rn(-x[b].d,__half2float(w[b].minimum)),float(sum),correction);
+    }
+    for (int offset=4;offset;offset>>=1) {
+        acc=__fadd_rn(acc,__shfl_xor_sync(0xffffffff,acc,offset,8));
+        if (!five && offset>1)
+            correction=__fadd_rn(correction,__shfl_xor_sync(0xffffffff,correction,offset,8));
+    }
+    if (!lane) out[j*2048+row]=__fadd_rn(acc,correction);
+}
+
 void check(cudaError_t rc) {
     if (rc!=cudaSuccess) {
         fprintf(stderr,"MoE split: %s\n",cudaGetErrorString(rc));
@@ -63,17 +111,31 @@ struct SplitGPU {
     Weight *weights,*pack=nullptr;
     SplitBatch *host,*device;
     float *result,*staging;
+    unsigned char *down=nullptr,*upload=nullptr;
+    DownBatch *inputs,*jobs;
 };
 
-SplitGPU *split_create(int slots) {
+static size_t down_offset(int layer) {
+    int q5=layer<3?layer:3;
+    return size_t(down_slots)*2048*3*(q5*176+(layer-q5)*144);
+}
+
+SplitGPU *split_create(int slots,bool down) {
     auto *g=new SplitGPU;
     check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
     check(cudaStreamCreateWithFlags(&g->transfer,cudaStreamNonBlocking));
     check(cudaMalloc(&g->weights,size_t(slots)*768*8*sizeof(Weight)));
     check(cudaMallocHost(&g->host,sizeof(SplitBatch)));
     check(cudaMalloc(&g->device,sizeof(SplitBatch)));
-    check(cudaMalloc(&g->result,128*8*768*sizeof(float)));
-    check(cudaMallocHost(&g->staging,128*8*768*sizeof(float)));
+    size_t bytes=128*(down?down_slots*2048:8*768)*sizeof(float);
+    check(cudaMalloc(&g->result,bytes));
+    check(cudaMallocHost(&g->staging,bytes));
+    if (down) {
+        check(cudaMalloc(&g->down,down_offset(26)));
+        check(cudaMalloc(&g->jobs,sizeof(DownBatch)));
+        check(cudaMallocHost(&g->inputs,sizeof(DownBatch)));
+        check(cudaMallocHost(&g->upload,3*2048*3*176));
+    }
     return g;
 }
 
@@ -106,6 +168,31 @@ void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count)
 }
 
 SplitBatch *split_batch(SplitGPU *g) { return g->host; }
+DownBatch *down_batch(SplitGPU *g) { return g->inputs; }
+
+void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int count) {
+    if (!g->down || layer<0 || layer>=26 || count<1 || count>3 ||
+        first<0 || first+count>down_slots) std::abort();
+    size_t bytes=2048*3*(layer<3?176:144);
+    split_wait(g);
+    for (int i=0;i<count;i++) memcpy(g->upload+i*bytes,matrices[i],bytes);
+    check(cudaMemcpyAsync(g->down+down_offset(layer)+first*bytes,g->upload,count*bytes,
+                          cudaMemcpyHostToDevice,g->transfer));
+}
+
+void down_start(SplitGPU *g,int layer,int jobs) {
+    if (jobs<1 || jobs>128*down_slots || layer<0 || layer>=26) std::abort();
+    check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
+    auto *w=g->down+down_offset(layer);
+    dim3 grid(128,jobs);
+    if (layer<3)
+        down_project<true><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<true> *>(w),g->jobs,g->result);
+    else
+        down_project<false><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<false> *>(w),g->jobs,g->result);
+    check(cudaGetLastError());
+    check(cudaMemcpyAsync(g->staging,g->result,jobs*2048*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
+}
+
 void split_start(SplitGPU *g,int tokens,int jobs) {
     check(cudaMemcpyAsync(g->device,g->host,offsetof(SplitBatch,input)+tokens*sizeof(g->host->input[0]),
                           cudaMemcpyHostToDevice,g->stream));
@@ -119,6 +206,12 @@ const float *split_finish(SplitGPU *g) {
 }
 void split_destroy(SplitGPU *g) {
     split_wait(g);
+    if (g->down) {
+        check(cudaFree(g->down));
+        check(cudaFree(g->jobs));
+        check(cudaFreeHost(g->inputs));
+        check(cudaFreeHost(g->upload));
+    }
     if (g->pack) check(cudaFreeHost(g->pack));
     check(cudaStreamDestroy(g->transfer));
     check(cudaStreamDestroy(g->stream));

@@ -1,0 +1,137 @@
+"""Compare CPU tiling and fixed/prompt-local down projections on the same requests."""
+import argparse
+import json
+import os
+from pathlib import Path
+
+import moe
+import moe_dispatch
+import moe_split
+import serving
+
+modes=["off","tiles","fixed","prompt","both"]
+screen=modes+modes[::-1]
+
+
+def order(times):
+    best=min(("fixed","prompt","both"),key=times.get)
+    forward=["off","tiles",best]
+    return forward+forward[::-1]
+
+
+def coverage(row,mode,audit):
+    predicted=mode in ("prompt","both")
+    fixed=mode in ("fixed","both")
+    uploads=row["down_uploads"]
+    if mode not in modes or row["down"]!=mode or not 0<=uploads<=(78 if predicted else 0):
+        raise ValueError("Unexpected down placement")
+    prompt=row["input"]
+    if prompt%128<8:
+        prompt-=prompt%128
+    steps=len(row["ids"])-1
+    for name,tokens,batches in (("down_prompt",prompt,(prompt+127)//128),("down_decode",steps,steps)):
+        d=row[name]
+        total=208*tokens if mode!="off" else 0
+        hot,uses,launches=d["hot"],d["predicted"],d["launches"]
+        if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
+                or not 0<=uses<=tokens*uploads
+                or name=="down_prompt" and (uses<3*uploads or uploads>3*launches)
+                or not 0<=hot-uses<=(78*tokens if fixed else 0)
+                or not 0<=launches<=min(hot,26*batches)
+                or hot>launches*(128 if name=="down_prompt" else 1)*3*(fixed+predicted)):
+            raise ValueError(f"Inconsistent {name} work")
+
+
+def trial(folder,name,policies,items,reference,measure,tokenizer=None):
+    audit=name in ("audit","confirm")
+    path=folder/(name+".jsonl")
+    requests=[dict(item,down=mode) for mode in policies for item in items]
+    if measure:
+        env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN="both",MOE_SPLIT_DECODE="0")
+        env.pop("MOE_AUDIT",None)
+        if audit:
+            env["MOE_AUDIT"]="1"
+        if json.loads(Path("out/moe-profile.json").read_bytes())!=moe_split.frozen_profile():
+            raise ValueError("Unexpected static profile")
+        moe.measure(path,"split",26,requests,env)
+    h,rows=serving.read(path)
+    expected={"dispatch":1,"prefetch":True,"down":"both","placement":"split","count":26,
+              "engine":"llama.cpp","experts":128,"active":8,"split_slots":14,
+              "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
+              "context":2048,"parameters":30532122624,"target":moe.model,"device":"NVIDIA GeForce GTX 1070"}
+    if any(h[k]!=v for k,v in expected.items()):
+        raise ValueError("Wrong down server configuration")
+    summary=moe.summary(requests,h,rows)
+    moe_dispatch.intervals(h["wall_ns"],rows)
+    if tokenizer:
+        moe.verify_tokens(tokenizer,requests,rows)
+    totals={}
+    for i,mode in enumerate(policies):
+        block=rows[i*len(items):(i+1)*len(items)]
+        if changed:=moe.changed(reference,block):
+            raise ValueError(f"Changed IDs, text or stops: {changed}")
+        for row in block:
+            moe_dispatch.coverage(row,1,True,audit)
+            coverage(row,mode,audit)
+        totals.setdefault(mode,[]).extend(block)
+    print(name,"ready free MiB",h["gpu_free_ready"]/2**20)
+    times={}
+    for mode,group in totals.items():
+        times[mode]=sum(r["interval_ns"] for r in group)
+        prompt,decode=[[r[k] for r in group] for k in ("down_prompt","down_decode")]
+        if mode in ("fixed","prompt","both") and not all(sum(d["hot"] for d in phase)
+                                                        for phase in (prompt,decode)):
+            raise ValueError("Missing GPU work")
+        if audit:
+            print(mode,"checked gate/up",sum(r["split_checked"] for r in group),
+                  "down",sum(d["checked"] for d in prompt+decode))
+        else:
+            visible=sum(len(r["ids"])-r["eog"] for r in group)
+            print(mode,{"tps":visible*1e9/times[mode],"visible":visible,"wall_s":times[mode]/1e9,
+                        "prefill_s":sum(r["prefill_ns"] for r in group)/1e9,
+                        "decode_s":sum(r["decode_ns"] for r in group)/1e9,
+                        "hot_prompt":sum(d["hot"] for d in prompt),"hot_decode":sum(d["hot"] for d in decode),
+                        "uploads":sum(r["down_uploads"] for r in group)})
+    if not audit:
+        print("Mixed session",summary)
+    return times
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=["measure","check"])
+    parser.add_argument("folder",type=Path)
+    parser.add_argument("suite",choices=["audit","screen","transfer","confirm"])
+    parser.add_argument("--verify",type=Path)
+    args=parser.parse_args()
+    measure=args.action=="measure"
+    folder=args.folder
+    if measure:
+        folder.mkdir(exist_ok=True,parents=True)
+    base=moe_split.root/"evidence/moe-split-v1"
+    ref=serving.read(base/"dev-local.jsonl")[1]
+    if args.suite in ("audit","screen"):
+        policies=["both"] if args.suite=="audit" else screen
+        trial(folder,args.suite,policies,moe.requests(),ref,measure,args.verify)
+        return
+    times=trial(folder,"screen",screen,moe.requests(),ref,False,args.verify)
+    policies=order(times)
+    items=json.loads(Path(__file__).with_name("moe_down_cases.json").read_bytes())
+    path=folder/"reference.jsonl"
+    if measure and not path.exists():
+        moe.measure(path,"local",26,items)
+    reference=serving.read(path)
+    moe_split.validate(items,"local",reference)
+    ref=reference[1]
+    if args.verify:
+        moe.verify_tokens(args.verify,items,ref)
+    if args.suite=="confirm":
+        extra=json.loads((base/"boundary.json").read_bytes())
+        ref=serving.read(base/"check-local.jsonl")[1][:len(extra)]+ref
+        items=extra+items
+        policies=[policies[2]]
+    trial(folder,args.suite,policies,items,ref,measure,args.verify)
+
+
+if __name__=="__main__":
+    main()

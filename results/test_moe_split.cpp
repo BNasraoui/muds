@@ -6,6 +6,52 @@
 #include <random>
 #include <vector>
 
+static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
+    auto type=five?GGML_TYPE_Q5_K:GGML_TYPE_Q4_K;
+    auto dot=ggml_get_type_traits_cpu(type)->vec_dot;
+    auto quant=ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float;
+    int stride=ggml_row_size(type,768);
+    std::vector<unsigned char> weights(3*2048*stride);
+    for (auto &v:weights) v=rng();
+    for (size_t i=0;i<weights.size();i+=stride/3) {
+        for (int j:{0,2}) {
+            auto scale=ggml_fp32_to_fp16((int(rng()%1024)-512)*.00001f);
+            memcpy(weights.data()+i+j,&scale,2);
+        }
+    }
+    auto *batch=down_batch(gpu);
+    const void *matrices[3];
+    for (int i=0;i<3;i++) matrices[i]=weights.data()+2048*stride*i;
+    int layer=five?2:25;
+    down_upload(gpu,layer,3,matrices,3);
+    split_wait(gpu);
+    size_t compared=0;
+    for (int jobs:{1,3,8,129,768}) {
+        for (int j=0;j<jobs;j++) {
+            float x[768];
+            for (float &v:x) v=j?float(int(rng()%2048)-1024)/4096:0;
+            if (jobs==1) x[767]=-1;
+            quant(x,batch->jobs[j].input,768);
+            batch->jobs[j].slot=3+rng()%3;
+        }
+        down_start(gpu,layer,jobs);
+        auto *out=split_finish(gpu);
+        for (int j=0;j<jobs;j++) for (int r=0;r<2048;r++) {
+            float ref;
+            auto &job=batch->jobs[j];
+            dot(768,&ref,0,weights.data()+((job.slot-3)*2048+r)*stride,0,job.input,0,1);
+            if (memcmp(&out[j*2048+r],&ref,4)) {
+                fprintf(stderr,"Q%d_K mismatch n=%d job=%d row=%d %a versus %a\n",
+                        five?5:4,jobs,j,r,out[j*2048+r],ref);
+                return false;
+            }
+            compared++;
+        }
+    }
+    printf("%zu bitwise identical Q%d_K down outputs\n",compared,five?5:4);
+    return true;
+}
+
 int main() {
     ggml_cpu_init();
     std::mt19937 rng(590);
@@ -17,7 +63,7 @@ int main() {
         auto scale=ggml_fp32_to_fp16((int(rng()%1024)-512)*.00001f);
         memcpy(weights.data()+i+108,&scale,2);
     }
-    auto *gpu=split_create(3);
+    auto *gpu=split_create(3,true);
     for (int i=0;i<3;i++) split_upload(gpu,i,weights.data()+768*880*i);
     size_t compared=0;
     for (int n:{1,7,35,128}) {
@@ -42,6 +88,7 @@ int main() {
             compared++;
         }
     }
-    split_destroy(gpu);
     printf("%zu bitwise identical Q3_K outputs\n",compared);
+    if (!down_test(gpu,rng,false) || !down_test(gpu,rng,true)) return 1;
+    split_destroy(gpu);
 }

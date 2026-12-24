@@ -68,6 +68,10 @@ int main(int argc,char **argv) try {
     int dispatch=policy?number(policy,8):0;
     const char *preload=std::getenv("MOE_PREFETCH");
     bool reserve=preload && std::string(preload)=="1";
+    const char *mode_down=std::getenv("MOE_DOWN");
+    std::string down=mode_down?mode_down:"off";
+    if (down!="off" && (!reserve || (down!="tiles" && down!="fixed" && down!="prompt" && down!="both")))
+        throw std::invalid_argument("MOE_DOWN requires MOE_PREFETCH=1 and tiles, fixed, prompt or both");
     if ((dispatch && split_decode) || (reserve && !dispatch))
         throw std::invalid_argument("Set MOE_DISPATCH=1..8 without MOE_SPLIT_DECODE to use adaptive mode");
 #endif
@@ -125,7 +129,7 @@ int main(int argc,char **argv) try {
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
 #ifdef MICRO_SPLIT
-    split_init(model.get(),audit,split_decode,reserve);
+    split_init(model.get(),audit,split_decode,reserve,down!="off");
 #endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     ggml_backend_dev_memory(gpu,&free,&total);
@@ -134,7 +138,7 @@ int main(int argc,char **argv) try {
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
                         {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
-                        {"dispatch",dispatch},{"prefetch",reserve},
+                        {"dispatch",dispatch},{"prefetch",reserve},{"down",down},
 #endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
@@ -170,7 +174,8 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         int minimum=dispatch?req.value("minimum",dispatch):0;
         bool predict_weights=reserve && req.value("prefetch",true);
-        split_request(minimum,predict_weights);
+        auto down_mode=down=="off"?down:req.value("down",down);
+        split_request(minimum,predict_weights,down_mode);
 #endif
         if (trace) for (auto &layer:routes) layer.clear();
         auto prefill=Clock::now();
@@ -215,6 +220,16 @@ int main(int argc,char **argv) try {
             row["groups"]=stats.groups;
             row["uploads"]=prompt_counts.uploads;
             row["predicted"]=stats.predicted;
+            if (down!="off") {
+                row["down"]=down_mode;
+                row["down_uploads"]=prompt_counts.down_uploads;
+                auto report=[](const SplitCounts &c) {
+                    return Json{{"total",c.down_total},{"hot",c.down_hot},{"predicted",c.down_predicted},
+                                {"launches",c.down_launches},{"checked",c.down_checked}};
+                };
+                row["down_prompt"]=report(prompt_counts);
+                row["down_decode"]=report(stats);
+            }
             row["split_hot"]=prompt_counts.hot+stats.hot;
             row["split_total"]=prompt_counts.total+stats.total;
             row["split_checked"]=prompt_counts.checked+stats.checked;

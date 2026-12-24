@@ -68,7 +68,7 @@ def experiment(folder,name,policies,items,reference,measure,tokenizer=None,audit
               "engine":"llama.cpp","experts":128,"active":8,
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":"NVIDIA GeForce GTX 1070"}
-    if any(h[k]!=v for k,v in expected.items()):
+    if h.get("down","off")!="off" or any(h[k]!=v for k,v in expected.items()):
         raise ValueError("Wrong server configuration")
     moe.summary(requests,h,rows)
     intervals(h["wall_ns"],rows)

@@ -107,7 +107,7 @@ separately.
 
 The [Blood policy](dispatch/policy.blood) schedules the model's actual
 eight choices. It returns a mask of positions whose gate/up work goes to
-CUDA. The CPU handles the remainder and all host-bank down projections.
+CUDA. The CPU handles the remainder and, by default, all host-bank down projections.
 The full split build uses Blood 0.0.19 (`out/local/blood/blood` or
 `blood` on PATH); `sh results/build_dispatch.sh` tests the policy alone.
 
@@ -134,6 +134,38 @@ The transfer run compares the prompt-only split, grouped decode and
 grouped decode with prefetch. All share one loaded process. Each policy
 still generates every response from a cleared history. See the
 [measurements and offline replay](../evidence/moe-dispatch-v1/).
+
+### Splitting the down projections
+
+```sh
+MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=both ./ask-moe --warm
+```
+
+`MOE_DOWN` controls the last matrix in each selected expert of the
+first 26 layers. `off` uses the stock CPU down projection. `tiles`
+groups work by expert on the CPU. `fixed` adds CUDA execution for
+three experts per layer from the static profile. `prompt` instead
+uses up to three experts selected by Blood from the first prompt
+chunk. `both` combines the fixed and prompt sets without duplicates.
+The policy applies during prefill and decode. Prompt chunks under
+eight tokens retain the stock CPU path.
+
+The experimental modes reserve the same 135 MiB weight cache and
+additional output and input buffers, so the benchmark can change
+policy between requests. This left 104 MiB free at ready on this
+machine. Omit `MOE_DOWN` for the earlier memory footprint.
+
+```sh
+python3 results/moe_down.py measure out/down-new audit
+python3 results/moe_down.py measure out/down-new screen
+python3 results/moe_down.py measure out/down-new transfer
+python3 results/moe_down.py measure out/down-new confirm
+```
+
+Use an empty directory for fresh measurements. The transfer run
+chooses the fastest GPU policy by total development wall time, then
+compares it with both CPU controls on [new prompts](moe_down_cases.json).
+See [results and validation](../evidence/moe-down-v1/).
 
 ## Reproduce
 

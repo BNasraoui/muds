@@ -1,0 +1,8 @@
+[
+  {"task":"churn","prompt":"A club had 152 members. Seventeen left, ten joined, and three of those who left rejoined. How many are members now? Show the calculation in one line.","cap":60},
+  {"task":"notice","prompt":"Write a friendly two-sentence reminder to tenants: the elevator is being serviced on May 7 from 8 am until noon. The east stairs are open. Call the front desk for help carrying bags.","cap":84},
+  {"task":"ranges","prompt":"Write just a Python function runs(xs) which accepts a sorted list of distinct integers and returns inclusive (start, end) tuples for consecutive runs. For example [1, 2, 4] gives [(1, 2), (4, 4)].","cap":152},
+  {"task":"italian","prompt":"Translate this into Italian, keeping the tone informal: I left your spare keys on the blue shelf next to the front door. Can you water the plants before you go?","cap":72},
+  {"task":"tides","prompt":"Why are there usually two high tides a day rather than just one? Explain in simple terms to someone on a beach in at most four sentences.","cap":128},
+  {"task":"labels","prompt":"Sort the following fruit by weight from lightest to heaviest. Return a JSON array of the names only, with no extra text. Pineapple: 1.2 kg. Plum: 85 g. Peach: 0.15 kg. Apple: 210 g. Pear: 190 g.","cap":64}
+]

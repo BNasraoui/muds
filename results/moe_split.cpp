@@ -6,7 +6,6 @@
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
 #include <array>
-#include <bit>
 #include <cstring>
 #include <dlfcn.h>
 #include <fstream>
@@ -30,6 +29,13 @@ struct Forecast {
 };
 std::array<Forecast,26> forecasts;
 const ggml_tensor *sources[26][2];
+struct DownBank {
+    Slots fixed,active;
+    const ggml_tensor *weight;
+};
+std::array<DownBank,26> down_banks;
+std::unordered_map<const void *,int> down_layers;
+bool down_enabled=false,down_predict=false;
 bool reserve=false,predict=false,generating=false;
 int minimum=0;
 SplitGPU *gpu=nullptr;
@@ -48,9 +54,25 @@ void forecast(int layer,const ggml_tensor *ids) {
         auto *p=static_cast<const char *>(ids->data)+t*ids->nb[1];
         for (int j=0;j<8;j++) {
             int id=reinterpret_cast<const int32_t *>(p)[j];
-            if (resident[id]<0) ++freq[id];
+            if (id<0 || id>=128) std::abort();
+            ++freq[id];
         }
     }
+    if (down_predict) {
+        auto &bank=down_banks[layer];
+        uint32_t scores[128]{};
+        for (int id=0;id<128;id++) if (bank.active[id]<0) scores[id]=freq[id];
+        unsigned count=micro_prefetch(scores,128,picks,3);
+        if (blood_last_trap_code() || count>3) std::abort();
+        const void *matrices[3];
+        for (unsigned i=0;i<count;i++) {
+            bank.active[picks[i]]=3+i;
+            matrices[i]=static_cast<const char *>(bank.weight->data)+picks[i]*bank.weight->nb[2];
+        }
+        if (count) down_upload(gpu,layer,3,matrices,count);
+        counts.down_uploads+=count;
+    }
+    for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
     unsigned n=micro_prefetch(freq,128,picks,4);
     if (blood_last_trap_code() || n>4) std::abort();
     if (!n) return;
@@ -188,37 +210,108 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     if (predict && !generating && bank.part==0) forecast(bank.layer,ids);
 }
 
+// Down jobs each have their own activation. Group misses by expert to
+// reuse each CPU tile across tokens during prompt processing.
+void down_project(ggml_tensor *dst,int thread,int threads,void *) {
+    auto *w=dst->src[0],*input=dst->src[1],*ids=dst->src[2];
+    int layer=down_layers.at(w->data);
+    const auto &slots=down_banks[layer].active;
+    auto *batch=down_batch(gpu);
+    auto quant=ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float;
+    auto dot=ggml_get_type_traits_cpu(w->type)->vec_dot;
+    auto *out=static_cast<float *>(dst->data);
+    int head[128],next[128*8],scatter[128*down_slots],hot=0;
+    std::fill_n(head,128,-1);
+    int n=input->ne[2];
+    for (int t=0;t<n;t++) {
+        auto *index=static_cast<const char *>(ids->data)+t*ids->nb[1];
+        for (int j=0;j<8;j++) {
+            int id=reinterpret_cast<const int32_t *>(index)[j],k=8*t+j;
+            if (id<0 || id>=128) std::abort();
+            if (slots[id]<0) {
+                next[k]=head[id];
+                head[id]=k;
+            } else if (!thread) {
+                if (hot>=128*down_slots) std::abort();
+                auto &job=batch->jobs[hot];
+                job.slot=slots[id];
+                counts.down_predicted+=job.slot>=3;
+                quant(static_cast<const float *>(input->data)+768*k,job.input,768);
+                scatter[hot++]=k;
+            }
+        }
+    }
+    if (hot) {
+        if (!generating && down_predict) split_wait(gpu);
+        down_start(gpu,layer,hot);
+    }
+    // Each worker needs at most one activation per token for one expert.
+    alignas(32) unsigned char q[128][3*292];
+    for (int id=0;id<128;id++) {
+        if (head[id]<0) continue;
+        auto *matrix=static_cast<const char *>(w->data)+id*w->nb[2];
+        for (int k=head[id];k>=0;k=next[k])
+            quant(static_cast<const float *>(input->data)+768*k,q[k/8],768);
+        for (int base=thread*2048/threads;base<(thread+1)*2048/threads;base+=16) {
+            int end=std::min(base+16,(thread+1)*2048/threads);
+            for (int k=head[id];k>=0;k=next[k])
+                for (int r=base;r<end;r++)
+                    dot(768,out+k*2048+r,0,matrix+r*w->nb[1],0,q[k/8],0,1);
+        }
+    }
+    if (thread) return;
+    if (hot) {
+        auto *result=split_finish(gpu);
+        for (int j=0;j<hot;j++) memcpy(out+scatter[j]*2048,result+j*2048,2048*sizeof(float));
+    }
+    counts.down_launches+=hot!=0;
+    counts.down_hot+=hot;
+    counts.down_total+=8*n;
+}
+
 // A separate single-thread graph node runs after the worker barrier in audit
 // mode. Recompute from the original inputs in router order, including misses.
 void verify(ggml_tensor *dst,int thread,int,void *) {
     if (thread) return;
     auto *weight=dst->src[0],*input=dst->src[1],*ids=dst->src[2];
     alignas(32) unsigned char q[8*292];
-    auto dot=ggml_get_type_traits_cpu(GGML_TYPE_Q3_K)->vec_dot;
+    auto dot=ggml_get_type_traits_cpu(weight->type)->vec_dot;
+    auto quant=ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float;
+    bool down=weight->ne[0]==768;
     for (int t=0;t<input->ne[2];t++) {
         auto *x=static_cast<const char *>(input->data)+t*input->nb[2];
-        ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float(reinterpret_cast<const float *>(x),q,2048);
+        if (!down) quant(reinterpret_cast<const float *>(x),q,2048);
         for (int k=0;k<8;k++) {
             auto *index=static_cast<const char *>(ids->data)+t*ids->nb[1]+k*ids->nb[0];
             auto *w=static_cast<const char *>(weight->data)+*reinterpret_cast<const int *>(index)*weight->nb[2];
             auto *out=static_cast<const char *>(dst->data)+t*dst->nb[2]+k*dst->nb[1];
-            for (int r=0;r<768;r++) {
+            if (down) quant(reinterpret_cast<const float *>(x+k*input->nb[1]),q,768);
+            for (int r=0;r<dst->ne[0];r++) {
                 float ref;
-                dot(2048,&ref,0,w+r*weight->nb[1],0,q,0,1);
+                dot(weight->ne[0],&ref,0,w+r*weight->nb[1],0,q,0,1);
                 if (memcmp(&ref,out+r*sizeof(float),sizeof(float))) {
                     fprintf(stderr,"Expert projection mismatch: %s t=%d k=%d r=%d\n",weight->name,t,k,r);
                     std::abort();
                 }
-                counts.checked++;
+                if (down) counts.down_checked++;
+                else counts.checked++;
             }
         }
     }
 }
 
-ggml_tensor checker,paired;
+ggml_tensor checker,paired,down_op;
 bool matches(const ggml_tensor &node) {
     if (node.op!=GGML_OP_MUL_MAT_ID || node.ne[2]<(decode || (generating && minimum)?1:8) || node.ne[2]>128) return false;
     auto *x=node.src[1],*ids=node.src[2];
+    if (down_enabled && down_layers.contains(node.src[0]->data)) {
+        if (node.type!=GGML_TYPE_F32 || node.ne[0]!=2048 || node.ne[1]!=8 || node.ne[3]!=1 ||
+            !ggml_is_contiguous(&node) || x->type!=GGML_TYPE_F32 || x->ne[0]!=768 ||
+            x->ne[1]!=8 || x->ne[2]!=node.ne[2] || !ggml_is_contiguous(x) ||
+            ids->type!=GGML_TYPE_I32 || ids->ne[0]!=8 || ids->ne[1]!=node.ne[2] || ids->nb[0]!=4)
+            std::abort();
+        return true;
+    }
     return banks.contains(node.src[0]->data) && node.type==GGML_TYPE_F32 &&
         node.ne[0]==768 && node.ne[1]==8 && node.ne[3]==1 && ggml_is_contiguous(&node) &&
         x->type==GGML_TYPE_F32 && x->ne[0]==2048 && x->ne[1]==1 && x->ne[2]==node.ne[2] && x->nb[0]==4 &&
@@ -233,7 +326,7 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 }
 }
 
-void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve) {
+void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve,bool down) {
     audit=enable_audit;
     decode=enable_decode;
     reserve=enable_reserve;
@@ -242,7 +335,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
-    gpu=split_create(fixed_slots+(reserve?26*8:0));
+    gpu=split_create(fixed_slots+(reserve?26*8:0),down);
     int slot=0;
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
@@ -264,18 +357,52 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
             split_upload(gpu,slot++,static_cast<const char *>(w->data)+id*w->nb[2]);
         }
     }
-    auto *ctx=ggml_init({4096,nullptr,true});
+    if (down) {
+        for (int i=0;i<26;i++) {
+            std::string name="blk."+std::to_string(i)+".ffn_down_exps.weight";
+            auto it=std::find_if(tensors.begin(),tensors.end(),[&](const auto &v){return v.first==name;});
+            if (it==tensors.end()) throw std::runtime_error(name);
+            auto *w=it->second;
+            if (!ggml_backend_buffer_is_host(w->buffer) || w->type!=(i<3?GGML_TYPE_Q5_K:GGML_TYPE_Q4_K) ||
+                w->ne[0]!=768 || w->ne[1]!=2048 || w->ne[2]!=128 || w->nb[1]!=(i<3?528:432) ||
+                !ggml_is_contiguous(w)) throw std::runtime_error(name);
+            auto &bank=down_banks[i];
+            bank.weight=w;
+            bank.fixed.fill(-1);
+            down_layers[w->data]=i;
+            const void *matrices[3];
+            for (int j=0;j<3;j++) {
+                int id=profile[i][j];
+                bank.fixed[id]=j;
+                matrices[j]=static_cast<const char *>(w->data)+id*w->nb[2];
+            }
+            down_upload(gpu,i,0,matrices,3);
+        }
+        split_wait(gpu);
+    }
+    auto *ctx=ggml_init({8192,nullptr,true});
+    down_op=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,down_project,GGML_N_TASKS_MAX,nullptr);
     custom=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,project,GGML_N_TASKS_MAX,nullptr);
     checker=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,verify,1,nullptr);
     paired=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,pair_project,GGML_N_TASKS_MAX,nullptr);
     ggml_free(ctx);
 }
 
-void split_request(int threshold,bool preload) {
+void split_request(int threshold,bool preload,const std::string &down) {
     if (threshold<0 || threshold>8 || (preload && (!threshold || !reserve)) || (threshold && decode))
         throw std::invalid_argument("Invalid adaptive dispatch settings");
     minimum=threshold;
     predict=preload;
+    down_enabled=down!="off";
+    down_predict=down=="prompt" || down=="both";
+    if (down_enabled) {
+        if (down_layers.size()!=26 || !predict || (!down_predict && down!="fixed" && down!="tiles"))
+            throw std::invalid_argument("Invalid down policy");
+        for (auto &bank:down_banks) {
+            if (down=="both" || down=="fixed") bank.active=bank.fixed;
+            else bank.active.fill(-1);
+        }
+    }
     generating=false;
     if (predict) for (auto &f:forecasts) {
         f.slot.fill(-1);
@@ -292,6 +419,7 @@ void split_close() {
     split_destroy(gpu);
     gpu=nullptr;
     banks.clear();
+    down_layers.clear();
 }
 
 SplitCounts split_counts() {
@@ -324,7 +452,8 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
             ggml_graph_add_node(view,&t);
             return t;
         };
-        if (generating && minimum) {
+        if (nodes[i]->ne[0]==2048) add(down_op);
+        else if (generating && minimum) {
             if (nodes[i]->ne[2]!=1 || i+1>=n || !partners(nodes[i],nodes[i+1])) {
                 fprintf(stderr,"Expected adjacent gate/up projections at %s\n",nodes[i]->name);
                 std::abort();

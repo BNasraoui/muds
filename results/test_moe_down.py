@@ -1,0 +1,38 @@
+import unittest
+
+import moe_down
+
+
+class Down(unittest.TestCase):
+    def test_down_audit_covers_small_tail_and_cpu_misses(self):
+        prompt={"total":128*208,"hot":3100,"predicted":1900,"launches":26,"checked":128*208*2048}
+        decode={"total":208,"hot":46,"predicted":32,"launches":22,"checked":208*2048}
+        row={"input":135,"ids":[8,151645],"down":"both","down_uploads":78,
+             "down_prompt":prompt,"down_decode":decode}
+        moe_down.coverage(row,"both",True)
+        for bad in ({"total":207},{"checked":46*2048},{"launches":27},{"hot":0},
+                    {"predicted":47},{"hot":130,"launches":20}):
+            with self.assertRaises(ValueError):
+                moe_down.coverage(dict(row,down_decode=dict(decode,**bad)),"both",True)
+        for mode in ("fixed","prompt","off","tiles"):
+            with self.assertRaises(ValueError):
+                moe_down.coverage(dict(row,down=mode),mode,True)
+        with self.assertRaises(ValueError):
+            moe_down.coverage(row,"both",False)
+        with self.assertRaises(ValueError):
+            moe_down.coverage(dict(row,down_uploads=0),"both",True)
+
+    def test_select_on_entire_time_not_hits_or_decode(self):
+        data={"off":100,"tiles":88,"fixed":99,"prompt":93,"both":90}
+        self.assertEqual(moe_down.order(data),["off","tiles","both","both","tiles","off"])
+        data["fixed"]=86
+        self.assertEqual(moe_down.order(data),["off","tiles","fixed","fixed","tiles","off"])
+
+    def test_predictions_must_be_used_on_the_prompt_before_decode(self):
+        row={"input":32,"ids":[1,151645],"down":"prompt","down_uploads":78,
+             "down_prompt":{"total":32*208,"hot":234,"predicted":234,"launches":26,"checked":0},
+             "down_decode":{"total":208,"hot":0,"predicted":0,"launches":0,"checked":0}}
+        moe_down.coverage(row,"prompt",False)
+        for bad in ({"hot":233,"predicted":233},{"launches":25},{"predicted":230}):
+            with self.assertRaises(ValueError):
+                moe_down.coverage(dict(row,down_prompt=dict(row["down_prompt"],**bad)),"prompt",False)
