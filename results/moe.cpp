@@ -166,7 +166,9 @@ int main(int argc,char **argv) try {
     } else throw std::invalid_argument("Choose layers, experts, resident or local");
 #ifdef MICRO_MAP
     const char *map_plan=std::getenv("MOE_MAP");
+#ifndef MICRO_PAGES
     if (map_plan && setenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY","1",1)) throw std::runtime_error("Map unavailable");
+#endif
 #endif
     std::unique_ptr<llama_model,decltype(&llama_model_free)> model(
         llama_model_load_from_file(argv[1],cfg),llama_model_free);
@@ -351,6 +353,9 @@ int main(int argc,char **argv) try {
         Tokens ids{predict(input.data(),n)};
 #ifdef MICRO_SPLIT
         split_finish_prompt();
+#ifdef MICRO_PAGES
+        pages_check((n+127)/128);
+#endif
         auto prompt_counts=split_counts();
         gate_begin(gate,tail_kernel,dense,audit,cta);
 #ifdef MICRO_GRAPH
@@ -433,6 +438,9 @@ int main(int argc,char **argv) try {
         auto replay=graph_end(int(ids.size())-1);
 #endif
         auto tail=gate_end(int(ids.size())-1);
+#ifdef MICRO_PAGES
+        pages_check(int(ids.size())-1);
+#endif
         if (stats.merged!=(merge?26*(int(ids.size())-1):0) || prompt_counts.merged!=(merge==2?26*n:0))
             throw std::runtime_error("Incomplete CPU merge coverage");
         if (stats.bridged!=(bridge?26*(int(ids.size())-1):0) || prompt_counts.bridged!=(bridge==2?26*n:0))

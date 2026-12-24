@@ -14,6 +14,7 @@ import moe_tune as tune
 import serving
 
 SERVER="out/moe-map-server"
+PAGES="out/moe-pages-server"
 EVIDENCE=moe_cuda.EVIDENCE
 
 
@@ -29,7 +30,24 @@ def validate_map(h,text,count):
             raise ValueError("Expected CPU-preferred cold weight pages")
 
 
-def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer):
+def page_count(h,text,count):
+    lines=[s for s in text.splitlines() if s.startswith("MICRO_PAGES ")]
+    name=f"plan{count}.json" if count else ""
+    if Path(h["map"]).name!=name or len(lines)!=int(bool(count)):
+        raise ValueError("Unexpected page layout")
+    if not count:
+        return 0
+    m=re.fullmatch(r"MICRO_PAGES (\d+) cold, (\d+) host bytes, (\d+) extra pairs",lines[0])
+    if not m:
+        raise ValueError("Missing host page coverage")
+    n,size,extra=map(int,m.groups())
+    if (n!=count or size>count*moe_partition.EXPERT or size%2097152 or not extra
+            or extra!=size//(26*2*768*896) or h["split_slots"]!=14+extra):
+        raise ValueError("Invalid mapped page budget")
+    return extra
+
+
+def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer,pages=False):
     path=folder/f"{name}.jsonl"
     audit=name in ("verify","audit")
     if measure:
@@ -39,12 +57,17 @@ def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer):
             env["MOE_MAP"]=str(folder/f"plan{count}.json")
         if audit:
             env["MOE_AUDIT"]="1"
-        moe.measure(path,"split",26,items,env,server=SERVER)
-    h,rows,s=moe_down.session(path,items,policy.down,audit,False,tokenizer,policy.cpu_q3,
-                             device=hw["gpu"],extra_pairs=count//16)
+        moe.measure(path,"split",26,items,env,server=PAGES if pages else SERVER)
     log=path.with_suffix(".log")
     text=log.read_text() if log.exists() else gzip.decompress(path.with_suffix(".log.gz").read_bytes()).decode()
-    validate_map(h,text,count)
+    header=serving.read(path)[0]
+    if pages:
+        extra=page_count(header,text,count)
+    else:
+        validate_map(header,text,count)
+        extra=count//16
+    h,rows,s=moe_down.session(path,items,policy.down,audit,False,tokenizer,policy.cpu_q3,
+                             device=hw["gpu"],extra_pairs=extra)
     for ref,row in zip(refs,rows,strict=True):
         if "timeline" in row or not tune.validate(policy,hw,ref,row,audit):
             raise ValueError("Unexpected profile or greedy drift")
@@ -52,19 +75,22 @@ def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer):
     return rows
 
 
-def run(folder,measure,tokenizer):
+def run(folder,measure,tokenizer,pages=False):
     with gzip.open(EVIDENCE/"moe-partition-v1/all.routes.jsonl.gz") as f:
         _,*train=map(json.loads,f)
+    server=PAGES if pages else SERVER
     if measure:
         hw=tune.hardware()
         tune.compatible(hw,hw,tune.MIN_GPU_MIB)
-        hw["runtime"][SERVER]=tune.digest(SERVER)
+        hw["runtime"][server]=tune.digest(server)
         if tune.digest(moe.model)!=tune.CHECKPOINT:
             raise ValueError("Wrong checkpoint")
         folder.mkdir(parents=True)
         tune.write(folder/"device.json",hw)
     else:
         hw=json.loads((folder/"device.json").read_bytes())
+    if server not in hw["runtime"]:
+        raise ValueError("Wrong map server")
     for k in (80,160):
         path=folder/f"plan{k}.json"
         plan=moe_partition.plan(train,moe_split.frozen_profile(),k)
@@ -77,10 +103,10 @@ def run(folder,measure,tokenizer):
     refs=serving.read(EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
     times={0:[],80:[],160:[]}
     groups={}
-    trial(folder,"verify",160,dev,refs,hw,base,measure,tokenizer)
+    trial(folder,"verify",160,dev,refs,hw,base,measure,tokenizer,pages)
     for tag,order in (("a",times),("b",reversed(times))):
         for k in order:
-            rows=trial(folder,f"{tag}{k}",k,dev,refs,hw,base,measure,tokenizer)
+            rows=trial(folder,f"{tag}{k}",k,dev,refs,hw,base,measure,tokenizer,pages)
             times[k].append(sum(r["interval_ns"] for r in rows))
             work=[(r["groups"],r["decode_hot"],r["split_hot"],r["uploads"],r["down_decode"]) for r in rows]
             if groups.setdefault(k,work)!=work:
@@ -96,5 +122,6 @@ if __name__=="__main__":
     parser.add_argument("action",choices=("measure","check"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--pages",action="store_true")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.verify)
+    run(args.folder,args.action=="measure",args.verify,args.pages)

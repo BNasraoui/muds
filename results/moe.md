@@ -574,6 +574,34 @@ python3 results/moe_partition.py --capture out/top.routes.jsonl.gz
 python3 results/moe_partition.py out/top.routes.jsonl.gz
 ```
 
+### Trading GPU tail pages for more hybrid pairs
+
+Two separate diagnostic builds use the 48-layer trace to rank experts
+globally by total selections in the last 22 layers. Plans for the 80
+and 160 least frequent experts preserve all original 14 fixed pairs
+per host layer. Added pairs come from the phase-normalized ranking.
+Benchmark the six development requests in separate processes in both
+orders. The regular split build is required first.
+
+```sh
+sh results/build_moe_split.sh map
+python3 results/moe_map.py measure out/my-map
+python3 results/moe_map.py check out/my-map
+sh results/build_moe_split.sh pages
+python3 results/moe_map.py measure out/my-pages --pages
+python3 results/moe_map.py check out/my-pages --pages
+```
+
+`map` requests CPU preference and asynchronous CPU prefetch for whole
+4 KiB pages inside the cold matrices. CUDA may still migrate other
+managed pages. `pages` uses the CUDA driver API and host NUMA allocations.
+It swaps whole experts into contiguous slots before serving, applying
+the same permutation to up, gate and down. Each GPU top-eight operation
+still selects logical IDs in original order; a stream-ordered translation
+maps just those IDs to storage slots. Only 2 MiB pages fully inside
+cold matrices can be backed by host RAM. Each additional pair across
+the 26 hybrid layers costs 35,782,656 bytes including Q3 padding.
+
 `MOE_ELASTIC=1` reserves eight fixed gate/up pairs and one fixed down
 matrix per layer; mode 2 reserves four pairs and no fixed downs.
 Both modes require `MOE_REUSE=3`. First fill the normal four and

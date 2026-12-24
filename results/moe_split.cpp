@@ -10,6 +10,10 @@
 #endif
 #include "moe_neuron.h"
 #include "dispatch.h"
+#ifdef MICRO_PAGES
+#include "moe_gate.h"
+size_t relocate_pages(const std::array<void *,3> &,const std::array<bool,128> &,int *);
+#endif
 #ifdef MICRO_MAP
 #include <cuda_runtime_api.h>
 #endif
@@ -558,7 +562,37 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 
 int split_fixed_pairs() { return fixed_pairs; }
 
-#ifdef MICRO_MAP
+#ifdef MICRO_PAGES
+static int map_pages(const llama_model *model,const nlohmann::json &cold) {
+    const auto &tensors=llama_internal_get_tensor_map(model);
+    std::array<std::array<bool,128>,22> mask{};
+    for (const auto &entry:cold) {
+        int l=entry.at(0),id=entry.at(1);
+        if (l<26 || l>=48 || id<0 || id>=128 || mask[l-26][id]) throw std::runtime_error("Invalid cold expert");
+        mask[l-26][id]=true;
+    }
+    int slots[22*128];
+    size_t bytes=0;
+    for (int l=26;l<48;l++) {
+        std::array<void *,3> data{};
+        int i=0;
+        for (std::string part:{"up","gate","down"}) {
+            auto name="blk."+std::to_string(l)+".ffn_"+part+"_exps.weight";
+            auto it=std::find_if(tensors.begin(),tensors.end(),[&](const auto &v){return v.first==name;});
+            if (it==tensors.end()) throw std::runtime_error(name);
+            auto w=it->second;
+            if (w->ne[2]!=128 || !ggml_is_contiguous(w) || w->nb[2]!=(part=="down"?2048*432:768*880))
+                throw std::runtime_error("Unexpected expert layout");
+            data[i++]=w->data;
+        }
+        bytes+=relocate_pages(data,mask[l-26],slots+128*(l-26));
+    }
+    pages_start(slots);
+    int extra=bytes/(26*2*768*896);
+    fprintf(stderr,"MICRO_PAGES %zu cold, %zu host bytes, %d extra pairs\n",cold.size(),bytes,extra);
+    return 14+extra;
+}
+#elif defined(MICRO_MAP)
 static void map_cold(const llama_model *model,const nlohmann::json &cold) {
     const auto &tensors=llama_internal_get_tensor_map(model);
     auto check=[](cudaError_t status) {
@@ -625,9 +659,18 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         stride=profile.at(0).size();
         if (stride<14 || stride>124 || plan.at("cold").size()*2236416/(26*2*768*896)!=size_t(stride-14))
             throw std::invalid_argument("Invalid pair budget");
+#ifdef MICRO_PAGES
+        stride=map_pages(model,plan.at("cold"));
+        for (auto &bank:profile) {
+            if (bank.size()<size_t(stride)) throw std::invalid_argument("Short placement plan");
+            bank.erase(bank.begin()+stride,bank.end());
+        }
+#endif
         fixed_pairs=stride;
         fixed_slots=26*stride*2;
+#ifndef MICRO_PAGES
         map_cold(model,plan.at("cold"));
+#endif
     }
 #endif
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)

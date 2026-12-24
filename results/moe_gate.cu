@@ -312,6 +312,29 @@ void graph_add(const GateCounts &delta) {
 }
 #endif
 
+#ifdef MICRO_PAGES
+namespace {
+__constant__ int page_slots[22*128];
+int route_count=0;
+bool remap=false;
+__global__ void translate_ids(int *ids,int layer,int n) {
+    int t=blockIdx.x*128+threadIdx.x;
+    if (t<n*8) {
+        int &id=ids[t/8*128+t%8];
+        id=page_slots[128*(layer-26)+id];
+    }
+}
+}
+void pages_start(const int *slots) {
+    check(cudaMemcpyToSymbol(page_slots,slots,sizeof(page_slots)));
+    remap=true;
+}
+void pages_check(int steps) {
+    require(!remap || route_count==48*steps,"unexpected routed page coverage");
+    route_count=0;
+}
+#endif
+
 extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void **args,size_t sm,cudaStream_t stream) {
 #ifdef MICRO_GRAPH
     graph_stream(stream);
@@ -319,6 +342,23 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
     using Launch=cudaError_t (*)(const void *,dim3,dim3,void **,size_t,cudaStream_t);
     static auto launch=reinterpret_cast<Launch>(dlsym(RTLD_NEXT,"cudaLaunchKernel"));
     require(launch!=nullptr,"CUDA dispatch unavailable");
+#ifdef MICRO_PAGES
+    if (remap && block.x==32 && block.y==4 && block.z==1 && grid.y==1 && grid.z==1 && grid.x<=32) {
+        const char *name;
+        check(cudaFuncGetName(&name,fn));
+        if (!strcmp(name,"_Z13topk_moe_cudaILi128ELb0EEvPKfPfPiS2_iiff15topk_moe_config")) {
+            int layer=route_count++%48;
+            int n=arg<int>(args[4]);
+            require(n>=1 && n<=128 && arg<int>(args[5])==8,"unexpected top-k layout");
+            check(launch(fn,grid,block,args,sm,stream));
+            if (layer>=26) {
+                translate_ids<<<(n+15)/16,128,0,stream>>>(arg<int *>(args[2]),layer,n);
+                check(cudaGetLastError());
+            }
+            return cudaSuccess;
+        }
+    }
+#endif
     bool dense=grid.y==1 && dense_mode && (grid.x==4096 || grid.x==512 ||
                (grid.x==2048 && (dense_mode>=2 || cta_mode>=3)) ||
                (grid.x==151936 && (dense_mode>=3 || cta_mode==4)));

@@ -4,6 +4,15 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_only_complete_host_pages_fund_extra_gpu_pairs(self):
+        h={"map":"out/moe-pages/plan160.json","split_slots":22}
+        log="MICRO_PAGES 160 cold, 301989888 host bytes, 8 extra pairs"
+        self.assertEqual(moe_map.page_count(h,log,160),8)
+        for bad in [log.replace("301989888","301989889"),log.replace("8 extra","9 extra"),
+                    log.replace("301989888","268435456"),log.replace("160","80")]:
+            with self.assertRaises(ValueError):
+                moe_map.page_count(h,bad,160)
+
     def test_map_requires_expected_profile_and_confirmed_cpu_preference(self):
         h={"map":"out/moe-map/plan160.json","split_slots":24}
         line="MICRO_MAP 160 cold, 357000000 bytes CPU preferred, 1000000000 free before, 998000000 after"
