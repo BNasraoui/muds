@@ -115,6 +115,8 @@ Its ZIP instructions refer to the standalone handoff package.
   uploads rose from 3.06 to 12.91 GB/s.
 - [30B ×16 timeline](moe-x16-v1/): replay of the [×4 profile](moe-offset-timeline-v1/)
   with the same server and all six greedy answers intact.
+- [30B ×16 elastic placement](moe-x16-elastic-v1/): 33.14 → 35.56
+  visible tok/s on new prompts with exact greedy agreement.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

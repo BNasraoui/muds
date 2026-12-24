@@ -24,15 +24,18 @@ single-turn Instruct-2507 template and a 2,048-token limit including the
 prompt and requested output cap. There is no response cache, prefix
 reuse or batching of requests. Drafting is opt-in on the split client.
 
-The [validated split policy](../evidence/moe-bias-v1/) is opt-in.
+The [validated Gen3 ×16 split policy](../evidence/moe-x16-elastic-v1/) is opt-in.
 It needs almost the entire 8 GiB device (104 MiB free at ready on
-the test machine) and uses `local` as its greedy reference:
+the earlier ×4 run) and uses `local` as its greedy reference. On
+the [×4 configuration](../evidence/moe-bias-v1/) omit `MOE_REUSE`
+and `MOE_ELASTIC`.
 
 ```sh
 sh results/build_moe_split.sh
 MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=overlap \
 MOE_CPU_Q3=9 MOE_CPU_Q4=4 MOE_GREEDY=1 MOE_GATE=2 MOE_TAIL=2 \
-MOE_DENSE=1 MOE_MERGE=2 MOE_BRIDGE=1 MOE_CTA=4 ./ask-moe --warm 256
+MOE_DENSE=1 MOE_MERGE=2 MOE_BRIDGE=1 MOE_CTA=4 \
+MOE_REUSE=3 MOE_ELASTIC=1 ./ask-moe --warm 256
 ```
 
 For a clean build, follow the [GPU build instructions](../gpu/README.md)
