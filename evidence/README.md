@@ -55,6 +55,8 @@ Its ZIP instructions refer to the standalone handoff package.
   masks with full-width verification and KV rollback.
 - [30B execution autotuner](moe-tune-v1/): hardware profile, bounded
   CPU/GPU scheduling search, paired validation and deployment policy.
+- [30B CUDA selection](moe-cuda-v1/): GPU tail profiling, synchronization
+  and single-ID readback with a CPU greedy audit.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

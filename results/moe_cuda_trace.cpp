@@ -1,5 +1,6 @@
 // Diagnostic-only LD_PRELOAD probe for the Micro split server. Time host
-// API calls without inserting GPU fences or changing the library binaries.
+// API calls without inserting GPU fences. A separate optional diagnostic
+// puts events around launches in every 16th decode tail.
 #include <cuda_runtime_api.h>
 #include <llama.h>
 #include <ggml-cpu.h>
@@ -25,6 +26,60 @@ template<typename F> F next(const char *name) {
     return f;
 }
 
+struct Interval {
+    cudaEvent_t begin,end;
+    const void *fn;
+    dim3 grid;
+};
+struct Total {
+    const void *fn;
+    dim3 grid;
+    long long calls,ns;
+    char name[1024];
+};
+Interval intervals[1024];
+Total totals[128];
+int samples=0,used=0,kernels=0;
+bool sampling=false;
+
+void check(cudaError_t result) {
+    if (result!=cudaSuccess) std::abort();
+}
+
+void finish_events() {
+    auto elapsed=next<decltype(&cudaEventElapsedTime)>("cudaEventElapsedTime");
+    auto destroy=next<decltype(&cudaEventDestroy)>("cudaEventDestroy");
+    auto name=next<decltype(&cudaFuncGetName)>("cudaFuncGetName");
+    auto wait=next<decltype(&cudaEventSynchronize)>("cudaEventSynchronize");
+    for (int i=0;i<used;i++) {
+        auto &e=intervals[i];
+        check(wait(e.end));
+        float ms;
+        check(elapsed(&ms,e.begin,e.end));
+        int j=0;
+        for (;j<kernels;j++) {
+            auto &k=totals[j];
+            if (k.fn==e.fn && k.grid.x==e.grid.x && k.grid.y==e.grid.y && k.grid.z==e.grid.z) break;
+        }
+        if (j==kernels) {
+            if (kernels==128) std::abort();
+            auto &k=totals[kernels++];
+            k.fn=e.fn;
+            k.grid=e.grid;
+            const char *symbol;
+            check(name(&symbol,k.fn));
+            std::snprintf(k.name,sizeof(k.name),"%s",symbol);
+        }
+        totals[j].calls++;
+        totals[j].ns+=static_cast<long long>(ms*1e6+0.5);
+        check(destroy(e.begin));
+        check(destroy(e.end));
+    }
+    samples++;
+    used=0;
+    sampling=false;
+}
+
 template<typename F> cudaError_t observe(Call call,size_t bytes,F invoke) {
     if (phase==idle) return invoke();
     auto t=Clock::now();
@@ -38,6 +93,11 @@ template<typename F> cudaError_t observe(Call call,size_t bytes,F invoke) {
 
 __attribute__((destructor)) void report() {
     if (!steps) return;
+    for (int j=0;j<kernels;j++) {
+        auto &k=totals[j];
+        std::fprintf(stderr,"MICRO_KERNEL %d %lld %lld %ux%ux%u %s\n",
+                     samples,k.calls,k.ns,k.grid.x,k.grid.y,k.grid.z,k.name);
+    }
     const char *phases[]={"idle","start","gaps","expert","tail","sample"};
     const char *calls[]={"launch","h2d","d2h","other","stream","event","device"};
     for (int p=start;p<=sample;p++) for (int i=launch;i<=device_wait;i++) {
@@ -53,13 +113,21 @@ extern "C" int32_t llama_decode(llama_context *ctx,llama_batch batch) {
     ORIGINAL(llama_decode);
     phase=batch.n_tokens==1?start:idle;
     layers=0;
+    sampling=phase==start && (steps+1)%16==0 && std::getenv("MICRO_KERNEL_PROFILE");
     auto result=original(ctx,batch);
+    if (sampling) finish_events();
     if (phase!=idle) {
         if (layers!=26) std::abort();
         steps++;
         phase=sample;
     }
     return result;
+}
+
+extern "C" void llama_synchronize(llama_context *ctx) {
+    ORIGINAL(llama_synchronize);
+    original(ctx);
+    if (phase==sample) phase=idle;
 }
 
 extern "C" llama_token llama_sampler_sample(llama_sampler *s,llama_context *ctx,int32_t i) {
@@ -85,6 +153,20 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
 
 extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void **args,size_t sm,cudaStream_t s) {
     ORIGINAL(cudaLaunchKernel);
+    if (sampling && phase==tail) {
+        static auto create=next<decltype(&cudaEventCreate)>("cudaEventCreate");
+        static auto record=next<decltype(&cudaEventRecord)>("cudaEventRecord");
+        if (used==1024) std::abort();
+        auto &e=intervals[used++];
+        e.fn=fn;
+        e.grid=grid;
+        check(create(&e.begin));
+        check(create(&e.end));
+        check(record(e.begin,s));
+        auto result=observe(launch,0,[&]{return original(fn,grid,block,args,sm,s);});
+        check(record(e.end,s));
+        return result;
+    }
     return observe(launch,0,[&]{return original(fn,grid,block,args,sm,s);});
 }
 extern "C" cudaError_t cudaMemcpyAsync(void *dst,const void *src,size_t n,cudaMemcpyKind kind,cudaStream_t s) {

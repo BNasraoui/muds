@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests three groups of changes. Each group starts from the
+process tests four groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -272,6 +272,7 @@ requests in forward and reverse policy order.
    to peers in 16-row units, allowing for GPU submission and scatter.
 3. `MOE_CPU_Q3` (3, 4), `MOE_DISPATCH` (1, 2) and `MOE_DOWN` (overlap,
    both, fixed, tiles): vary unpack reuse, dispatch and transfer policy.
+4. `MOE_GREEDY` (0, 1): select the greedy ID on the CPU or GPU.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -282,7 +283,40 @@ threshold. Otherwise the tuner keeps the control. Before writing a
 profile it audits the chosen policy on those requests and six microbatch
 boundaries. Profiling and audits are excluded from rates. A repeated
 run on these same prompts is a regression check, not new holdout data.
-See [measurements and replay](../evidence/moe-tune-v1/).
+See the [original three-stage search](../evidence/moe-tune-v1/)
+and the [GPU readback trial](../evidence/moe-cuda-v1/).
+
+### CUDA greedy selection and synchronization
+
+`MOE_GREEDY=1` or JSON `gpu_greedy: true` enables a two-pass CUDA
+maximum over the final logits. This split-only path requires one
+output row per decode and is incompatible with neuron drafting. It
+uses the same FP32 logits and first-maximum rule as the CPU sampler.
+It synchronizes the producing backend, reuses the split stream and
+scratch space, and reads back one 32-bit ID. `MOE_AUDIT=1` also fetches
+the original logits and independently checks every ID on CPU.
+
+To compare just this switch, build the split server as above and
+compile the diagnostic probe separately (CUDA 12.8). Run from Micro:
+
+```sh
+g++ -O3 -Wall -Wextra -Werror -fPIC -shared -Iout/local/gtx-toolkit/include \
+    -Iout/llama.cpp/include -Iout/llama.cpp/ggml/include \
+    results/moe_cuda_trace.cpp -ldl -o out/moe-cuda-trace.so
+python3 results/moe_cuda.py measure out/my-cuda
+python3 results/moe_cuda.py check out/my-cuda
+python3 results/moe_tune.py run out/my-cuda
+```
+
+The paired runs use the tuned four-worker policy, fresh KV for
+each request and the same promotion gates as the tuner. Add `--verify`
+and the tokenizer path to `measure` or `check` for independent replay.
+The probe runs only for the diagnostic passes. `MICRO_CUDA` records
+decode count, phase, API category, calls, bytes and host nanoseconds.
+`MICRO_KERNEL` records sampled tails, launches, summed CUDA event
+nanoseconds, grid and kernel symbol. Event timings include recording
+overhead. Host waits include pending GPU work; adding host wait time
+to kernel time would double-count it.
 
 ## Reproduce
 
