@@ -1,0 +1,8 @@
+[
+  {"task":"bakery","prompt":"A baker sets out 14 trays with 18 rolls each. She sells 96 rolls in the morning and 85 in the afternoon. How many rolls are left? Show the arithmetic in a single line.","cap":112},
+  {"task":"mirror","prompt":"Why does a bathroom mirror fog up when someone takes a hot shower? Explain in simple language, then suggest one way to prevent it.","cap":148},
+  {"task":"interleave","prompt":"Write just a Python function interleave(a, b) that returns a new list alternating elements of two lists, starting with a. Include any leftover elements from the longer list. Neither input may be modified.","cap":167},
+  {"task":"italian","prompt":"Translate the following message into natural Italian. Output only the translation: Our train has been delayed by twenty minutes, so please wait for us at the café opposite the station.","cap":102},
+  {"task":"classes","prompt":"Return only a JSON object mapping each class name to the number of seats still available. Pottery has 16 seats and 9 bookings. Dance has 24 seats and 18 bookings. Choir has 30 seats and 30 bookings. Keep the capitalization of the class names.","cap":102},
+  {"task":"violin","prompt":"Write a scene of about 80 words in which a violin maker finds an old ticket hidden inside an instrument. Include a line of dialogue and the smell of oranges.","cap":162}
+]

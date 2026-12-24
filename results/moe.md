@@ -685,6 +685,34 @@ The screen uses elastic mode 1 on both sides. It checks placement,
 external intervals, exact `local` answers, and at least 64 MiB free
 at ready. A separate audit checks projection values and greedy IDs.
 
+### Whole-expert placement diagnostic
+
+The [standalone screen](../evidence/moe-whole-v1/) compares two ways
+to process a GPU hit. The `joined` build keeps the gate/up outputs,
+SwiGLU and Q8_K packing on the GPU during decode. CPU misses run
+in parallel and the final down vectors return in router order.
+This build moves pages from 352 low-frequency tail experts to host
+memory. They remain available to the original CUDA products. The
+actual number of released pages determines how many complete hybrid
+experts fit. Each layer has 12 fixed slots, up to three prompt picks,
+and request-local admission into the remaining space. Blood selects
+at most one replacement per layer and the host applies up to 12 per
+step, charging each upload to the current request.
+
+After the standard build and `narrow` control:
+
+```sh
+sh results/build_moe_split.sh joined
+python3 results/moe_joined.py measure out/my-joined --verify out/Qwen3-8B-b968*-tokenizer.json
+python3 results/moe_joined.py check out/my-joined
+```
+
+The development audit retrieves the GPU gate/up values as well, so
+the CPU can check each projection against its own SwiGLU and down
+input. Timed runs only return the final expert outputs.
+
+### Multi-position diagnostics
+
 To measure how the cost of producing all logits scales with batch width,
 first build the split client, then build this separate diagnostic:
 
