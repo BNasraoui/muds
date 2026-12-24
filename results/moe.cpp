@@ -6,6 +6,7 @@
 #include <array>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -39,7 +40,7 @@ static int number(const std::string &value,int limit) {
 }
 
 int main(int argc,char **argv) try {
-    if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL layers|experts COUNT json|warm|ask [CAP]");
+    if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL layers|experts|resident COUNT json|warm|ask|trace [CAP]");
     std::string placement=argv[2],mode=argv[4];
     int count=number(argv[3],48);
     int limit=argc==6?number(argv[5],2047):256;
@@ -49,17 +50,23 @@ int main(int argc,char **argv) try {
     if (!json) llama_log_set([](ggml_log_level level,const char *text,void *) {
         if (level==GGML_LOG_LEVEL_ERROR) std::cerr<<text;
     },nullptr);
+    // Use pageable host RAM instead of pinning half the machine. Read all
+    // host weights during load so a cold first request needn't page them in.
+    bool resident=placement=="resident";
+    if (resident && setenv("GGML_CUDA_NO_PINNED","1",1)!=0)
+        throw std::runtime_error("Could not select pageable memory");
     llama_backend_init();
     auto gpu=ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);
     if (!gpu) throw std::runtime_error("No GPU backend loaded");
     size_t before,total,free;
     ggml_backend_dev_memory(gpu,&before,&total);
     auto cfg=llama_model_default_params();
+    cfg.use_mmap=!resident;
     std::string pattern;
     llama_model_tensor_buft_override overrides[2]{};
     if (placement=="layers") {
         cfg.n_gpu_layers=count;
-    } else if (placement=="experts") {
+    } else if (placement=="experts" || resident) {
         cfg.n_gpu_layers=99;
         // Keep only the expert banks from the first COUNT blocks on CPU.
         // Attention, routers and the final vocabulary projection stay on GPU.
@@ -68,7 +75,7 @@ int main(int argc,char **argv) try {
         pattern+=")\\.ffn_(up|down|gate)_exps\\.";
         overrides[0]={pattern.c_str(),ggml_backend_cpu_buffer_type()};
         cfg.tensor_buft_overrides=overrides;
-    } else throw std::invalid_argument("Choose layers or experts");
+    } else throw std::invalid_argument("Choose layers, experts or resident");
     std::unique_ptr<llama_model,decltype(&llama_model_free)> model(
         llama_model_load_from_file(argv[1],cfg),llama_model_free);
     if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");

@@ -1,0 +1,18 @@
+{
+  "0000:01:00.0": {
+    "current_link_width": "4",
+    "max_link_width": "16",
+    "current_link_speed": "8.0 GT/s PCIe",
+    "max_link_speed": "8.0 GT/s PCIe"
+  },
+  "0000:00:01.0": {
+    "current_link_width": "4",
+    "max_link_width": "16",
+    "current_link_speed": "8.0 GT/s PCIe",
+    "max_link_speed": "8.0 GT/s PCIe"
+  },
+  "cpu": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+  "memory": "MemTotal:       16304596 kB",
+  "gpu": "NVIDIA GeForce GTX 1070, 580.196.07, 8192 MiB, 00000000:01:00.0",
+  "llama_cpp": "684b36101c9eeb7e89c9e602f9ded05f1353a0c6"
+}

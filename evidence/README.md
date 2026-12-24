@@ -39,6 +39,8 @@ Its ZIP instructions refer to the standalone handoff package.
   checkpoints, shared target tiles and a new 16-prompt transfer test.
 - [Q5 target calibration](calibration-v1/): three draft output-scale fits
   and the validation screen that kept the original draft.
+- [30B MoE feasibility](moe-v1/): hybrid CPU and GPU placements in
+  llama.cpp, separate from the native dense Micro measurements.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

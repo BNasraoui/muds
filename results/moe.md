@@ -16,6 +16,8 @@ sh results/build_moe.sh
 ./ask-moe --warm 256
 ```
 
+The default is `resident` with 26 CPU expert banks. It gave the best
+[whole-request rate](../evidence/moe-v1/) on the prepared machine.
 `--warm` keeps the weights loaded, streams replies and treats each line as
 an independent question. Press Ctrl-D to quit. Greedy decoding uses the
 single-turn Instruct-2507 template and a 2,048-token limit including the
@@ -51,6 +53,9 @@ MOE_PLACEMENT=experts MOE_COUNT=26 ./ask-moe --warm
 * `experts`: count **CPU expert banks** starting at block zero. At 26,
   the GPU gets all attention, routers, output head and the remaining 22
   banks. Increase for less VRAM. Input embeddings stay on the host.
+* `resident`: same placement as `experts`, but read the host weights
+  into ordinary pageable RAM at startup instead of using a file mapping.
+  This needs enough free system RAM to keep the CPU weights in memory.
 
 These placements process the CPU-resident weights on the CPU. Neither
 requires fetching a bank from disk or copying it over PCIe for each
@@ -71,8 +76,8 @@ and prose directly. These checks are a smoke test of this checkpoint,
 not a measurement of the loss relative to higher precision.
 
 ```sh
-python3 results/moe.py measure out/moe-new layers-25 experts-26 experts-25
-python3 results/moe.py check out/moe-new layers-25 experts-26 experts-25 \
+python3 results/moe.py measure out/moe-new layers-25 experts-26 experts-25 resident-26
+python3 results/moe.py check out/moe-new layers-25 experts-26 experts-25 resident-26 \
   --verify out/Qwen3-8B-b968826d9c46dd6066d109eabc6255188de91218-tokenizer.json
 python3 results/moe_routes.py capture out/moe-new/experts-25.jsonl
 ```

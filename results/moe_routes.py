@@ -37,6 +37,18 @@ def capture(path,placement,count):
         out.write(result.stdout)
 
 
+def decode_hits(row,capacity):
+    # The last attention block gathers the one requested output before its
+    # MoE, so only the last prompt position reaches that bank.
+    counts=[]
+    prompt_counts=[row["input"]]*47+[1]
+    for layer,prompt in zip(row["routes"],prompt_counts,strict=True):
+        if len(layer)!=prompt+len(row["ids"])-1:
+            raise ValueError("Incomplete route trace")
+        counts.extend(hits(layer,prompt,capacity))
+    return counts
+
+
 def report(path,baseline):
     header,refs=serving.read(baseline)
     with gzip.open(path,"rt") as f:
@@ -45,12 +57,8 @@ def report(path,baseline):
         raise ValueError("Wrong trace configuration")
     if moe.changed(refs,rows):
         raise ValueError("Tracing changed outputs")
-    for row in rows:
-        n=row["input"]+len(row["ids"])-1
-        if len(row["routes"])!=48 or any(len(layer)!=n for layer in row["routes"]):
-            raise ValueError("Incomplete route trace")
     for capacity in (8,32,56,60,64):
-        counts=[k for row in rows for layer in row["routes"] for k in hits(layer,row["input"],capacity)]
+        counts=[k for row in rows for k in decode_hits(row,capacity)]
         print(capacity,"slots per layer:",sum(counts),"/",8*len(counts),"decode selections resident",
               f"({sum(counts)/(8*len(counts)):.2%})")
 

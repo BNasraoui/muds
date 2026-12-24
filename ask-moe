@@ -14,7 +14,7 @@ if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Usage: ./ask-moe "question" [max-new-tokens] or ./ask-moe --warm [max-new-tokens]' >&2
     exit 2
 fi
-placement=${MOE_PLACEMENT:-experts}
+placement=${MOE_PLACEMENT:-resident}
 count=${MOE_COUNT:-26}
 if [ "$1" = --warm ]; then
     exec out/moe "$model" "$placement" "$count" warm "${2:-256}"

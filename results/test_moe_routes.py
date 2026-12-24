@@ -4,6 +4,16 @@ import moe_routes
 
 
 class Routes(unittest.TestCase):
+    def test_last_block_only_routes_last_prompt_position(self):
+        picks=list(range(8))
+        row={"input":4,"ids":[1,2,3],"routes":[[picks]*6 for _ in range(47)]+[[picks]*3]}
+        self.assertEqual(moe_routes.decode_hits(row,8),[8]*96)
+        for i in (0,47):
+            row["routes"][i].pop()
+            with self.assertRaises(ValueError):
+                moe_routes.decode_hits(row,8)
+            row["routes"][i].append(picks)
+
     def test_hit_requires_residency_before_all_eight_lookups(self):
         # Looking up misses first must not evict hits from the same token.
         rows=[list(range(8)),[8,9,10,11,0,1,2,3],list(range(8))]

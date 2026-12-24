@@ -1,0 +1,12 @@
+[
+  {
+    "task": "arithmetic",
+    "prompt": "A theater has 18 rows of 24 seats, and 37 seats are empty. How many seats are occupied? Answer with just the number.",
+    "cap": 128
+  },
+  {
+    "task": "explain",
+    "prompt": "I have an older computer with 16 GB of RAM and an 8 GB graphics card. In about 120 words, explain why a language model can fit across the two but still run slowly. Include a concrete analogy.",
+    "cap": 256
+  }
+]
