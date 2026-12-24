@@ -260,7 +260,7 @@ estimate; the trial uses a fixed cache allocation.
 
 The tuner starts at mode 4, four unpinned workers, 16-row tiles,
 minimum one hit and overlapping transfers. A single loaded search
-process tests four groups of changes. Each group starts from the
+process tests five groups of changes. Each group starts from the
 previous winner; each candidate processes the same three development
 requests in forward and reverse policy order.
 
@@ -273,6 +273,8 @@ requests in forward and reverse policy order.
 3. `MOE_CPU_Q3` (3, 4), `MOE_DISPATCH` (1, 2) and `MOE_DOWN` (overlap,
    both, fixed, tiles): vary unpack reuse, dispatch and transfer policy.
 4. `MOE_GREEDY` (0, 1): select the greedy ID on the CPU or GPU.
+5. `MOE_GATE` (unset, 1, 2): compare stock CUDA with the two
+   Pascal GPU expert kernels described below.
 
 One move per group is allowed. Changed IDs, text or stops disqualify
 a candidate, so the visible-token count is fixed for every eligible
@@ -317,6 +319,39 @@ decode count, phase, API category, calls, bytes and host nanoseconds.
 nanoseconds, grid and kernel symbol. Event timings include recording
 overhead. Host waits include pending GPU work; adding host wait time
 to kernel time would double-count it.
+
+### GPU-resident gate/up projections
+
+On the pinned GTX 1070 build, the split server can replace the 22
+GPU-resident layers' fused gate/up projection during one-token decode.
+`MOE_GATE=1` assigns four warps to each output row; `MOE_GATE=2`
+uses one warp and accumulates the four partials in registers. Omit
+the variable for stock CUDA. JSON `gate` accepts 0, 1 or 2.
+
+Both kernels consume the original Q3_K weights, Q8_1 activations
+and eight router indices. They share activation loads between the
+two projections, apply packed signed-byte dot products and preserve
+the FP32 reduction order before SwiGLU. Micro checks the b8057 CUDA
+launch signature, geometry, layout and launch count. The pinned
+libraries stay on disk as shipped. This is a single-device,
+single-client experiment; use it without neuron drafting.
+
+Build the split server and trace probe as above, then run:
+
+```sh
+python3 results/moe_gate.py measure out/my-gate
+python3 results/moe_gate.py check out/my-gate
+python3 results/moe_tune.py run out/my-gate
+```
+
+`MOE_AUDIT=1` runs both stock and specialized kernels on the same
+inputs and compares all 6,144 fused FP32 results per layer bitwise.
+The [gate trial](../evidence/moe-gate-v1/) audits both implementations
+on development prompts and the frozen challenger on six transfer
+requests plus microbatch boundaries. The control uses GPU greedy
+selection. Kernel event profiling and audits run outside the timed
+sessions. Append `--verify` and the pinned tokenizer to `measure`
+or `check` for independent tokenizer checks.
 
 ## Reproduce
 

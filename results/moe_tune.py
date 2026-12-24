@@ -26,6 +26,7 @@ class Policy:
     minimum:int=1
     down:str="overlap"
     gpu_greedy:bool=False
+    gate:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -95,6 +96,7 @@ def neighbors(p,logical,physical):
     placement=[replace(p,cpu_q3=k) for k in (3,4)]+[replace(p,minimum=m) for m in (1,2)]
     placement.extend(replace(p,down=d) for d in ("overlap","both","fixed","tiles"))
     placement.append(replace(p,gpu_greedy=not p.gpu_greedy))
+    placement.extend(replace(p,gate=k) for k in (0,1,2))
     return list(dict.fromkeys(teams+work+placement))
 
 
@@ -105,14 +107,21 @@ def choose(current,times,bad):
     return best if sum(times[best])<.99*sum(times[current]) else current
 
 
-def promote(candidate,times,bad,audited):
-    if BASE in bad:
+def promote(candidate,times,bad,audited,control=BASE):
+    if control in bad:
         raise ValueError("Control changed output")
     if (audited and candidate not in bad and len(times[candidate])==2
-            and all(a<b for a,b in zip(times[candidate],times[BASE],strict=True))
-            and choose(BASE,times,bad)==candidate):
+            and all(a<b for a,b in zip(times[candidate],times[control],strict=True))
+            and choose(control,times,bad)==candidate):
         return candidate
-    return BASE
+    return control
+
+
+def gate_coverage(policy,row,audit):
+    launches=22*(len(row["ids"])-1) if policy.gate else 0
+    if (row.get("gate",0)!=policy.gate or row.get("gate_launches",0)!=launches
+            or row.get("gate_checked",0)!=(launches*8*768 if audit else 0)):
+        raise ValueError("Incomplete or unexpected GPU expert gate work")
 
 
 def greedy_coverage(policy,row,audit):
@@ -125,6 +134,8 @@ def greedy_coverage(policy,row,audit):
 def validate(policy,device,ref,row,audit=False):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
+    expected.pop("gate")
+    gate_coverage(policy,row,audit)
     greedy_coverage(policy,row,audit)
     if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
         raise ValueError("Unexpected execution policy")
@@ -160,6 +171,8 @@ def search(rows,device,dev,refs,decision):
     # Replay the original three-stage search for pre-reduction evidence.
     if not rows or "gpu_greedy" in rows[0]:
         groups.append(("gpu_greedy",))
+    if not rows or "gate" in rows[0]:
+        groups.append(("gate",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
@@ -182,6 +195,7 @@ def environment(policy,device):
                 MOE_DOWN=policy.down,MOE_CPU_Q3=str(policy.cpu_q3),MOE_PREFETCH="1",
                 MOE_GREEDY=str(int(policy.gpu_greedy)),
                 MOE_THREADS=str(policy.threads),MOE_TILE=str(policy.tile),MOE_CORES=settings["cores"],
+                **({"MOE_GATE":str(policy.gate)} if policy.gate else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -289,6 +303,7 @@ def launch(folder,prompt,cap):
     compatible(config["hardware"],device,max(MIN_GPU_MIB,config["footprint_mib"]))
     p=Policy(**config["policy"])
     if (type(p.pin) is not bool or type(p.gpu_greedy) is not bool
+            or type(p.gate) is not int or p.gate not in (0,1,2)
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
@@ -328,6 +343,7 @@ def main():
         saved=json.loads((folder/"tuned.json").read_bytes())
         for k in ("policy","challenger"):
             saved[k].setdefault("gpu_greedy",False)
+            saved[k].setdefault("gate",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])

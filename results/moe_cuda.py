@@ -81,10 +81,7 @@ def profile(folder,policy,items,refs,device,measure,tokenizer,kernels=False):
         print(phase,api,f"per step: {calls/steps:.2f} calls, {size/steps:.1f} bytes, {ns/steps/1e6:.4f} ms")
 
 
-def compare(folder,device,measure,tokenizer):
-    fresh=json.loads(CASES.read_bytes())
-    dev=moe.requests()
-    targets=serving.read(EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
+def local_reference(folder,fresh,device,measure,tokenizer):
     ref=folder/"reference.jsonl"
     if measure:
         moe.measure(ref,"local",26,fresh,tune.environment(BASE,device))
@@ -97,6 +94,14 @@ def compare(folder,device,measure,tokenizer):
     moe_dispatch.intervals(h["wall_ns"],refs)
     if tokenizer:
         moe.verify_tokens(tokenizer,fresh,refs)
+    return refs
+
+
+def compare(folder,device,measure,tokenizer):
+    fresh=json.loads(CASES.read_bytes())
+    dev=moe.requests()
+    targets=serving.read(EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
+    refs=local_reference(folder,fresh,device,measure,tokenizer)
     for p in (BASE,GPU):
         profile(folder,p,dev,targets,device,measure,tokenizer)
     profile(folder,GPU,dev,targets,device,measure,tokenizer,kernels=True)
@@ -122,8 +127,8 @@ def compare(folder,device,measure,tokenizer):
             "policy":asdict(chosen),"challenger":asdict(GPU),"gain":sum(times[BASE])/sum(times[chosen])-1}
 
 
-def main():
-    parser=argparse.ArgumentParser(description=__doc__)
+def main(evaluate=compare,description=__doc__):
+    parser=argparse.ArgumentParser(description=description)
     parser.add_argument("action",choices=("measure","check"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path,metavar="TOKENIZER")
@@ -140,11 +145,15 @@ def main():
         tune.write(folder/"device.json",device)
     else:
         device=json.loads((folder/"device.json").read_bytes())
-    result=compare(folder,device,measure,args.verify)
+    result=evaluate(folder,device,measure,args.verify)
     if measure:
         tune.write(folder/"tuned.json",result)
-    elif result!=json.loads((folder/"tuned.json").read_bytes()):
-        raise ValueError("Saved recommendation does not match replay")
+    else:
+        saved=json.loads((folder/"tuned.json").read_bytes())
+        for k in ("policy","challenger"):
+            saved[k].setdefault("gate",0)
+        if result!=saved:
+            raise ValueError("Saved recommendation does not match replay")
     print("selected",result["policy"],"credited gain",result["gain"])
 
 

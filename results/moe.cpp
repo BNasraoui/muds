@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 #ifdef MICRO_SPLIT
+#include "moe_gate.h"
 #include "moe_split.h"
 #include "moe_neuron.h"
 #include <omp.h>
@@ -109,6 +110,7 @@ int main(int argc,char **argv) try {
     };
     int threads=setting("MOE_THREADS",4,8),tile=setting("MOE_TILE",16,32);
     int balance=setting("MOE_BALANCE",0,2);
+    int gate_mode=setting("MOE_GATE",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -255,6 +257,9 @@ int main(int argc,char **argv) try {
         std::string pin=req.value("cores",cores);
         bool timeline=req.value("timeline",false);
         greedy=req.value("gpu_greedy",gpu_greedy);
+        int gate=req.value("gate",gate_mode);
+        if (gate<0 || gate>2 || (gate && draft_depth))
+            throw std::invalid_argument("Expected gate mode 0..2 without drafting");
         reductions=checked=0;
         if (team<1 || team>8 || (draft_depth && (team!=4 || timeline || greedy)))
             throw std::invalid_argument("Invalid worker count or draft profiler");
@@ -276,6 +281,7 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         split_finish_prompt();
         auto prompt_counts=split_counts();
+        gate_begin(gate,audit);
 #endif
         auto ready=Clock::now();
         std::string text;
@@ -347,6 +353,7 @@ int main(int argc,char **argv) try {
         bool eog=llama_vocab_is_eog(vocab,ids.back());
 #ifdef MICRO_SPLIT
         auto stats=split_counts();
+        auto tail=gate_end(int(ids.size())-1);
 #endif
         if (json) {
             for (int id:ids) emit(id);
@@ -362,6 +369,9 @@ int main(int argc,char **argv) try {
             row["gpu_greedy"]=greedy;
             row["reductions"]=reductions;
             row["greedy_checked"]=checked;
+            row["gate"]=gate;
+            row["gate_launches"]=tail.launches;
+            row["gate_checked"]=tail.checked;
             row["workers"]=stats.workers;
             row["prompt_workers"]=prompt_counts.workers;
             row["threads"]=team;

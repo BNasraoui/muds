@@ -1,0 +1,8 @@
+[
+  {"task":"tickets","prompt":"A museum sold 32 adult tickets at $14 each and 18 child tickets at $7 each. It refunded two adult tickets. What was the net revenue? Show the calculation in one sentence.","cap":94},
+  {"task":"bulletin","prompt":"Turn this note into a brief workplace announcement with a subject line: From September 3 through September 6 the second-floor kitchen will be closed for repairs. The ground-floor cafe will open at 7:30 instead of 8:00 on those days. People should label any food moved into the shared fridge.","cap":112},
+  {"task":"prefixes","prompt":"Write a Python function prefixes(words) that returns all nonempty prefixes shared by every word in the list, shortest first. Return an empty list if there are no words. Output only Python code.","cap":160},
+  {"task":"dutch","prompt":"Translate into Dutch, without commentary: My bicycle has a flat tire, so I will take the train this morning. Could you meet me outside the main entrance at a quarter past nine?","cap":88},
+  {"task":"seasons","prompt":"In two short sentences, explain why the Northern and Southern Hemispheres have opposite seasons. Write for a twelve-year-old.","cap":76},
+  {"task":"timing","prompt":"A workshop starts at 13:40. The introduction takes 15 minutes, practice takes 45 minutes, then there is a 10-minute break and 25 minutes of discussion. Return a JSON object with the end time of each stage, using the keys intro, practice, break and discussion, and HH:MM values. No other text.","cap":88}
+]

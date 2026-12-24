@@ -6,7 +6,7 @@ build=${LLAMA_BUILD:-out/gtx-build}
 cuda=${CUDA_HOME:-$PWD/out/local/gtx-toolkit}
 export LD_LIBRARY_PATH="$build/bin:$cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 tmp=out/moe-split.$$
-trap 'rm -f "$tmp" "$tmp.o"' EXIT
+trap 'rm -f "$tmp" "$tmp.o" "$tmp.gate.o"' EXIT
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -c results/moe_split.cu -o "$tmp.o"
 compile() {
     "${CXX:-g++}" -O3 -std=c++20 -march=native -Wall -Wextra -Werror \
@@ -24,7 +24,11 @@ if [ "${1:-}" != test ]; then
     sh results/build_dispatch.sh
     compile results/moe.cpp
     mv "$tmp" out/moe-local-server
-    compile -DMICRO_SPLIT -fopenmp -Iout results/moe.cpp results/moe_split.cpp out/libdispatch.a -lpthread -lm
+    # Only the GPU-resident path reproduces b8057's fast SiLU arithmetic.
+    "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
+        -c results/moe_gate.cu -o "$tmp.gate.o"
+    compile -DMICRO_SPLIT -fopenmp -Iout results/moe.cpp results/moe_split.cpp "$tmp.gate.o" \
+        -Wl,--export-dynamic-symbol=cudaLaunchKernel out/libdispatch.a -lpthread -lm
     python3 results/moe_split.py profile
     mv "$tmp" out/moe-split-server
 fi
