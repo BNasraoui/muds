@@ -21,6 +21,32 @@ language verdict. The test measures the active link, not the reason
 for reduced width. The original source is at `d83e304` and the
 original test binary is preserved as `out/test-moe-pcie-d83e304`.
 
+## Was Mint configured to limit the link?
+
+The live installer log (`/var/log/installer/syslog`, 2025-04-05 UTC)
+already reports ×4 at first enumeration of 10de:1b81 on port
+8086:1901, with BIOS 0702 and kernel 6.8.0-38. Five retained boots
+in `/var/log/dmesg*` with 6.8.0-149 and -155 show the same width.
+The December 21 kernel journal, in seconds from boot:
+
+| Time | Event |
+| ---: | --- |
+| 1.220963 | Retraining failure on `00:1c.0` (different port, bus 04) |
+| 1.228669 | GPU on `00:01.0` already at ×4, capable of ×16 |
+| 1.228890 | Common-clock reconfiguration on `00:01.0` |
+| 1.525695 | Kernel starts `/init` |
+| 9.266881 | NVIDIA kernel module begins loading |
+
+No PCIe override in the running kernel command line, effective NVIDIA
+module options or checked startup rules. The GPU and its root port
+both recorded zero runtime-suspended milliseconds. The operating
+rate changes from 2.5 to 8 GT/s per lane under load; width stays at
+four lanes. These observations argue against an installed userspace
+setting. They cannot distinguish firmware, electrical conditions and
+early Linux initialization. A pre-kernel reading of **negotiated**
+width would distinguish these cases better than an advertised slot
+width. No boot or driver setting was changed during this check.
+
 For perspective, the earlier [CUDA trace](../moe-elastic-v1/profile/reduced.log.gz)
 counted 89,470,272 H2D and 170,970,552 D2H bytes on the requesting
 thread over 174 decode steps. At ideal Gen3 rates the serialized
