@@ -101,6 +101,10 @@ Its ZIP instructions refer to the standalone handoff package.
   launches. Fresh confirmation saved only 0.92% of external time.
 - [30B three-position AVX2 tails](moe-trio-v1/): exact answers,
   no development or transfer win.
+- [30B activation correction](moe-bias-v1/): 30.84 → 31.74 visible
+  tok/s with identical greedy outputs on a separate six-prompt set.
+- [30B page rebalance](moe-rebalance-v1/): more down hits, slower
+  in both development orders.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
