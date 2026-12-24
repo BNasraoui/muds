@@ -156,7 +156,7 @@ def reuse_coverage(policy,row,elastic=0):
     downs=row.get("down_changes",0)
     steps=len(row["ids"])-1
     if elastic:
-        invalid=elastic not in (1,2) or policy.reuse!=3 or pairs>8*steps or downs>5*steps
+        invalid=elastic not in (1,2,3) or policy.reuse!=3 or pairs>8*steps or downs>5*steps
     else:
         invalid=(pairs+downs>(8*steps if policy.reuse&2 else 0)
                  or pairs>steps*row["uploads"] or downs>steps*row["down_uploads"])

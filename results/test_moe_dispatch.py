@@ -11,6 +11,7 @@ class Dispatch(unittest.TestCase):
              "uploads":104,"down_uploads":78,"split_hot":2000,"decode_hot":100,
              "pair_changes":16,"down_changes":10}
         tune.reuse_coverage(p,row,2)
+        tune.reuse_coverage(p,row,3)
         for mistake in ({"pair_changes":17,"down_changes":0},{"down_changes":11,"pair_changes":0}):
             with self.assertRaises(ValueError):
                 tune.reuse_coverage(p,{**row,**mistake},2)

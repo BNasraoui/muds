@@ -52,6 +52,7 @@ std::unordered_map<const void *,int> down_layers;
 bool down_enabled=false,down_predict=false,overlap=false;
 bool reserve=false,predict=false,generating=false;
 bool early=false,refresh=false,tail_ready=false;
+bool bulk_refresh=false;
 std::future<void> updates;
 int minimum=0;
 int cpu_q3=0,cpu_q4=0;
@@ -180,7 +181,8 @@ void refresh_slots() {
             auto w=bank.weight;
             const void *matrix=static_cast<const char *>(w->data)+b*w->nb[2];
             int slot=a==128?f.next_down++:std::exchange(bank.active[a],-1);
-            down_upload(gpu,l,slot,&matrix,1,true);
+            if (bulk_refresh) refresh_down(gpu,l,slot,matrix);
+            else down_upload(gpu,l,slot,&matrix,1,true);
             bank.active[b]=slot;
             counts.down_changes++;
         } else {
@@ -191,12 +193,14 @@ void refresh_slots() {
                 matrices[j]=static_cast<const char *>(w->data)+b*w->nb[2];
             }
             int slot=a==128?2*(l*14+f.next_pair++):std::exchange(f.slot[a],-1);
-            split_prefetch(gpu,slot,matrices,2);
+            if (bulk_refresh) refresh_pair(gpu,slot,matrices);
+            else split_prefetch(gpu,slot,matrices,2);
             f.slot[b]=slot;
             counts.pair_changes++;
         }
     }
-    if (n) {
+    if (bulk_refresh) refresh_commit(gpu);
+    else if (n) {
         split_wait(gpu);
         down_wait(gpu);
     }
@@ -537,8 +541,10 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 }
 
 void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve,bool down,int elastic) {
-    fixed_pairs=elastic==0?14:elastic==1?8:4;
-    fixed_down=elastic==0?3:elastic==1?1:0;
+    bulk_refresh=elastic==3;
+    fixed_pairs=elastic==0?14:elastic==2?4:8;
+    fixed_down=elastic==0?3:elastic==2?0:1;
+    if (elastic && (!enable_reserve || !down)) throw std::invalid_argument("Elastic slots require prefetch and down");
     audit=enable_audit;
     decode=enable_decode;
     reserve=enable_reserve;
@@ -548,6 +554,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
     gpu=split_create(fixed_slots+(reserve?26*8:0),down);
+    if (bulk_refresh) refresh_reserve(gpu);
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
         auto it=std::find_if(tensors.begin(),tensors.end(),[&](const auto &v){return v.first==name;});

@@ -145,6 +145,19 @@ void check(cudaError_t rc) {
 }
 }
 
+// A decode step admits at most eight gate/up pairs and five down
+// matrices. Each destination and source range is 16-byte aligned.
+constexpr int refresh_bytes=8*2*768*8*sizeof(Weight)+5*2048*3*176;
+struct RefreshMap {
+    int4 *dst[13];
+    int offset[14];
+};
+static __global__ void scatter_refresh(RefreshMap map,const int4 *src) {
+    int j=blockIdx.y,begin=map.offset[j];
+    for (int i=blockIdx.x*blockDim.x+threadIdx.x;i<map.offset[j+1]-begin;i+=gridDim.x*blockDim.x)
+        map.dst[j][i]=src[begin+i];
+}
+
 struct SplitGPU {
     SplitBridge *bridge=nullptr;
     cudaStream_t stream,transfer;
@@ -155,6 +168,9 @@ struct SplitGPU {
     DownBatch *inputs,*jobs;
     cudaStream_t down_transfer;
     cudaEvent_t down_ready,pairs_ready;
+    int slots,changes=0;
+    int4 *pending=nullptr,*incoming=nullptr;
+    RefreshMap map{};
 };
 
 SplitBridge *split_bridge(SplitGPU *g) {
@@ -169,6 +185,7 @@ static size_t down_offset(int layer) {
 
 SplitGPU *split_create(int slots,bool down) {
     auto *g=new SplitGPU;
+    g->slots=slots;
     check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
     check(cudaStreamCreateWithFlags(&g->transfer,cudaStreamNonBlocking));
     check(cudaEventCreateWithFlags(&g->pairs_ready,cudaEventDisableTiming));
@@ -204,6 +221,46 @@ void split_upload(SplitGPU *g,int slot,const void *matrix) {
 
 void split_wait(SplitGPU *g) {
     check(cudaStreamSynchronize(g->transfer));
+}
+
+void refresh_reserve(SplitGPU *g) {
+    if (!g->down || g->pending) std::abort();
+    check(cudaMallocHost(&g->pending,refresh_bytes));
+    check(cudaMalloc(&g->incoming,refresh_bytes));
+}
+
+static void *append_refresh(SplitGPU *g,void *dst,int bytes) {
+    int j=g->changes;
+    if (!g->pending || j>=13 || bytes%16) std::abort();
+    auto &map=g->map;
+    map.dst[j]=static_cast<int4 *>(dst);
+    map.offset[j+1]=map.offset[j]+bytes/16;
+    if (map.offset[j+1]>refresh_bytes/16) std::abort();
+    g->changes++;
+    return g->pending+map.offset[j];
+}
+
+void refresh_pair(SplitGPU *g,int first,const void *const *pair) {
+    if (first<0 || first+2>g->slots) std::abort();
+    auto *dst=static_cast<Weight *>(append_refresh(g,g->weights+first*768*8,2*768*8*sizeof(Weight)));
+    pack(dst,pair[0]);
+    pack(dst+768*8,pair[1]);
+}
+
+void refresh_down(SplitGPU *g,int layer,int slot,const void *matrix) {
+    if (layer<0 || layer>=26 || slot<0 || slot>=down_slots) std::abort();
+    int bytes=2048*3*(layer<3?176:144);
+    memcpy(append_refresh(g,g->down+down_offset(layer)+slot*bytes,bytes),matrix,bytes);
+}
+
+void refresh_commit(SplitGPU *g) {
+    if (!g->changes) return;
+    int size=g->map.offset[g->changes]*16;
+    check(cudaMemcpyAsync(g->incoming,g->pending,size,cudaMemcpyHostToDevice,g->transfer));
+    scatter_refresh<<<dim3(128,g->changes),256,0,g->transfer>>>(g->map,g->incoming);
+    check(cudaGetLastError());
+    split_wait(g);
+    g->changes=0;
 }
 
 // A single staging area, protected until its previous upload finishes.
@@ -281,6 +338,10 @@ int split_argmax(SplitGPU *g,const float *logits,int n) {
 }
 void split_destroy(SplitGPU *g) {
     split_wait(g);
+    if (g->pending) {
+        check(cudaFreeHost(g->pending));
+        check(cudaFree(g->incoming));
+    }
     if (g->bridge) check(cudaFreeHost(g->bridge));
     if (g->down) {
         down_wait(g);

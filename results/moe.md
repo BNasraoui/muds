@@ -528,6 +528,12 @@ python3 results/moe_elastic.py measure out/my-elastic
 python3 results/moe_elastic.py check out/my-elastic
 ```
 
+`MOE_ELASTIC=3` uses the same schedule as mode 1, but packs updates
+into one pinned buffer per step, uploads once and scatters to the
+selected GPU slots. The extra device buffer is under 16 MiB. Pass
+`--bulk` to the elastic driver to compare against the control and
+check the replacement schedule against the mode 1 measurements.
+
 To measure how the cost of producing all logits scales with batch width,
 first build the split client, then build this separate diagnostic:
 

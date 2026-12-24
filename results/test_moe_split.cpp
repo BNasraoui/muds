@@ -32,6 +32,13 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
         const void *reversed[]={matrices[2],matrices[0],matrices[1]};
         down_upload(gpu,layer,3,reversed,3,true);
         down_upload(gpu,layer,3,matrices,3,true);
+        if (jobs==129 || jobs==768) {
+            down_wait(gpu);
+            for (int i=0;i<3;i++) refresh_down(gpu,layer,3+i,reversed[i]);
+            refresh_commit(gpu);
+            for (int i=0;i<3;i++) refresh_down(gpu,layer,3+i,matrices[i]);
+            refresh_commit(gpu);
+        }
         for (int j=0;j<jobs;j++) {
             float x[768];
             for (float &v:x) v=j?float(int(rng()%2048)-1024)/4096:0;
@@ -101,6 +108,7 @@ int main() {
         memcpy(weights.data()+i+108,&scale,2);
     }
     auto *gpu=split_create(3,true);
+    refresh_reserve(gpu);
     for (int i=0;i<3;i++) split_upload(gpu,i,weights.data()+768*880*i);
     size_t compared=0;
     for (int n:{1,7,35,128}) {
@@ -109,6 +117,13 @@ int main() {
         const void *old[]={latest[2],latest[0],latest[1]};
         split_prefetch(gpu,0,old,3);
         split_prefetch(gpu,0,latest,3);
+        if (n==35 || n==128) {
+            split_wait(gpu);
+            refresh_pair(gpu,1,old);
+            refresh_commit(gpu);
+            refresh_pair(gpu,1,latest+1);
+            refresh_commit(gpu);
+        }
         float x[2048];
         for (int i=0;i<n;i++) {
             for (float &v:x) v=i?float(int(rng()%2048)-1024)/4096:0;

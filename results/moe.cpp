@@ -120,7 +120,7 @@ int main(int argc,char **argv) try {
     int q4_mode=setting("MOE_CPU_Q4",0,4);
     int merge_mode=setting("MOE_MERGE",0,2);
     int bridge_mode=setting("MOE_BRIDGE",0,2);
-    int elastic=setting("MOE_ELASTIC",0,2);
+    int elastic=setting("MOE_ELASTIC",0,3);
     int cta_mode=setting("MOE_CTA",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
@@ -203,7 +203,7 @@ int main(int argc,char **argv) try {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
-                        {"split_slots",elastic==0?14:elastic==1?8:4},{"elastic",elastic},
+                        {"split_slots",elastic==0?14:elastic==2?4:8},{"elastic",elastic},
                         {"audit",audit},{"split_decode",split_decode},
                         {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},
                         {"neuron_depth",depth},

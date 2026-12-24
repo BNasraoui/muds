@@ -10,10 +10,10 @@ import moe_tune as tune
 import serving
 
 
-def run(folder,measure,tokenizer):
+def run(folder,measure,tokenizer,bulk=False):
     if measure:
         hw=tune.hardware()
-        tune.compatible(hw,hw,tune.MIN_GPU_MIB)
+        tune.compatible(hw,hw,tune.MIN_GPU_MIB+(17 if bulk else 0))
         folder.mkdir(parents=True)
         tune.write(folder/"device.json",hw)
     else:
@@ -21,8 +21,11 @@ def run(folder,measure,tokenizer):
     base=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-bridge-v1/tuned.json").read_bytes())["policy"])
     dev=moe.requests()
     refs=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
-    groups=[[],[],[]]
-    for name,k in [("verify",2),("a0",0),("a1",1),("a2",2),("b2",2),("b1",1),("b0",0)]:
+    modes=[0,3] if bulk else [0,1,2]
+    groups={k:[] for k in modes}
+    order=[("verify",modes[-1])]+[(f"a{k}",k) for k in modes]+[(f"b{k}",k) for k in reversed(modes)]
+    schedule=("groups","down_decode","pair_changes","down_changes","predicted")
+    for name,k in order:
         path=folder/(name+".jsonl")
         p=tune.replace(base,reuse=3 if k else 0)
         audit=name=="verify"
@@ -42,19 +45,22 @@ def run(folder,measure,tokenizer):
                                 for r in rows),"host projection values")
             continue
         print(name,s["wall_s"],"seconds after",s["load_s"],"load",flush=True)
-        if groups[k]:
-            for a,b in zip(groups[k],rows,strict=True):
-                if any(a[key]!=b[key] for key in ("groups","down_decode","pair_changes","down_changes","predicted")):
+        previous=groups[k]
+        if k==3 and not previous:
+            previous=serving.read(moe_cuda.EVIDENCE/"moe-elastic-v1/a1.jsonl")[1]
+        if previous:
+            for a,b in zip(previous,rows,strict=True):
+                if any(a[key]!=b[key] for key in schedule):
                     raise ValueError("Non-deterministic placement")
         groups[k].extend(rows)
-    for k,rows in enumerate(groups):
+    for k,rows in groups.items():
         wall=sum(r["interval_ns"] for r in rows)/1e9
         visible=sum(len(r["ids"])-r["eog"] for r in rows)
         print(k,visible/wall,"visible tok/s",wall,"s",
               {key:sum(r[key] for r in rows) for key in
                ("prefill_ns","decode_ns","decode_hot","pair_changes","down_changes")},
               "down hits",sum(r["down_decode"]["hot"] for r in rows))
-    for k in (1,0):
+    for k in ((3,) if bulk else (1,0)):
         path=folder/f"time{k}.jsonl"
         p=tune.replace(base,reuse=3 if k else 0)
         if measure:
@@ -71,6 +77,8 @@ def run(folder,measure,tokenizer):
                 raise ValueError("Invalid timeline")
         steps=sum(len(r["ids"])-1 for r in rows)
         print(k,"ms/step",{key:round(sum(r["timeline"][key] for r in rows)/steps/1e6,4) for key in phases})
+    if bulk:
+        return
     profile=folder/"profile"
     if measure:
         profile.mkdir()
@@ -84,5 +92,6 @@ if __name__=="__main__":
     parser.add_argument("action",choices=("measure","check"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--bulk",action="store_true")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.verify)
+    run(args.folder,args.action=="measure",args.verify,args.bulk)

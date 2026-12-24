@@ -33,7 +33,7 @@ def coverage(row,mode,audit,elastic=0):
         d=row[name]
         total=208*tokens if mode!="off" else 0
         hot,uses,launches=d["hot"],d["predicted"],d["launches"]
-        extra=26*(0,2,3)[elastic]
+        extra=26*(0,2,3,2)[elastic]
         capacity=uploads+(extra if name=="down_decode" else 0)
         if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
                 or not 0<=uses<=tokens*capacity
@@ -61,7 +61,7 @@ def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="N
         moe.measure(path,"split",26,requests,env)
     h,rows=serving.read(path)
     expected={"dispatch":1,"prefetch":True,"down":server,"placement":"split","count":26,
-               "engine":"llama.cpp","experts":128,"active":8,"split_slots":(14,8,4)[elastic],
+               "engine":"llama.cpp","experts":128,"active":8,"split_slots":(14,8,4,8)[elastic],
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":device}
     if (h.get("elastic",0)!=elastic or h.get("neuron_depth",0)!=depth or h.get("cpu_q3",0)!=cpu
