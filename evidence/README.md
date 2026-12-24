@@ -53,6 +53,8 @@ Its ZIP instructions refer to the standalone handoff package.
   of four versus pairs, with identical decode policy.
 - [30B neuron drafting](moe-neuron-v1/): prompt-calibrated channel
   masks with full-width verification and KV rollback.
+- [30B execution autotuner](moe-tune-v1/): hardware profile, bounded
+  CPU/GPU scheduling search, paired validation and deployment policy.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
