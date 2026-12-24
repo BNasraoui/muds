@@ -383,6 +383,9 @@ int main(int argc,char **argv) try {
                         {"host_ns",cost.graphs_ns},{"tail_ns",cost.tail_ns},
                         {"rest_ns",cost.gaps_ns+cost.first_ns+cost.sample_ns}};
 #ifdef MICRO_SLICE
+#ifdef MICRO_SAMPLES
+        score["submissions"]=split_submissions();
+#endif
         int sliced=split_slice(0,0);
         constexpr int expected_projections[]={0,3*48,5*48,5*48+3*22+1};
         if (sliced!=expected_projections[serial_projection]*64)

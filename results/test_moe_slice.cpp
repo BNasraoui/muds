@@ -3,7 +3,7 @@
 
 int main() {
     ggml_tensor x{},weight{},out{};
-    float input[2*2048]{},output[2*2048]{};
+    float input[8*2048]{},output[8*2048]{};
     auto init=[](ggml_tensor &t,float *data,int n) {
         t.type=GGML_TYPE_F32;
         t.data=data;
@@ -22,6 +22,14 @@ int main() {
     assert(row.data==output+512 && row.src[1]->data==input+2048);
     assert(row.ne[1]==1 && ggml_is_contiguous(&row) && ggml_is_contiguous(&activation));
     assert(out.ne[1]==2 && x.ne[1]==2 && out.src[1]==&x);
+    row=out;
+    activation=x;
+    sample_columns(row,activation,2);
+    assert(row.ne[1]==1 && row.ne[3]==2 && row.nb[3]==512*4);
+    assert(row.src[1]==&activation && activation.ne[3]==2 && activation.nb[3]==2048*4);
+    assert(ggml_is_contiguous(&row) && ggml_is_contiguous(&activation));
+    assert(ggml_nbytes(&row)==ggml_nbytes(&out) && row.data==out.data);
+    assert(ggml_nbytes(&activation)==ggml_nbytes(&x) && activation.data==x.data);
     ggml_set_name(&weight,"blk.3.ffn_gate_inp.weight");
     assert(!slice_projection(out,1) && slice_projection(out,2));
     ggml_set_name(&weight,"blk.3.ffn_gate_exps.weight");
@@ -30,7 +38,7 @@ int main() {
     assert(!slice_projection(out,2));
     assert(slice_projection(out,3));
     ggml_tensor ids{},routed{};
-    int32_t choices[256]{};
+    int32_t choices[8*128]{};
     ids.type=GGML_TYPE_I32;
     ids.data=choices;
     ids.ne[0]=8; ids.ne[1]=2; ids.ne[2]=ids.ne[3]=1;
@@ -49,4 +57,14 @@ int main() {
     assert(routed.src[2]->data==choices+128 && routed.src[1]->data==input+2048);
     assert(routed.ne[2]==1 && activation.ne[2]==1 && pick.ne[1]==1);
     assert(ids.ne[1]==2 && x.ne[2]==2);
+    routed.ne[2]=activation.ne[2]=pick.ne[1]=8;
+    routed.nb[3]=activation.nb[3]=8*2048*4;
+    routed.data=output;
+    activation.data=input;
+    pick.data=choices;
+    slice_expert(routed,activation,pick,4,8,4);
+    assert(routed.ne[2]==4 && pick.ne[1]==4 && activation.ne[2]==4);
+    assert(routed.data==output+4*2048 && activation.data==input+4*2048);
+    assert(pick.data==choices+4*128 && pick.nb[2]==4*128*4);
+    assert(ggml_is_contiguous(&activation) && ggml_is_contiguous(&routed));
 }

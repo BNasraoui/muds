@@ -4,12 +4,14 @@
 #include "moe_split_gpu.h"
 #ifdef MICRO_SLICE
 #include "moe_slice.h"
-static int slice_mode=0,slice_width=0,sliced=0;
+static int slice_mode=0,slice_width=0,sliced=0,submissions=0;
+int split_submissions() { return submissions; }
 int split_slice(int mode,int width) {
     int previous=sliced;
     slice_mode=mode;
     slice_width=width;
     sliced=0;
+    submissions=0;
     return previous;
 }
 #endif
@@ -55,6 +57,11 @@ struct Bank {
 };
 int fixed_slots=26*14*2;
 int fixed_pairs=14,fixed_down=3;
+#ifdef MICRO_SAMPLES
+constexpr int prompt_pairs=3; // leave one 34.125 MiB bank free in the probe
+#else
+constexpr int prompt_pairs=4;
+#endif
 #ifdef MICRO_JOINED
 int capacity=0;
 PromptWave pending_wave;
@@ -190,11 +197,11 @@ void forecast(int layer,const ggml_tensor *ids) {
         counts.down_uploads+=count;
     }
     for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
-    unsigned n=micro_prefetch(freq,128,picks,4);
-    if (blood_last_trap_code() || n>4) std::abort();
+    unsigned n=micro_prefetch(freq,128,picks,prompt_pairs);
+    if (blood_last_trap_code() || n>prompt_pairs) std::abort();
     if (!n) return;
     const void *matrices[8];
-    int first=fixed_slots+8*layer;
+    int first=fixed_slots+2*prompt_pairs*layer;
     for (unsigned i=0;i<n;i++) {
         f.slot[picks[i]]=first+2*i;
         for (int part=0;part<2;part++) {
@@ -884,7 +891,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     if (!capacity || std::getenv("MOE_EXTRA_DOWN")) throw std::invalid_argument("Expected whole-expert map");
     gpu=split_create(26*2*capacity,true,capacity);
 #else
-    gpu=split_create(fixed_slots+(reserve?26*8:0),down,std::max(3,fixed_down)+3);
+    gpu=split_create(fixed_slots+(reserve?26*2*prompt_pairs:0),down,std::max(3,fixed_down)+3);
 #endif
     if (bulk_refresh) refresh_reserve(gpu);
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
@@ -1046,18 +1053,24 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
                     auto rc=original(backend,&prefix);
                     if (rc!=GGML_STATUS_SUCCESS) return rc;
                 }
-                for (int j=0;j<slice_width;j++) {
+                int span=1;
+#ifdef MICRO_SAMPLES
+                span=op->op==GGML_OP_MUL_MAT_ID?std::min(4,slice_width):slice_width;
+#endif
+                for (int j=0;j<slice_width;j+=span) {
                     ggml_tensor row=*op,input=*op->src[1],*only=&row;
                     ggml_tensor ids;
                     if (op->op==GGML_OP_MUL_MAT_ID) {
                         ids=*op->src[2];
-                        slice_expert(row,input,ids,j,slice_width);
-                    } else slice_column(row,input,j,slice_width);
+                        slice_expert(row,input,ids,j,slice_width,span);
+                    } else if (span>1) sample_columns(row,input,span);
+                    else slice_column(row,input,j,slice_width);
                     auto single=ggml_graph_view(g,i,i+1);
                     single.nodes=&only;
                     auto rc=original(backend,&single);
                     if (rc!=GGML_STATUS_SUCCESS) return rc;
-                    sliced++;
+                    sliced+=span;
+                    submissions++;
                 }
                 begin=i+1;
             }

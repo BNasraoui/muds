@@ -53,8 +53,17 @@ def check_slice(row,task,width,mode):
         raise ValueError("Unexpected projection slice coverage")
 
 
-def run(folder,measure,kv=False,sliced=False,expert=False):
+def check_packed(row):
+    w=row["width"]
+    expected=0 if w==1 else 241*(64//w)+66*(64//min(w,4))
+    if (row["slice"]!=(0 if w==1 else 3) or row["submissions"]!=expected
+            or row["sliced"]!=(0 if w==1 else 307*64)):
+        raise ValueError("Incomplete sample or expert group coverage")
+
+
+def run(folder,measure,kv=False,sliced=False,expert=False,samples=False):
     items=json.loads(CASES.read_bytes())
+    expert=expert or samples
     sliced=sliced or expert
     if sliced:
         kv=True
@@ -68,13 +77,15 @@ def run(folder,measure,kv=False,sliced=False,expert=False):
         server="out/moe-width-kv-server" if kv else "out/moe-width"
         if sliced:
             server="out/moe-width-expert-server" if expert else "out/moe-width-slice-server"
+        if samples:
+            server="out/moe-width-samples-server"
         policy=tune.Policy(gpu_greedy=True,gate=2,tail=2,dense=1)
         if kv:
             if tune.digest(moe.model)!=tune.CHECKPOINT:
                 raise ValueError("Expected pinned full model")
             policy=tune.replace(policy,cpu_q3=9,cpu_q4=4,merge=2,bridge=1,cta=4)
         hw=tune.hardware()
-        tune.compatible(hw,hw,tune.MIN_GPU_MIB-(3 if kv else 0))
+        tune.compatible(hw,hw,tune.MIN_GPU_MIB-(3 if kv else 0)-(34 if samples else 0))
         env=tune.environment(policy,hw)
         env["LD_LIBRARY_PATH"]=os.pathsep.join(str(Path(p).resolve()) for p in
                                              ("out/gtx-build/bin","out/local/gtx-toolkit/lib64",
@@ -104,6 +115,10 @@ def run(folder,measure,kv=False,sliced=False,expert=False):
         key=(r["width"],req.get("slice",0))
         if sliced:
             check_slice(r,req["task"],*key)
+            if samples:
+                check_packed(r)
+            elif "submissions" in r:
+                raise ValueError("Unexpected sample packing")
         elif "slice" in r:
             raise ValueError("Unexpected projection intervention")
         if kv:
@@ -131,5 +146,6 @@ if __name__=="__main__":
     parser.add_argument("--kv",action="store_true",help="compare post-scoring KV snapshots with width one")
     parser.add_argument("--slice",action="store_true",help="isolate single-row CUDA projection arithmetic")
     parser.add_argument("--expert",action="store_true",help="also slice routed CUDA projections and vocabulary")
+    parser.add_argument("--samples",action="store_true",help="batch independent columns and group routed positions")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert)
+    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert,args.samples)

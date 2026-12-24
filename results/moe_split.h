@@ -29,6 +29,7 @@ int split_token();
 void split_score(int *choices,int width);
 #ifdef MICRO_SLICE
 int split_slice(int mode,int width);
+int split_submissions();
 #endif
 #endif
 void split_step();

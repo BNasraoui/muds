@@ -17,7 +17,9 @@ case "${1:-}" in
         layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE -DMICRO_JOINED"
         if [ "$1" = wave ]; then layout="$layout -DMICRO_WAVE"; fi ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
-    width-slice|width-expert) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
+    width-slice|width-expert|width-samples)
+        layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE"
+        if [ "$1" = width-samples ]; then layout="$layout -DMICRO_SAMPLES"; fi ;;
 esac
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 $layout -c results/moe_split.cu -o "$tmp.o"
 compile() {
@@ -33,7 +35,7 @@ if [ -n "$layout" ] && [ "$1" != joined ] && [ "$1" != wave ]; then
         mv "$tmp" out/test-moe-whole
         exit 0
     fi
-    if [ "$1" = width-slice ] || [ "$1" = width-expert ]; then
+    if [ "$1" = width-slice ] || [ "$1" = width-expert ] || [ "$1" = width-samples ]; then
         compile results/test_moe_slice.cpp
     elif [ "$1" = width-kv ]; then
         compile results/test_moe_width_kv.cpp
