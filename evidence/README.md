@@ -61,6 +61,8 @@ Its ZIP instructions refer to the standalone handoff package.
   projections with a same-input bitwise CUDA comparison.
 - [30B GPU down](moe-tail-v1/): half-warp Q4_K execution on the last
   22 layers, with exact greedy and projection checks.
+- [30B slot refresh](moe-reuse-v1/): a causal replacement policy that
+  raised cache hits but missed the promotion threshold.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

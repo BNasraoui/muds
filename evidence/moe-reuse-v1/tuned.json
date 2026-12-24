@@ -1,0 +1,65 @@
+{
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz",
+    "order": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "physical": 4,
+    "ram_mib": 15922,
+    "available_mib": 13501,
+    "gpu": "NVIDIA GeForce GTX 1070",
+    "vram_mib": 8192,
+    "free_mib": 7947,
+    "driver": "580.196.07",
+    "arch": "6.1",
+    "runtime": {
+      "ask-moe": "d650bee845b2ecb724d451a337ecf1a7585ab0c680c538b562fb8dac2ebc7cc9",
+      "out/moe-split-server": "dc14f654f7c1df46eef555e12bc013a24b6e5451817b7ba56824c944fcf27a0e",
+      "out/moe-profile.json": "afd46ff537ffdeddbed2dae517495f7ead3172abd05582ef29587a31b6bafc88",
+      "out/gtx-build/bin/libllama.so": "eab4a5b7d21d57eec627cebdb703e16a919727b6cd448cfd43ed683cbced90d7",
+      "out/gtx-build/bin/libggml.so": "856c3d0655fea75bb439b83721012964ae159031dc1dffa5cc14b83c1b94327e",
+      "out/gtx-build/bin/libggml-base.so": "e425d20b81fa6da26a27964cadab1701a2c967a4d1d9180493939c2058cab389",
+      "out/gtx-build/bin/libggml-cpu.so": "1ea0850f4b768d5bd23e6a45ac8878e052dabfbaf3e0a0ab22d51b1c8db49153",
+      "out/gtx-build/bin/libggml-cuda.so": "be4bde10c6a8c2266c4d418d0c0c6f3944ebe2e78ee156cb6dd806ac18aae27f"
+    },
+    "model": "out/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf",
+    "size": 14711847328,
+    "mtime": 1798075439529873987
+  },
+  "checkpoint": "e145c9d2f5d11c9583eb099aa75100b7ab943e77d5240c9a2cd936f81c89ef43",
+  "footprint_mib": 7756,
+  "policy": {
+    "threads": 4,
+    "pin": false,
+    "tile": 16,
+    "balance": 0,
+    "cpu_q3": 4,
+    "minimum": 1,
+    "down": "overlap",
+    "gpu_greedy": true,
+    "gate": 2,
+    "tail": 2,
+    "reuse": 0
+  },
+  "challenger": {
+    "threads": 4,
+    "pin": false,
+    "tile": 16,
+    "balance": 0,
+    "cpu_q3": 4,
+    "minimum": 1,
+    "down": "overlap",
+    "gpu_greedy": true,
+    "gate": 2,
+    "tail": 2,
+    "reuse": 2
+  },
+  "gain": 0.0
+}
