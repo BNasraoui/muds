@@ -58,14 +58,14 @@ inline void q3_offset(const unsigned char *src,unsigned char *dst) {
     }
 }
 
-// One original GGUF row, one, two or four independently quantized activations.
+// One original GGUF row, up to four independently quantized activations.
 // Reuse unpacking across tokens without changing any floating-point sums.
 template<int N,bool offset=false>
 inline void q3_row(const void *row,const unsigned char *x,float *out,
                    const unsigned char *y=nullptr,float *other=nullptr,
                    const unsigned char *z=nullptr,float *third=nullptr,
                    const unsigned char *t=nullptr,float *fourth=nullptr) {
-    static_assert(N==1 || N==2 || N==4);
+    static_assert(N>=1 && N<=4);
     using namespace micro_q3;
     auto a=_mm256_setzero_ps(),b=a,c=a,e=a;
     auto *w=static_cast<const unsigned char *>(row);
@@ -82,10 +82,8 @@ inline void q3_row(const void *row,const unsigned char *x,float *out,
             auto s=_mm256_shuffle_epi8(table,_mm256_set1_epi16(0x100+0x202*j));
             first=_mm256_add_epi32(first,product<offset>(q,s,x+4+j*32));
             if constexpr (N>=2) second=_mm256_add_epi32(second,product<offset>(q,s,y+4+j*32));
-            if constexpr (N==4) {
-                three=_mm256_add_epi32(three,product<offset>(q,s,z+4+j*32));
-                four=_mm256_add_epi32(four,product<offset>(q,s,t+4+j*32));
-            }
+            if constexpr (N>=3) three=_mm256_add_epi32(three,product<offset>(q,s,z+4+j*32));
+            if constexpr (N==4) four=_mm256_add_epi32(four,product<offset>(q,s,t+4+j*32));
         }
         unsigned short fp;
         memcpy(&fp,w+108,2);
@@ -95,17 +93,17 @@ inline void q3_row(const void *row,const unsigned char *x,float *out,
             b=accumulate(b,second,d,y);
             y+=292;
         }
-        if constexpr (N==4) {
+        if constexpr (N>=3) {
             c=accumulate(c,three,d,z);
-            e=accumulate(e,four,d,t);
             z+=292;
+        }
+        if constexpr (N==4) {
+            e=accumulate(e,four,d,t);
             t+=292;
         }
     }
     *out=reduce(a);
     if constexpr (N>=2) *other=reduce(b);
-    if constexpr (N==4) {
-        *third=reduce(c);
-        *fourth=reduce(e);
-    }
+    if constexpr (N>=3) *third=reduce(c);
+    if constexpr (N==4) *fourth=reduce(e);
 }

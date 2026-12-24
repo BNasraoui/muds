@@ -199,13 +199,15 @@ def dense_coverage(policy,row,audit):
 def q4_coverage(policy,row):
     mode=policy.cpu_q4
     a,b,c=row.get("q4_prompt",[0,0,0])
+    triples=row.get("q4_triples",0)
     single=row.get("q4_decode",0)
-    if (row.get("cpu_q4",0)!=mode or min(a,b,c,single)<0 or b%2 or c%4
+    if (row.get("cpu_q4",0)!=mode or min(a,b,c,single,triples)<0 or b%2 or c%4
+            or triples%3 or mode!=5 and triples
             or mode<4 and c or mode<2 and b or not mode and (a or single)):
         raise ValueError("Unexpected CPU down grouping")
     if not mode:
         return
-    for name,done in (("down_prompt",a+b+c),("down_decode",single)):
+    for name,done in (("down_prompt",a+b+c+triples),("down_decode",single)):
         d=row[name]
         tokens=d["total"]//208
         q5=d["total"]-d["hot"]-done
@@ -445,13 +447,13 @@ def launch(folder,prompt,cap):
             or type(p.tail) is not int or p.tail not in (0,1,2)
             or type(p.reuse) is not int or p.reuse not in range(4)
             or type(p.dense) is not int or p.dense not in range(4)
-            or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4)
+            or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4,5)
             or type(p.merge) is not int or p.merge not in (0,1,2)
             or type(p.bridge) is not int or not 0<=p.bridge<=p.merge
             or not valid_cta(p)
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
-            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4,5)
+            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4,5,6)
             or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
         raise ValueError("Invalid tuning policy")
     print("Using",p,flush=True,file=sys.stderr)

@@ -336,7 +336,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     if (hot) split_start(gpu,n,hot,early);
     // GPU jobs and single-input tails need the original signed bytes.
     alignas(32) static thread_local unsigned char shifted[128][8*292];
-    if (cpu_q3==5) for (int t=0;t<n;t++) q3_offset(q[t],shifted[t]);
+    if (cpu_q3>=5) for (int t=0;t<n;t++) q3_offset(q[t],shifted[t]);
     auto *out=static_cast<float *>(dst->data);
     auto *w=static_cast<const char *>(weight->data);
     // Share each CPU weight tile across all tokens routed to that expert.
@@ -348,15 +348,28 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
             if (cpu_q3>=4) {
                 while (j>=0 && next[j]>=0) {
                     int k=next[j],l=next[k];
-                    if (l<0 || next[l]<0) break;
+                    if (l<0) break;
                     int m=next[l];
+                    // Leave five as 3+2 so a singleton never needs a new unpack.
+                    if (cpu_q3==6 && (m<0 || (next[m]>=0 && next[next[m]]<0))) {
+                        if (!base) {
+                            counts.triples+=3;
+                            counts.offset_jobs+=3;
+                        }
+                        for (int r=0;r<tile_rows;r++)
+                            q3_row<3,true>(tile+r*880,shifted[j/8],out+j*768+base+r,
+                                          shifted[k/8],out+k*768+base+r,shifted[l/8],out+l*768+base+r);
+                        j=m;
+                        break;
+                    }
+                    if (m<0) break;
                     if (!base) counts.quads+=4;
                     auto group=[&]<bool offset>(const unsigned char inputs[][8*292]) {
                         for (int r=0;r<tile_rows;r++)
                             q3_row<4,offset>(tile+r*880,inputs[j/8],out+j*768+base+r,inputs[k/8],out+k*768+base+r,
                                             inputs[l/8],out+l*768+base+r,inputs[m/8],out+m*768+base+r);
                     };
-                    if (cpu_q3==5) {
+                    if (cpu_q3>=5) {
                         if (!base) counts.offset_jobs+=4;
                         group.template operator()<true>(shifted);
                     } else group.template operator()<false>(q);
@@ -367,7 +380,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                 while (j>=0 && next[j]>=0) {
                     int k=next[j];
                     if (!base) counts.paired+=2;
-                    if (cpu_q3==5) {
+                    if (cpu_q3>=5) {
                         if (!base) counts.offset_jobs+=2;
                         for (int r=0;r<tile_rows;r++)
                             q3_row<2,true>(tile+r*880,shifted[j/8],out+j*768+base+r,shifted[k/8],out+k*768+base+r);
@@ -404,7 +417,10 @@ int q4_tile(int k,const int *next,const unsigned char q[][3*292],float *out,
         outputs[i]=out+2048*k;
         k=next[k];
     }
-    if (!base) counts.q4[N/2]+=N;
+    if (!base) {
+        if constexpr (N==3) counts.q4_triples+=3;
+        else counts.q4[N/2]+=N;
+    }
     for (int r=base;r<end;r++) q4_row<N>(matrix+r*432,inputs,outputs,r);
     return k;
 }
@@ -459,9 +475,16 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
             int end=std::min(base+tile_rows,limit);
             if (cpu_q4 && layer>=3) {
                 int k=head[id];
-                if (cpu_q4==4) {
-                    while (k>=0 && next[k]>=0 && next[next[k]]>=0 && next[next[next[k]]]>=0)
-                        k=q4_tile<4>(k,next,q,out,matrix,base,end);
+                    if (cpu_q4>=4) {
+                        while (k>=0 && next[k]>=0 && next[next[k]]>=0) {
+                            int fourth=next[next[next[k]]];
+                            if (cpu_q4==5 && (fourth<0 || (next[fourth]>=0 && next[next[fourth]]<0))) {
+                                k=q4_tile<3>(k,next,q,out,matrix,base,end);
+                                break;
+                            }
+                            if (fourth<0) break;
+                            k=q4_tile<4>(k,next,q,out,matrix,base,end);
+                        }
                 }
                 if (cpu_q4>=2) {
                     while (k>=0 && next[k]>=0) k=q4_tile<2>(k,next,q,out,matrix,base,end);
@@ -738,7 +761,7 @@ void split_execution(int tile,int balance,bool timeline,int q4) {
     tile_rows=tile;
     lead_discount=balance;
     timing=timeline;
-    if (q4!=0 && q4!=1 && q4!=2 && q4!=4) throw std::invalid_argument("Invalid AVX2 down group size");
+    if (q4!=0 && q4!=1 && q4!=2 && q4!=4 && q4!=5) throw std::invalid_argument("Invalid AVX2 down policy");
     cpu_q4=q4;
 }
 
@@ -952,7 +975,7 @@ void split_request(int threshold,bool preload,const std::string &down,int cpu,bo
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;
     refresh=reuse&2;
-    if (cpu<0 || cpu>5 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
+    if (cpu<0 || cpu>6 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
     calibrate=neurons;
     draft_counts={};

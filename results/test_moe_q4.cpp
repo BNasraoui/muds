@@ -12,7 +12,7 @@ int main() {
     std::mt19937 rng(1401);
     std::vector<unsigned char> weights(2048*432+1);
     alignas(32) unsigned char x[4][3*292];
-    float values[768],ref,got[7];
+    float values[768],ref,got[10];
     int checked=0;
     for (int trial=0;trial<12;trial++) {
         for (auto &v:weights) v=rng();
@@ -36,8 +36,10 @@ int main() {
             q4_row<2>(row,inputs,outputs,0);
             for (int t=0;t<4;t++) outputs[t]=got+3+t;
             q4_row<4>(row,inputs,outputs,0);
-            for (int t=0;t<7;t++) {
-                dot(768,&ref,0,row,0,x[t<3?int(t==2):t-3],0,1);
+            for (int t=0;t<3;t++) outputs[t]=got+7+t;
+            q4_row<3>(row,inputs,outputs,0);
+            for (int t=0;t<10;t++) {
+                dot(768,&ref,0,row,0,x[t<3?int(t==2):t>=7?t-7:t-3],0,1);
                 if (memcmp(&ref,got+t,4)) {
                     fprintf(stderr,"Q4 trial %d row %d output %d: %a expected %a\n",trial,r,t,got[t],ref);
                     return 1;

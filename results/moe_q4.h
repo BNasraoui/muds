@@ -6,7 +6,7 @@
 // per input so the final FP32 additions follow the AVX2 reference.
 template<int N>
 inline void q4_row(const void *row,const unsigned char *const *inputs,float *const *outputs,int r) {
-    static_assert(N==1 || N==2 || N==4);
+    static_assert(N>=1 && N<=4);
     using namespace micro_q3;
     auto *w=static_cast<const unsigned char *>(row);
     __m256 acc[N]{};

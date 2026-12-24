@@ -6,11 +6,11 @@ struct SplitCounts {
     int hot,total,checked,launches,uploads,predicted;
     int groups[9];
     int down_total,down_hot,down_predicted,down_uploads,down_launches,down_checked;
-    int paired,quads,singles,offset_jobs,zero_tiles[4];
+    int paired,triples,quads,singles,offset_jobs,zero_tiles[4];
     int pruned_rows;
     int workers,graphs;
     int early_hits,pair_changes,down_changes;
-    int q4[3];
+    int q4[3],q4_triples;
     int merged,merge_checked;
     int bridged,bridge_checked;
     int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;

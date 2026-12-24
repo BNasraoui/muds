@@ -106,7 +106,7 @@ int main(int argc,char **argv) try {
     const char *policy=std::getenv("MOE_DISPATCH");
     int dispatch=policy?number(policy,8):0;
     const char *q3=std::getenv("MOE_CPU_Q3");
-    int cpu=q3?number(q3,5):0;
+    int cpu=q3?number(q3,6):0;
     auto setting=[](const char *key,int fallback,int maximum) {
         const char *s=std::getenv(key);
         return s?number(s,maximum):fallback;
@@ -117,7 +117,7 @@ int main(int argc,char **argv) try {
     int tail_mode=setting("MOE_TAIL",0,2);
     int reuse_mode=setting("MOE_REUSE",0,3);
     int dense_mode=setting("MOE_DENSE",0,3);
-    int q4_mode=setting("MOE_CPU_Q4",0,4);
+    int q4_mode=setting("MOE_CPU_Q4",0,5);
     int merge_mode=setting("MOE_MERGE",0,2);
     int bridge_mode=setting("MOE_BRIDGE",0,2);
     int elastic=setting("MOE_ELASTIC",0,3);
@@ -515,9 +515,11 @@ int main(int argc,char **argv) try {
                 row["cpu_q3"]=cpu_mode;
                 row["cpu_q4"]=q4;
                 row["q4_prompt"]=prompt_counts.q4;
+                row["q4_triples"]=prompt_counts.q4_triples;
                 row["q4_decode"]=stats.q4[0];
                 row["paired"]=prompt_counts.paired;
                 row["quads"]=prompt_counts.quads;
+                row["triples"]=prompt_counts.triples;
                 row["offset_jobs"]=prompt_counts.offset_jobs;
                 row["singles"]=stats.singles;
                 for (int i=0;i<4;i++) row["zero_tiles"].push_back(prompt_counts.zero_tiles[i]+stats.zero_tiles[i]);

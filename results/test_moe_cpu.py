@@ -4,6 +4,16 @@ import moe_cpu
 
 
 class CPU(unittest.TestCase):
+    def test_triples_charge_both_gate_and_up_once(self):
+        row={"cpu_q3":6,"split_total":416*33,"split_hot":4100,"decode_total":416,
+             "decode_hot":100,"paired":2000,"quads":6200,"singles":316,"triples":900,
+             "offset_jobs":9100,"zero_tiles":[0]*4}
+        moe_cpu.coverage(row,6,False)
+        for bad in ({"triples":903,"offset_jobs":9103},{"offset_jobs":8200},
+                    {"triples":1200,"offset_jobs":9400},{"cpu_q3":5}):
+            with self.assertRaises(ValueError):
+                moe_cpu.coverage({**row,**bad},bad.get("cpu_q3",6),False)
+
     def test_offset_binary_only_applies_to_grouped_prompt_inputs(self):
         row={"cpu_q3":5,"split_total":416*33,"split_hot":4100,"decode_total":416,
              "decode_hot":100,"paired":2000,"quads":6200,"singles":316,

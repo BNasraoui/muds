@@ -5,6 +5,16 @@ import moe_tune as tune
 
 
 class Tuning(unittest.TestCase):
+    def test_three_way_down_groups_are_prompt_only(self):
+        p=replace(tune.BASE,cpu_q4=5)
+        row={"cpu_q4":5,"input":10,"ids":[4,9,151645],
+             "down_prompt":{"total":2080,"hot":440},"down_decode":{"total":416,"hot":90},
+             "q4_prompt":[101,400,800],"q4_triples":99,"q4_decode":290}
+        tune.q4_coverage(p,row)
+        for bad in ({"q4_triples":98},{"q4_triples":0},{"cpu_q4":4}):
+            with self.assertRaises(ValueError):
+                tune.q4_coverage(replace(p,cpu_q4=bad.get("cpu_q4",5)),{**row,**bad})
+
     def test_warp_policy_needs_staged_down_on_all_tail_layers(self):
         p=replace(tune.BASE,gate=2,tail=2,dense=1,cta=5)
         row={"ids":[1,2,3],"cta":5,"cta_launches":2*(167+22),"dense":1,

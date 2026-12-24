@@ -89,7 +89,7 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
         print(name,"mixed session",summary)
         counts=visible_tokens(rows,policies,len(items))
         for policy,passes in times.items():
-            mode=getattr(policy,field)
+            mode=(policy.cpu_q3,policy.cpu_q4) if field=="cpu_q3" and any(p.cpu_q4==5 for p in policies) else getattr(policy,field)
             print(field,mode,passes,counts[policy]*1e9/sum(passes),"visible tok/s",flush=True)
     return times,h
 
@@ -127,15 +127,21 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
             raise ValueError("Expected four-way CPU projection groups")
         field="cpu_q3"
         modes=(4,5)
-    policies=[replace(control,**{field:k}) for k in modes]
+    if field=="trio":
+        control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
+        policies=[replace(control,cpu_q3=q3,cpu_q4=q4) for q3,q4 in ((5,4),(6,4),(6,5),(5,5))]
+        field="cpu_q3"
+    else:
+        policies=[replace(control,**{field:k}) for k in modes]
     fresh=json.loads(CASES.with_name(f"moe_{cases}_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,device,measure,tokenizer)
     dev=moe.requests()
     targets=serving.read(moe_cuda.EVIDENCE/"moe-tune-v1/reference.jsonl")[1][:len(dev)]
-    run(folder,"verify",policies[1:] if profile else policies[-1:],dev,targets,device,measure,tokenizer,field)
+    verify=policies[2:3] if cases=="trio" else policies[1:] if profile else policies[-1:]
+    run(folder,"verify",verify,dev,targets,device,measure,tokenizer,field)
     screen,_=run(folder,"screen",policies+policies[::-1],dev,targets,device,measure,tokenizer,field)
     candidate=min(policies[1:],key=lambda p:sum(screen[p]))
-    print("frozen mode",getattr(candidate,field),flush=True)
+    print("frozen mode",(candidate.cpu_q3,candidate.cpu_q4) if cases=="trio" else getattr(candidate,field),flush=True)
     if profile:
         run(folder,"kernels",policies,dev,targets,device,measure,tokenizer,field)
     order=[control,candidate,candidate,control]

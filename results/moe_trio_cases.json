@@ -1,0 +1,8 @@
+[
+  {"task":"museum","prompt":"A museum sells 33 full-price tickets at $11 each and 16 reduced tickets at $6 each. It refunds two full-price tickets. Show the net amount collected and the calculation.","cap":112},
+  {"task":"ice","prompt":"Why can a lake freeze at the surface while fish survive below? Explain to a middle-school student in four sentences.","cap":157},
+  {"task":"pairs","prompt":"Write a Python function neighbor_sums(xs) that takes a list of integers and returns a new list of sums of adjacent pairs. For [4, 1, 6] it returns [5, 7]. Output the function only.","cap":128},
+  {"task":"spanish","prompt":"Translate to Spanish, with no extra explanation: We can take the footbridge across the river and meet our friends beside the old red lighthouse before the sun sets.","cap":106},
+  {"task":"agenda","prompt":"Return only JSON, an array of objects in chronological order with string keys time and event. At 14:30 we tour the studio. At 09:15 we visit the archive. At 12:00 we eat lunch. Use the event names studio, archive, and lunch and 24-hour HH:MM times.","cap":132},
+  {"task":"shelter","prompt":"Write a short message thanking neighbors who donated blankets to an animal shelter. Explain what the blankets will be used for and include one way people can still help. Aim for 65 words.","cap":144}
+]
