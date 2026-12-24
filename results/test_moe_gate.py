@@ -5,6 +5,21 @@ import moe_tune as tune
 
 
 class Gate(unittest.TestCase):
+    def test_staged_inputs_require_exact_dense_and_gate_coverage(self):
+        base=tune.replace(tune.BASE,gate=2,dense=1)
+        p=tune.replace(base,cta=2)
+        self.assertIn(p,tune.neighbors(base,8,4))
+        self.assertEqual(tune.environment(p,{})["MOE_CTA"],"2")
+        row={"ids":[11,12,151645],"cta":2,"cta_launches":236}
+        tune.cta_coverage(p,row)
+        for change in ({"cta":1},{"cta_launches":192},{"cta_launches":354}):
+            with self.assertRaises(ValueError):
+                tune.cta_coverage(p,{**row,**change})
+        for change in ({"dense":0},{"gate":1}):
+            with self.assertRaises(ValueError):
+                tune.cta_coverage(tune.replace(p,**change),row)
+        tune.cta_coverage(tune.replace(p,cta=1),dict(row,cta=1,cta_launches=192))
+
     def test_dense_coverage_excludes_two_q5_values_and_prefill(self):
         base=tune.replace(tune.BASE,gpu_greedy=True,gate=2,tail=2)
         row={"ids":[7,9,151645],"dense":3,"dense_launches":382,

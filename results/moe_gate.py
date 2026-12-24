@@ -76,7 +76,7 @@ def run(folder,name,policies,items,refs,device,measure,tokenizer,field="gate"):
         steps=sum(len(r["ids"])-1 for r in refs)
         moe_cuda.parse_trace(text,steps*3,True)
         print(field,"event ms/step",[ns/1e6 for ns in gate_times(text,steps,field)])
-    elif audit and field in ("reuse","cpu_q4","merge","bridge"):
+    elif audit and field in ("reuse","cpu_q4","merge","bridge","cta"):
         print(name,"projections",sum(r["gate_checked"]+r["tail_checked"]+r["split_checked"]+r.get("dense_checked",0)
               +r["down_prompt"]["checked"]+r["down_decode"]["checked"] for r in rows),
               "merged values",sum(r.get("merge_checked",0) for r in rows),
@@ -100,7 +100,7 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
         control=replace(control,tail=2)
     profile=field in ("gate","tail")
     modes=range(3 if profile else 4)
-    controls={"cpu_q4":"dense","merge":"q4","bridge":"merge"}
+    controls={"cpu_q4":"dense","merge":"q4","bridge":"merge","cta":"bridge"}
     if field in controls:
         prior=controls[field]
         saved=json.loads((moe_cuda.EVIDENCE/f"moe-{prior}-v1/tuned.json").read_bytes())

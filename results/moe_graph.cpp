@@ -110,6 +110,7 @@ ggml_status graph_submit(ggml_backend_t backend,ggml_cgraph *g,decltype(&ggml_ba
         s.work.launches=after.launches-before.launches;
         s.work.tail_launches=after.tail_launches-before.tail_launches;
         s.work.dense_launches=after.dense_launches-before.dense_launches;
+        s.work.cta_launches=after.cta_launches-before.cta_launches;
         check(cudaGraphInstantiate(&s.instance,graph,0));
         check(cudaGraphDestroy(graph));
         check(cudaGraphLaunch(s.instance,s.stream));

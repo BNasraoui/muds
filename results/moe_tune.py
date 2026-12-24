@@ -33,6 +33,7 @@ class Policy:
     cpu_q4:int=0
     merge:int=0
     bridge:int=0
+    cta:int=0
 
     def request(self,device):
         settings=asdict(self)
@@ -108,9 +109,11 @@ def neighbors(p,logical,physical):
     placement.extend(replace(p,cpu_q4=k) for k in (0,1,2,4))
     placement.extend(replace(p,merge=k) for k in range(3))
     placement.extend(replace(p,bridge=k) for k in range(p.merge+1))
+    placement.extend(replace(p,cta=k) for k in range(3))
     if p.down=="overlap" and p.gpu_greedy:
         placement.extend(replace(p,reuse=k) for k in range(4))
     return list(dict.fromkeys(q for q in teams+work+placement if q.bridge<=q.merge and
+                              (not q.cta or q.dense and (q.cta!=2 or q.gate==2)) and
                               (not q.reuse or q.down=="overlap" and q.gpu_greedy)))
 
 
@@ -162,6 +165,13 @@ def reuse_coverage(policy,row,elastic=0):
     uploads=row["uploads"] if policy.reuse&1 else 0
     if not 6*uploads<=early<=min(2*row["input"]*uploads,row["split_hot"]-row["decode_hot"]):
         raise ValueError("Incorrect prompt-local GPU work")
+
+
+def cta_coverage(policy,row):
+    mode=policy.cta
+    if (mode not in (0,1,2) or mode and not policy.dense or mode==2 and policy.gate!=2
+            or row.get("cta",0)!=mode or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118)[mode]):
+        raise ValueError("Unexpected shared-input Q3 projection work")
 
 
 def dense_coverage(policy,row,audit):
@@ -222,6 +232,8 @@ def validate(policy,device,ref,row,audit=False,elastic=0):
     expected.pop("cpu_q4")
     expected.pop("merge")
     expected.pop("bridge")
+    expected.pop("cta")
+    cta_coverage(policy,row)
     bridge_coverage(policy,row,audit)
     merge_coverage(policy,row,audit)
     q4_coverage(policy,row)
@@ -277,9 +289,13 @@ def search(rows,device,dev,refs,decision):
         groups.append(("merge",))
     if not rows or "bridge" in rows[0]:
         groups.append(("bridge",))
+    if not rows or "cta" in rows[0]:
+        groups.append(("cta",))
     for fields in groups:
         options=neighbors(current,len(device["order"]),device["physical"])
         forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
+        if fields==("cta",) and len(forward)==1:
+            continue
         order=forward+forward[::-1]
         for p in order:
             for item in items:
@@ -306,6 +322,7 @@ def environment(policy,device):
                 **({"MOE_CPU_Q4":str(policy.cpu_q4)} if policy.cpu_q4 else {}),
                 **({"MOE_MERGE":str(policy.merge)} if policy.merge else {}),
                 **({"MOE_BRIDGE":str(policy.bridge)} if policy.bridge else {}),
+                **({"MOE_CTA":str(policy.cta)} if policy.cta else {}),
                 **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
 
 
@@ -420,6 +437,7 @@ def launch(folder,prompt,cap):
             or type(p.cpu_q4) is not int or p.cpu_q4 not in (0,1,2,4)
             or type(p.merge) is not int or p.merge not in (0,1,2)
             or type(p.bridge) is not int or not 0<=p.bridge<=p.merge
+            or type(p.cta) is not int or p.cta not in (0,1,2) or p.cta and not p.dense or p.cta==2 and p.gate!=2
             or p.reuse and (not p.gpu_greedy or p.down!="overlap")
             or p.threads not in range(1,min(8,len(device["order"]))+1)
             or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
@@ -467,6 +485,7 @@ def main():
             saved[k].setdefault("cpu_q4",0)
             saved[k].setdefault("merge",0)
             saved[k].setdefault("bridge",0)
+            saved[k].setdefault("cta",0)
         if config!=saved:
             raise ValueError("Replayed policy differs from saved recommendation")
     print("recommended",config["policy"],"gain",config["gain"])

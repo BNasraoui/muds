@@ -121,6 +121,7 @@ int main(int argc,char **argv) try {
     int merge_mode=setting("MOE_MERGE",0,2);
     int bridge_mode=setting("MOE_BRIDGE",0,2);
     int elastic=setting("MOE_ELASTIC",0,2);
+    int cta_mode=setting("MOE_CTA",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -271,6 +272,9 @@ int main(int argc,char **argv) try {
         int gate=req.value("gate",gate_mode);
         int tail_kernel=req.value("tail",tail_mode);
         int dense=req.value("dense",dense_mode);
+        int cta=req.value("cta",cta_mode);
+        if (cta<0 || cta>2 || (cta && !dense) || (cta==2 && gate!=2))
+            throw std::invalid_argument("Staged inputs require dense and optionally one-warp gate");
         if (gate<0 || gate>2 || tail_kernel<0 || tail_kernel>2 || dense<0 || dense>3 ||
                 ((gate || tail_kernel || dense) && draft_depth))
             throw std::invalid_argument("Expected GPU expert modes 0..2, dense 0..3 without drafting");
@@ -338,7 +342,7 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
         split_finish_prompt();
         auto prompt_counts=split_counts();
-        gate_begin(gate,tail_kernel,dense,audit);
+        gate_begin(gate,tail_kernel,dense,audit,cta);
 #ifdef MICRO_GRAPH
         int graph=req.at("graph"),compare=req.value("compare",0);
         if (draft_depth || audit || !json || !greedy) throw std::invalid_argument("Expected graph diagnostic");
@@ -452,6 +456,8 @@ int main(int argc,char **argv) try {
             row["dense"]=dense;
             row["dense_launches"]=tail.dense_launches;
             row["dense_checked"]=tail.dense_checked;
+            row["cta"]=cta;
+            row["cta_launches"]=tail.cta_launches;
             row["merge"]=merge;
             row["merged"]=stats.merged+prompt_counts.merged;
             row["merge_checked"]=stats.merge_checked+prompt_counts.merge_checked;

@@ -82,6 +82,54 @@ __global__ void micro_gate(const Q3 *__restrict__ up,const Q3 *__restrict__ gate
     if (!lane) out[768*slot+row]=u*(g/(1.0f+expf(-g)));
 }
 
+// Stage the four DP4A words and FP32 scales for each lane once per
+// block. Every warp then computes one row with the original XOR tree.
+template<int rows,int unroll,bool stage,bool paired=true>
+__global__ void grouped_gate(const Q3 *__restrict__ up,const Q3 *__restrict__ gate,
+                             const Q8 *__restrict__ input,const int *__restrict__ ids,float *out) {
+    int lane=threadIdx.x%32,col=lane%16;
+    int row=blockIdx.x*rows+threadIdx.x/32,slot=blockIdx.y;
+    int base=(paired?ids[slot]*768+row:row)*8;
+    __shared__ int values[4][128];
+    __shared__ float scales[4][128];
+    if constexpr (stage) {
+        for (int j=threadIdx.x;j<128;j+=rows*32) {
+            #pragma unroll
+            for (int i=0;i<4;i++) {
+                auto &a=input[4*(j/8)+i];
+                values[i][j]=a.q[j%8];
+                scales[i][j]=__half2float(a.d);
+            }
+        }
+        __syncthreads();
+    }
+    float u=0,g=0;
+    #pragma unroll unroll
+    for (int j=0;j<4;j++) {
+        int b=2*j+lane/16;
+        int x[4];
+        float scale[4];
+        #pragma unroll
+        for (int i=0;i<4;i++) {
+            if constexpr (stage) {
+                x[i]=values[i][32*j+lane];
+                scale[i]=scales[i][32*j+lane];
+            } else {
+                auto &a=input[8*b+4*(col/8)+i];
+                x[i]=a.q[col%8];
+                scale[i]=__half2float(a.d);
+            }
+        }
+        u=__fadd_rn(u,product(up[base+b],col,x,scale));
+        if constexpr (paired) g=__fadd_rn(g,product(gate[base+b],col,x,scale));
+    }
+    for (int shift=16;shift;shift/=2) {
+        u+=__shfl_xor_sync(0xffffffff,u,shift);
+        if constexpr (paired) g+=__shfl_xor_sync(0xffffffff,g,shift);
+    }
+    if (!lane) out[768*slot+row]=paired?u*(g/(1.0f+expf(-g))):u;
+}
+
 // The three Q4_K blocks of a GPU down row contribute 16 partials
 // each. The backend's four-warp tree first combines blocks 0 and 2,
 // then block 1 at XOR distance 16. Reproduce that order without a CTA
@@ -206,7 +254,7 @@ template<class T> T arg(void *p) {
     return x;
 }
 GateCounts counts{};
-int mode=0,tail_mode=0,dense_mode=0;
+int mode=0,tail_mode=0,dense_mode=0,cta_mode=0;
 bool checking=false;
 // A failed diagnostic should not dump the resident model to disk.
 [[noreturn]] void fail() {
@@ -222,10 +270,12 @@ void require(bool ok,const char *message) {
 void check(cudaError_t status) { require(status==cudaSuccess,cudaGetErrorString(status)); }
 }
 
-void gate_begin(int setting,int tail,int dense,bool audit) {
+void gate_begin(int setting,int tail,int dense,bool audit,int cta) {
     require(setting>=0 && setting<=2,"invalid setting");
     require(tail>=0 && tail<=2,"invalid down setting");
     require(dense>=0 && dense<=3,"invalid dense setting");
+    require(cta>=0 && cta<=2 && (!cta || dense) && (cta!=2 || setting==2),"invalid CTA policy");
+    cta_mode=cta;
     mode=setting;
     tail_mode=tail;
     dense_mode=dense;
@@ -241,7 +291,8 @@ GateCounts gate_end(int steps) {
         std::fprintf(stderr,"Dense launch mismatch: %d for %d steps\n",counts.dense_launches,steps);
         fail();
     }
-    mode=tail_mode=dense_mode=0;
+    require(counts.cta_launches==(cta_mode==2?118:cta_mode?96:0)*steps,"incomplete staged projections");
+    mode=tail_mode=dense_mode=cta_mode=0;
     return counts;
 }
 
@@ -252,6 +303,7 @@ void graph_add(const GateCounts &delta) {
     counts.launches+=delta.launches;
     counts.tail_launches+=delta.tail_launches;
     counts.dense_launches+=delta.dense_launches;
+    counts.cta_launches+=delta.cta_launches;
 }
 #endif
 
@@ -320,7 +372,11 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
     if (dense) {
         auto bias=static_cast<const float *>(f.bias);
         auto blocks=grid.x/4;
-        if (kind==2) micro_dense<3,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
+        if (kind==2 && cta_mode) {
+            grouped_gate<8,2,true,false><<<grid.x/8,256,0,stream>>>(
+                static_cast<const Q3 *>(weights),nullptr,x,nullptr,dst);
+            counts.cta_launches++;
+        } else if (kind==2) micro_dense<3,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
         else if (kind==4) micro_dense<6,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
         else if (grid.x==2048) micro_dense<4,16><<<blocks,128,0,stream>>>(weights,x,bias,dst);
         else micro_dense<4,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
@@ -330,7 +386,10 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
         else micro_tail<16><<<dim3(256,8),128,0,stream>>>(w,x,ids,dst);
     } else {
         auto up=static_cast<const Q3 *>(weights);
-        if (mode==1) micro_gate<4><<<grid,128,0,stream>>>(up,f.gate,x,ids,dst);
+        if (cta_mode==2) {
+            grouped_gate<4,4,true><<<dim3(192,8),128,0,stream>>>(up,f.gate,x,ids,dst);
+            counts.cta_launches++;
+        } else if (mode==1) micro_gate<4><<<grid,128,0,stream>>>(up,f.gate,x,ids,dst);
         else micro_gate<1><<<grid,32,0,stream>>>(up,f.gate,x,ids,dst);
     }
     check(cudaGetLastError());

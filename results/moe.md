@@ -455,6 +455,24 @@ python3 results/moe_bridge.py measure out/my-bridge
 python3 results/moe_bridge.py check out/my-bridge
 ```
 
+### Shared Q3 projection inputs
+
+`MOE_CTA=1` (JSON `cta`) stages Q8_1 input words and their FP32
+scales in CUDA shared memory for eight query or key rows at a time.
+Mode 2 also shares the inputs of four fused gate/up rows. Each
+warp computes a single output in the same reduction order. Both
+require `MOE_DENSE` enabled; mode 2 also requires `MOE_GATE=2`.
+The audit compares against the original b8057 kernels. The optional
+standalone screen tests block shapes separately from generation.
+
+```sh
+out/local/gtx-toolkit/bin/nvcc -O3 -std=c++17 -arch=sm_61 -use_fast_math \
+  -Iout/llama.cpp/ggml/include results/test_moe_cta.cu --cudart shared -ldl -o out/test-moe-cta
+LD_LIBRARY_PATH=out/local/gtx-toolkit/lib64 out/test-moe-cta
+python3 results/moe_cta.py measure out/my-cta
+python3 results/moe_cta.py check out/my-cta
+```
+
 ### Pascal graph diagnostic
 
 The separate `graph` build measures CUDA graph capture and replay
