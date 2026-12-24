@@ -1,10 +1,22 @@
 #pragma once
 #include "moe_q3.h"
 
+inline __m128i q4_groups(const unsigned char *input) {
+    auto sums=micro_q3::load(input+260);
+    return _mm_hadd_epi16(_mm256_castsi256_si128(sums),_mm256_extracti128_si256(sums,1));
+}
+
+// Only for a private CPU input. Each sum spans 32 signed bytes and
+// therefore fits in 16 bits, even at the most negative Q8_K code.
+inline void q4_sums(unsigned char *input) {
+    for (int b=0;b<3;b++,input+=292)
+        _mm_storeu_si128(reinterpret_cast<__m128i *>(input+260),q4_groups(input));
+}
+
 // Share decoding of a Q4_K down-weight row across routed activations.
 // Keep eight independent dot and four minimum correction accumulators
 // per input so the final FP32 additions follow the AVX2 reference.
-template<int N>
+template<int N,bool prepared=false>
 inline void q4_row(const void *row,const unsigned char *const *inputs,float *const *outputs,int r) {
     static_assert(N>=1 && N<=4);
     using namespace micro_q3;
@@ -39,8 +51,7 @@ inline void q4_row(const void *row,const unsigned char *const *inputs,float *con
         float factor=_mm_cvtss_f32(factors),minimum=_mm_cvtss_f32(_mm_movehdup_ps(factors));
         for (int k=0;k<N;k++) {
             auto x=inputs[k]+block*292;
-            auto sums=load(x+260);
-            auto groups=_mm_hadd_epi16(_mm256_castsi256_si128(sums),_mm256_extracti128_si256(sums,1));
+            auto groups=prepared?_mm_loadu_si128(reinterpret_cast<const __m128i *>(x+260)):q4_groups(x);
             auto bias=_mm_cvtepi32_ps(_mm_madd_epi16(mins,groups));
             float d;
             memcpy(&d,x,4);

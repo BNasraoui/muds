@@ -50,3 +50,32 @@ versus 97,196 in the control. Tokenizer replay passed.
 ```sh
 python3 results/moe_map.py check evidence/moe-pages-v2/retest --stage retest
 ```
+
+## Independent confirmation: keep the control
+
+The repaired binary and plan stayed frozen for [six new requests](../../results/moe_remap_cases.json).
+Each arm generated 722 visible tokens in two passes. All 1,468 timed IDs,
+24 texts and EOS decisions matched [local answers](confirm/reference.jsonl).
+
+| Cold experts | Prompt s | Decode s | Forward s | Reverse s | Visible tok/s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 5.618 | 17.544 | 11.048 | 12.136 | 31.1421 |
+| 160 | 5.382 | 17.567 | 10.836 | 12.135 | 31.4313 |
+
+The 260 MiB of host-backed pages paid for seven more gate/up pairs per
+hybrid layer. CUDA handled 136,748 rather than 109,672 decode projections
+out of 300,352, yet total decode took 22 ms longer. External time fell
+23.184 → 22.971 s (0.92%), short of the 1% threshold; only 1.4 ms of
+that saving came from reverse order. Separate model load totals were
+72.175 and 76.595 s respectively. No promotion.
+
+The [audit](confirm/audit.jsonl) matched 1,268,852,352 projection outputs,
+65,708,032 sums, 39,236,704 pinned values and 379 greedy decisions,
+including the six boundary prompts. Independent tokenizer replay passed.
+`collapse` passed five sandbox checks including `None` and nested lists.
+The bus calculation returned 33 empty seats and the temperature object
+had the four correct numeric values in alphabetical order.
+
+```sh
+python3 results/moe_map.py check evidence/moe-pages-v2/confirm --stage confirm
+```
