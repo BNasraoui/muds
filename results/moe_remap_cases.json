@@ -1,0 +1,8 @@
+[
+  {"task":"bus","prompt":"Five buses each have 43 seats. The first three are full, the fourth has 31 riders, and the last has 22 riders. How many seats are empty? Give a short calculation.","cap":115},
+  {"task":"sky","prompt":"Why can the sky look orange at sunset even on a cloudless day? Use three sentences suitable for a curious ten-year-old.","cap":138},
+  {"task":"collapse","prompt":"Write only a Python function collapse(xs) that returns a list omitting consecutive duplicates. Example: [1,1,2,1,1] becomes [1,2,1]. Support empty inputs and lists containing None.","cap":145},
+  {"task":"portuguese","prompt":"Translate to Brazilian Portuguese without commentary: All visitors should leave their umbrellas by the main entrance and collect them before the library closes at five.","cap":110},
+  {"task":"temps","prompt":"Return only a JSON object mapping each city name to its numeric temperature in degrees Celsius. Sort the keys alphabetically. Lyon is at 8 degrees, Prague at -4 degrees, Oslo at -9 degrees, and Lisbon at 15 degrees.","cap":113},
+  {"task":"walk","prompt":"Write a friendly notice for a community garden announcing a guided walk on Sunday at noon. Ask guests to bring a water bottle and wear sturdy shoes. About 60 words.","cap":145}
+]

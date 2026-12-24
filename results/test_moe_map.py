@@ -4,6 +4,18 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_retest_requires_the_identical_frozen_plan_and_an_independent_audit(self):
+        plan={"pairs":[[3,5,7]],"cold":[[42,17]]}
+        hw={"runtime":{moe_map.PAGES:"measured"}}
+        moe_map.check_retest(hw,plan,plan,False)
+        for bad in [dict(plan,cold=[[42,18]]),dict(plan,pairs=[[5,3,7]])]:
+            with self.assertRaises(ValueError):
+                moe_map.check_retest(hw,bad,plan,False)
+        with self.assertRaises(ValueError):
+            moe_map.check_retest(hw,plan,plan,True)
+        with self.assertRaises(ValueError):
+            moe_map.check_retest({"runtime":{}},plan,plan,False)
+
     def test_a_failed_boundary_audit_can_only_replay_as_rejected(self):
         error="Micro GPU gate: unexpected routed page coverage\n"
         times={0:[110,110],160:[100,101]}

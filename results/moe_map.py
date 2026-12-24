@@ -89,9 +89,12 @@ def decision(candidate,times,failure):
     return tune.promote(candidate,times,set(),True,0)
 
 
-def transfer(folder,order,hw,policy,measure,tokenizer):
-    fresh=json.loads(Path(__file__).with_name("moe_pages_cases.json").read_bytes())
-    refs=moe_cuda.local_reference(folder,fresh,hw,measure,tokenizer)
+def transfer(folder,order,hw,policy,measure,tokenizer,stage=None):
+    cases="moe_remap_cases.json" if stage=="confirm" else "moe_pages_cases.json"
+    fresh=json.loads(Path(__file__).with_name(cases).read_bytes())
+    previous=stage=="retest"
+    refs=moe_cuda.local_reference(EVIDENCE/"moe-pages-v1" if previous else folder,
+                                  fresh,hw,measure and not previous,tokenizer)
     candidate=order[1]
     times={0:[],candidate:[]}
     groups={}
@@ -115,7 +118,33 @@ def transfer(folder,order,hw,policy,measure,tokenizer):
     visible=2*sum(len(x["ids"])-x["eog"] for x in refs)
     for k,passes in times.items():
         print("transfer",k,passes,visible*1e9/sum(passes),"visible tok/s")
-    print("selected cold count",decision(candidate,times,failure))
+    selected=decision(candidate,times,failure)
+    print("selected cold count",selected)
+    return selected
+
+
+def check_retest(hw,plan,frozen,failed):
+    if not hw["runtime"].get(PAGES) or plan!=frozen or failed:
+        raise ValueError("Expected frozen page placement and an intact audit")
+
+
+def retest(folder,stage,measure,tokenizer):
+    frozen=json.loads((EVIDENCE/"moe-pages-v1/plan160.json").read_bytes())
+    if measure:
+        hw=tune.hardware()
+        tune.compatible(hw,hw,tune.MIN_GPU_MIB)
+        hw["runtime"][PAGES]=tune.digest(PAGES)
+        if tune.digest(moe.model)!=tune.CHECKPOINT:
+            raise ValueError("Wrong checkpoint")
+        folder.mkdir(parents=True)
+        tune.write(folder/"device.json",hw)
+        tune.write(folder/"plan160.json",frozen)
+    else:
+        hw=json.loads((folder/"device.json").read_bytes())
+    check_retest(hw,json.loads((folder/"plan160.json").read_bytes()),frozen,
+                 (folder/"audit-failed.log.gz").exists())
+    base=tune.Policy(**json.loads((EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
+    return transfer(folder,[0,160,160,0],hw,base,measure,tokenizer,stage)
 
 
 def run(folder,measure,tokenizer,pages=False):
@@ -167,6 +196,11 @@ if __name__=="__main__":
     parser.add_argument("action",choices=("measure","check"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path)
-    parser.add_argument("--pages",action="store_true")
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--pages",action="store_true")
+    group.add_argument("--stage",choices=("retest","confirm"))
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.verify,args.pages)
+    if args.stage:
+        retest(args.folder,args.stage,args.action=="measure",args.verify)
+    else:
+        run(args.folder,args.action=="measure",args.verify,args.pages)
