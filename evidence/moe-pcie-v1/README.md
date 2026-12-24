@@ -1,4 +1,23 @@
-# GTX 1070 link under load
+# GTX 1070: full width after reseating
+
+After the owner reseated the card and restarted, both ends reported
+**Gen3 ×16 under load**. The new boot saw ×16 even at 2.5 GT/s during
+initial enumeration. BIOS is still 0702. The common-clock message
+still appeared, so it did not uniquely identify a reduced-width link.
+We cannot distinguish a change in contact from other effects of the
+shutdown and restart.
+
+| Measurement | [After software retrain](after.txt) | [After reseat](reseated-first.txt) | [Repeat](reseated.txt) |
+| --- | ---: | ---: | ---: |
+| Lanes under load | 4 | 16 | 16 |
+| 16 MiB upload GB/s | 3.057 | 12.909 | 12.901 |
+| 16 MiB download GB/s | 3.292 | 13.142 | 13.140 |
+| 2,236,416-byte upload µs | 733.370 | 175.456 | 174.767 |
+
+Both ×16 runs passed round-trip checks. A 4.22× increase in bulk
+upload throughput is a PCIe measurement, not an inference speedup.
+
+## Before reseating
 
 ASUS STRIX Z270H GAMING, BIOS 0702, i7-7700K. During 16 MiB pinned
 transfers both 0000:01:00.0 and the CPU port 0000:00:01.0 reported

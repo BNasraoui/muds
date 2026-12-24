@@ -111,8 +111,8 @@ Its ZIP instructions refer to the standalone handoff package.
   step, reverse-order loss on transfer.
 - [Hybrid cache planes](moe-planes-v1/): standalone CUDA timings and
   exact comparison with the hybrid Q3_K projection.
-- [PCIe under load](moe-pcie-v1/): measured pinned copies on the
-  Gen3 ×4 link and the [offset timeline](moe-offset-timeline-v1/).
+- [PCIe under load](moe-pcie-v1/): Gen3 ×4 → ×16 after reseating;
+  uploads rose from 3.06 to 12.91 GB/s.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

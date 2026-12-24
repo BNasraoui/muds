@@ -1,0 +1,14 @@
+H2D 8192 bytes, 512 copies: 1.563 us/copy, 5.242 GB/s
+D2H 8192 bytes, 512 copies: 1.184 us/copy, 6.917 GB/s
+H2D 2236416 bytes, 30 copies: 174.767 us/copy, 12.797 GB/s
+D2H 2236416 bytes, 30 copies: 171.567 us/copy, 13.035 GB/s
+0000:01:00.0: 8.0 GT/s PCIe x16 (max 8.0 GT/s PCIe x16)
+0000:00:01.0: 8.0 GT/s PCIe x16 (max 8.0 GT/s PCIe x16)
+H2D 16777216 bytes, 8 copies: 1300.435 us/copy, 12.901 GB/s
+0000:01:00.0: 8.0 GT/s PCIe x16 (max 8.0 GT/s PCIe x16)
+0000:00:01.0: 8.0 GT/s PCIe x16 (max 8.0 GT/s PCIe x16)
+D2H 16777216 bytes, 8 copies: 1276.805 us/copy, 13.140 GB/s
+
+All data copied correctly.
+Under load: using 16 of 16 supported PCIe lanes (full width).
+Upload to GPU: 12.90 GB/s. Download from GPU: 13.14 GB/s (16 MiB transfers).
