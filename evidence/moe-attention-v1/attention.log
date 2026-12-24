@@ -1,0 +1,78 @@
+live 1 kv 256 splits 4 warps 4
+mode 0 6.855 us
+mode 1 10.311 us
+mode 2 8.006 us
+mode 3 7.039 us
+mode 3 7.042 us
+mode 2 7.991 us
+mode 1 10.315 us
+mode 0 6.851 us
+live 37 kv 256 splits 4 warps 4
+mode 0 6.852 us
+mode 1 10.303 us
+mode 2 7.995 us
+mode 3 7.033 us
+mode 3 7.023 us
+mode 2 7.982 us
+mode 1 10.311 us
+mode 0 6.865 us
+live 64 kv 256 splits 4 warps 4
+mode 0 6.878 us
+mode 1 10.350 us
+mode 2 7.983 us
+mode 3 7.026 us
+mode 3 7.025 us
+mode 2 7.965 us
+mode 1 10.342 us
+mode 0 6.842 us
+live 99 kv 256 splits 4 warps 4
+mode 0 6.841 us
+mode 1 10.884 us
+mode 2 8.569 us
+mode 3 7.393 us
+mode 3 7.391 us
+mode 2 8.587 us
+mode 1 10.895 us
+mode 0 6.824 us
+live 127 kv 256 splits 4 warps 4
+mode 0 6.853 us
+mode 1 10.899 us
+mode 2 8.595 us
+mode 3 7.411 us
+mode 3 7.424 us
+mode 2 8.597 us
+mode 1 10.903 us
+mode 0 6.848 us
+live 128 kv 256 splits 4 warps 4
+mode 0 6.838 us
+mode 1 10.884 us
+mode 2 8.581 us
+mode 3 7.408 us
+mode 3 7.406 us
+mode 2 8.573 us
+mode 1 10.902 us
+mode 0 6.832 us
+live 193 kv 256 splits 4 warps 4
+mode 0 6.850 us
+mode 1 12.707 us
+mode 2 10.440 us
+mode 3 10.813 us
+mode 3 10.815 us
+mode 2 10.440 us
+mode 1 12.712 us
+mode 0 6.840 us
+live 256 kv 256 splits 4 warps 4
+mode 0 6.839 us
+mode 1 12.720 us
+mode 2 10.437 us
+mode 3 10.852 us
+mode 3 10.852 us
+mode 2 10.434 us
+mode 1 12.710 us
+mode 0 6.838 us
+live 257 kv 512 splits 7 warps 4
+live 510 kv 512 splits 7 warps 4
+live 763 kv 768 splits 7 warps 4
+live 1024 kv 1024 splits 15 warps 4
+live 2048 kv 2048 splits 15 warps 4
+399360 bitwise matched attention values

@@ -93,6 +93,8 @@ Its ZIP instructions refer to the standalone handoff package.
   placements increased external time in both orders.
 - [30B eight-row GPU expert sharing](moe-warp-v1/): 33.57 → 33.82
   visible tok/s, below the promotion threshold.
+- [30B grouped attention screen](moe-attention-v1/): exact partials,
+  slower than the stock Pascal tile.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
