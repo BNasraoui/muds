@@ -24,6 +24,9 @@ void split_merge(int mode,int bridge);
 int split_token();
 #ifdef MICRO_WIDTH
 void split_score(int *choices,int width);
+#ifdef MICRO_SLICE
+int split_slice(int mode,int width);
+#endif
 #endif
 void split_step();
 void split_decoded();

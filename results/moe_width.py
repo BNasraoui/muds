@@ -47,13 +47,26 @@ def first_changed(row):
     return tuple(next((l for l,v in enumerate(part) if v),None) for part in (counts[:48],counts[48:]))
 
 
-def run(folder,measure,kv=False):
+def check_slice(row,task,width,mode):
+    if ((row["task"],row["width"],row["slice"])!=(task,width,mode)
+            or row["sliced"]!=(0,3,5)[mode]*48*64):
+        raise ValueError("Unexpected projection slice coverage")
+
+
+def run(folder,measure,kv=False,sliced=False):
     items=json.loads(CASES.read_bytes())
-    requests=[dict(i,width=w,cap=1) for w in WIDTHS+WIDTHS[::-1] for i in items]
+    if sliced:
+        kv=True
+        plan=[(1,0)]+[(w,k) for w in WIDTHS[1:] for k in (1,2)]
+        requests=[dict(i,width=w,cap=1,slice=k) for w,k in plan for i in items]
+    else:
+        requests=[dict(i,width=w,cap=1) for w in WIDTHS+WIDTHS[::-1] for i in items]
     path=folder/"scores.jsonl"
     if measure:
         resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         server="out/moe-width-kv-server" if kv else "out/moe-width"
+        if sliced:
+            server="out/moe-width-slice-server"
         policy=tune.Policy(gpu_greedy=True,gate=2,tail=2,dense=1)
         if kv:
             if tune.digest(moe.model)!=tune.CHECKPOINT:
@@ -81,25 +94,31 @@ def run(folder,measure,kv=False):
                 or h["gpu_free_ready"]<64<<20 or h["split_slots"]!=14):
             raise ValueError("Unexpected layout or insufficient reserve")
         reference=serving.read(Path(__file__).resolve().parents[1]/"evidence/moe-width-v1/scores.jsonl")[1]
-        changed_states={w:[] for w in WIDTHS}
-    groups={w:[] for w in WIDTHS}
+    groups={}
+    changed_states={}
     for i,(req,r) in enumerate(zip(requests,rows,strict=True)):
         if r["width"]!=req["width"] or r["task"]!=req["task"]:
             raise ValueError("Unexpected schedule")
         ms,changed=compare(r,rows[i%len(items)])
+        key=(r["width"],req.get("slice",0))
+        if sliced:
+            check_slice(r,req["task"],*key)
+        elif "slice" in r:
+            raise ValueError("Unexpected projection intervention")
         if kv:
             ref=reference[i%len(items)]
             if ((r["cta"],r["cpu_q4"],r["merge"],r["bridge"])!=(4,4,2,1)
                     or r["width"]==1 and compare(r,ref)[1]):
                 raise ValueError("Unexpected scoring policy or changed width-one reference")
-            changed_states[r["width"]].append(first_changed(r))
-        groups[r["width"]].append((ms,changed,r["host_ns"]/64e6,r["tail_ns"]/64e6,r["rest_ns"]/64e6))
+            changed_states.setdefault(key,[]).append(first_changed(r))
+        groups.setdefault(key,[]).append((ms,changed,r["host_ns"]/64e6,r["tail_ns"]/64e6,r["rest_ns"]/64e6))
     print("Prompt scoring only: width, ms/input, changed choices, host, tail, remaining ms/input")
-    for w,b in groups.items():
+    for (w,k),b in groups.items():
         totals=list(map(sum,zip(*b,strict=True)))
-        print(w,round(totals[0]/len(b),3),totals[1],*[round(n/len(b),3) for n in totals[2:]])
+        print(f"{w} slice={k}" if sliced else w,round(totals[0]/len(b),3),totals[1],
+              *[round(n/len(b),3) for n in totals[2:]])
         if kv:
-            print("First changed K/V layers (zero-based):",changed_states[w])
+            print("First changed K/V layers (zero-based):",changed_states[w,k])
         if w==1 and totals[1]:
             raise ValueError("Single-position passes disagree")
 
@@ -109,5 +128,6 @@ if __name__=="__main__":
     parser.add_argument("action",choices=("measure","check"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--kv",action="store_true",help="compare post-scoring KV snapshots with width one")
+    parser.add_argument("--slice",action="store_true",help="isolate single-row CUDA projection arithmetic")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.kv)
+    run(args.folder,args.action=="measure",args.kv,args.slice)

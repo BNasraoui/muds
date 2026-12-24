@@ -4,6 +4,12 @@ import moe_width
 
 
 class Width(unittest.TestCase):
+    def test_partial_projection_coverage_is_not_an_intervention(self):
+        row={"width":16,"task":"note","slice":2,"sliced":48*64*5-1}
+        with self.assertRaisesRegex(ValueError,"coverage"):
+            moe_width.check_slice(row,"note",16,2)
+        moe_width.check_slice(dict(row,sliced=48*64*5),"note",16,2)
+
     def test_perfect_blocks_still_pay_for_last_partial_request(self):
         # A two-input round can cover both positions in the first request.
         # Its spare capacity at the second request cannot be shared.

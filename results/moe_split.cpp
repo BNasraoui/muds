@@ -2,6 +2,17 @@
 // split client. Uses the stock libraries without modifying them on disk.
 #include "moe_split.h"
 #include "moe_split_gpu.h"
+#ifdef MICRO_SLICE
+#include "moe_slice.h"
+static int slice_mode=0,slice_width=0,sliced=0;
+int split_slice(int mode,int width) {
+    int previous=sliced;
+    slice_mode=mode;
+    slice_width=width;
+    sliced=0;
+    return previous;
+}
+#endif
 #include "moe_q3.h"
 #include "moe_bias.h"
 #include "moe_q4.h"
@@ -879,6 +890,38 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
 #ifdef MICRO_GRAPH
         auto status=graph_submit(backend,g,original);
 #else
+#ifdef MICRO_SLICE
+        if (slice_mode && !strcmp(ggml_backend_name(backend),"CUDA0")) {
+            // Only change submission granularity. The original consumer
+            // reads the same complete destination on the producer stream.
+            int begin=0;
+            for (int i=0;i<g->n_nodes;i++) {
+                auto *op=g->nodes[i];
+                if (!slice_projection(*op,slice_mode)) continue;
+                if (begin<i) {
+                    auto prefix=ggml_graph_view(g,begin,i);
+                    auto rc=original(backend,&prefix);
+                    if (rc!=GGML_STATUS_SUCCESS) return rc;
+                }
+                for (int j=0;j<slice_width;j++) {
+                    ggml_tensor row=*op,input=*op->src[1],*only=&row;
+                    slice_column(row,input,j,slice_width);
+                    auto single=ggml_graph_view(g,i,i+1);
+                    single.nodes=&only;
+                    auto rc=original(backend,&single);
+                    if (rc!=GGML_STATUS_SUCCESS) return rc;
+                    sliced++;
+                }
+                begin=i+1;
+            }
+            if (begin) {
+                auto suffix=ggml_graph_view(g,begin,g->n_nodes);
+                auto rc=begin==g->n_nodes?GGML_STATUS_SUCCESS:original(backend,&suffix);
+                if (rc==GGML_STATUS_SUCCESS && bridging()) queue_inputs(backend,g);
+                return rc;
+            }
+        }
+#endif
         auto status=original(backend,g);
 #endif
         if (status==GGML_STATUS_SUCCESS && bridging()) queue_inputs(backend,g);
