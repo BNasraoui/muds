@@ -1,0 +1,8 @@
+[
+  {"task":"paint","prompt":"A decorator uses 1.5 litres of paint on each of four doors and another 2 litres for a window frame. She started with 12 litres. Give the amount left in one sentence.","cap":56},
+  {"task":"memo","prompt":"Rewrite this update in plain English for a community newsletter. Keep all dates and times, and avoid a headline: Owing to inclement weather, the picnic initially scheduled for Saturday 10 June at 13:30 has been deferred until Sunday 11 June at 12:00. In the event of further rain the gathering will instead take place in the village hall.","cap":100},
+  {"task":"counts","prompt":"Write a short Python function adjacent(xs) which returns a dictionary counting occurrences of each consecutive ordered pair in a list of integers. For instance [2,3,2,3] gives {(2,3):2, (3,2):1}. Output only the function.","cap":128},
+  {"task":"german","prompt":"Translate this message into German using the informal singular: I'm sorry I missed your call this morning. The battery in my phone died on the way to the market. I'll call you back after dinner.","cap":80},
+  {"task":"leaves","prompt":"Why do some trees shed their leaves in the autumn while pine trees stay green? Answer in three short sentences for a curious eight-year-old.","cap":92},
+  {"task":"tasks","prompt":"Read these notes from a planning meeting: Li will bring the projector on Tuesday. Pat will pick up the badges on Monday. Ari is responsible for the room reservation by Friday. Update: Pat and Li swapped responsibilities, without changing the deadlines. Output a JSON object with the final owner names as keys and the corresponding tasks and weekdays as strings. No commentary.","cap":96}
+]

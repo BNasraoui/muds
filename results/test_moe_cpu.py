@@ -1,0 +1,17 @@
+import unittest
+
+import moe_cpu
+
+
+class CPU(unittest.TestCase):
+    def test_unchanged_routes_and_exact_dispatch_coverage(self):
+        row={"cpu_q3":3,"split_total":416*33,"split_hot":4100,"decode_total":416,
+             "decode_hot":100,"paired":8200,"singles":316,"zero_tiles":[100,20,2,0]}
+        moe_cpu.coverage(row,3,True)
+        for bad in ({"paired":8201},{"paired":9400},{"singles":315},{"cpu_q3":0},
+                    {"zero_tiles":[100,20,4,1]},{"zero_tiles":[100,26,0,0]}):
+            with self.assertRaises(ValueError):
+                moe_cpu.coverage(dict(row,**bad),3,True)
+        with self.assertRaises(ValueError):
+            moe_cpu.coverage(row,3,False)
+        moe_cpu.coverage(dict(row,cpu_q3=0,paired=0,singles=0,zero_tiles=[0]*4),0,False)

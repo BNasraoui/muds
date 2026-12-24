@@ -42,13 +42,12 @@ def coverage(row,mode,audit):
             raise ValueError(f"Inconsistent {name} work")
 
 
-def trial(folder,name,policies,items,reference,measure,tokenizer=None):
-    audit=name in ("audit","confirm","overlap-audit")
-    server="overlap" if "overlap" in policies else "both"
-    path=folder/(name+".jsonl")
-    requests=[dict(item,down=mode) for mode in policies for item in items]
+def session(path,requests,server,audit,measure,tokenizer,cpu=0):
     if measure:
         env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN=server,MOE_SPLIT_DECODE="0")
+        env.pop("MOE_CPU_Q3",None)
+        if cpu:
+            env["MOE_CPU_Q3"]=str(cpu)
         env.pop("MOE_AUDIT",None)
         if audit:
             env["MOE_AUDIT"]="1"
@@ -60,12 +59,21 @@ def trial(folder,name,policies,items,reference,measure,tokenizer=None):
               "engine":"llama.cpp","experts":128,"active":8,"split_slots":14,
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":"NVIDIA GeForce GTX 1070"}
-    if any(h[k]!=v for k,v in expected.items()):
+    if h.get("cpu_q3",0)!=cpu or any(h[k]!=v for k,v in expected.items()):
         raise ValueError("Wrong down server configuration")
     summary=moe.summary(requests,h,rows)
     moe_dispatch.intervals(h["wall_ns"],rows)
     if tokenizer:
         moe.verify_tokens(tokenizer,requests,rows)
+    return h,rows,summary
+
+
+def trial(folder,name,policies,items,reference,measure,tokenizer=None):
+    audit=name in ("audit","confirm","overlap-audit")
+    server="overlap" if "overlap" in policies else "both"
+    path=folder/(name+".jsonl")
+    requests=[dict(item,down=mode) for mode in policies for item in items]
+    h,rows,summary=session(path,requests,server,audit,measure,tokenizer)
     totals={}
     for i,mode in enumerate(policies):
         block=rows[i*len(items):(i+1)*len(items)]

@@ -2,6 +2,7 @@
 // split client. Uses the stock libraries without modifying them on disk.
 #include "moe_split.h"
 #include "moe_split_gpu.h"
+#include "moe_q3.h"
 #include "dispatch.h"
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
@@ -38,6 +39,7 @@ std::unordered_map<const void *,int> down_layers;
 bool down_enabled=false,down_predict=false,overlap=false;
 bool reserve=false,predict=false,generating=false;
 int minimum=0;
+int cpu_q3=0;
 SplitGPU *gpu=nullptr;
 bool audit=false;
 bool decode=false;
@@ -136,6 +138,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
             counts.hot+=jobs;
             counts.launches++;
         }
+        if (cpu_q3&2) counts.singles+=16-jobs;
     }
     auto dot=ggml_get_type_traits_cpu(GGML_TYPE_Q3_K)->vec_dot;
     for (int p=0;p<2;p++) {
@@ -143,8 +146,12 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
         for (int j=0;j<8;j++) if (!(mask&(1u<<j))) {
             auto *matrix=static_cast<const char *>(w->data)+ids[j]*w->nb[2];
             auto *out=static_cast<float *>(dst[p]->data)+768*j;
-            for (int r=thread*768/threads;r<(thread+1)*768/threads;r++)
-                dot(2048,out+r,0,matrix+880*r,0,q,0,1);
+            int begin=thread*768/threads,end=(thread+1)*768/threads;
+            if (cpu_q3&2) {
+                for (int r=begin;r<end;r++) q3_row<1>(matrix+880*r,q,out+r);
+            } else {
+                for (int r=begin;r<end;r++) dot(2048,out+r,0,matrix+880*r,0,q,0,1);
+            }
         }
     }
     if (jobs) {
@@ -193,7 +200,17 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
         if (head[id]<0) continue;
         for (int base=thread*16;base<768;base+=threads*16) {
             const char *tile=w+id*weight->nb[2]+base*880;
-            for (int j=head[id];j>=0;j=next[j])
+            int j=head[id];
+            if (cpu_q3&1) {
+                while (j>=0 && next[j]>=0) {
+                    int k=next[j];
+                    if (!base) counts.paired+=2;
+                    for (int r=0;r<16;r++)
+                        q3_row<2>(tile+r*880,q[j/8],out+j*768+base+r,q[k/8],out+k*768+base+r);
+                    j=next[k];
+                }
+            }
+            for (;j>=0;j=next[j])
                 for (int r=0;r<16;r++)
                     dot(2048,out+j*768+base+r,0,tile+r*880,0,q[j/8],0,1);
         }
@@ -269,6 +286,23 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
     counts.down_total+=8*n;
 }
 
+// Count aligned groups of exact zeros in the already quantized down input.
+// Q8_K stores one float scale, 256 signed bytes, then 16 partial sums.
+void observe_zeros(const unsigned char *q) {
+    for (int b=0;b<3;b++) {
+        auto *values=q+b*292+4;
+        int nonzero=0;
+        for (int j=0;j<256;j+=32) {
+            int mask=_mm256_movemask_epi8(_mm256_cmpeq_epi8(micro_q3::load(values+j),_mm256_setzero_si256()));
+            counts.zero_tiles[0]+=__builtin_popcount(unsigned(mask));
+            for (int k=0;k<32;k+=4) counts.zero_tiles[1]+=((unsigned(mask)>>k)&15)==15;
+            counts.zero_tiles[2]+=mask==-1;
+            nonzero+=mask!=-1;
+        }
+        counts.zero_tiles[3]+=!nonzero;
+    }
+}
+
 // A separate single-thread graph node runs after the worker barrier in audit
 // mode. Recompute from the original inputs in router order, including misses.
 void verify(ggml_tensor *dst,int thread,int,void *) {
@@ -286,6 +320,7 @@ void verify(ggml_tensor *dst,int thread,int,void *) {
             auto *w=static_cast<const char *>(weight->data)+*reinterpret_cast<const int *>(index)*weight->nb[2];
             auto *out=static_cast<const char *>(dst->data)+t*dst->nb[2]+k*dst->nb[1];
             if (down) quant(reinterpret_cast<const float *>(x+k*input->nb[1]),q,768);
+            if (down && cpu_q3) observe_zeros(q);
             for (int r=0;r<dst->ne[0];r++) {
                 float ref;
                 dot(weight->ne[0],&ref,0,w+r*weight->nb[1],0,q,0,1);
@@ -388,7 +423,9 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     ggml_free(ctx);
 }
 
-void split_request(int threshold,bool preload,const std::string &down) {
+void split_request(int threshold,bool preload,const std::string &down,int cpu) {
+    if (cpu<0 || cpu>3 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
+    cpu_q3=cpu;
     if (threshold<0 || threshold>8 || (preload && (!threshold || !reserve)) || (threshold && decode))
         throw std::invalid_argument("Invalid adaptive dispatch settings");
     minimum=threshold;

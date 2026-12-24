@@ -66,6 +66,9 @@ int main(int argc,char **argv) try {
     bool split_decode=option && std::string(option)=="1";
     const char *policy=std::getenv("MOE_DISPATCH");
     int dispatch=policy?number(policy,8):0;
+    const char *q3=std::getenv("MOE_CPU_Q3");
+    int cpu=q3?number(q3,3):0;
+    if (cpu && !dispatch) throw std::invalid_argument("MOE_CPU_Q3 requires MOE_DISPATCH");
     const char *preload=std::getenv("MOE_PREFETCH");
     bool reserve=preload && std::string(preload)=="1";
     const char *mode_down=std::getenv("MOE_DOWN");
@@ -139,7 +142,7 @@ int main(int argc,char **argv) try {
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
                         {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
-                        {"dispatch",dispatch},{"prefetch",reserve},{"down",down},
+                        {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},
 #endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
@@ -176,7 +179,8 @@ int main(int argc,char **argv) try {
         int minimum=dispatch?req.value("minimum",dispatch):0;
         bool predict_weights=reserve && req.value("prefetch",true);
         auto down_mode=down=="off"?down:req.value("down",down);
-        split_request(minimum,predict_weights,down_mode);
+        int cpu_mode=cpu?req.value("cpu_q3",cpu):0;
+        split_request(minimum,predict_weights,down_mode,cpu_mode);
 #endif
         if (trace) for (auto &layer:routes) layer.clear();
         auto prefill=Clock::now();
@@ -221,6 +225,12 @@ int main(int argc,char **argv) try {
             row["groups"]=stats.groups;
             row["uploads"]=prompt_counts.uploads;
             row["predicted"]=stats.predicted;
+            if (cpu) {
+                row["cpu_q3"]=cpu_mode;
+                row["paired"]=prompt_counts.paired;
+                row["singles"]=stats.singles;
+                for (int i=0;i<4;i++) row["zero_tiles"].push_back(prompt_counts.zero_tiles[i]+stats.zero_tiles[i]);
+            }
             if (down!="off") {
                 row["down"]=down_mode;
                 row["down_uploads"]=prompt_counts.down_uploads;

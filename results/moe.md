@@ -173,6 +173,28 @@ The independent overlap trial compares `off`, `both`, and `overlap` on
 [another six prompts](moe_overlap_cases.json).
 See [results and validation](../evidence/moe-down-v1/).
 
+### CPU gate/up kernels
+
+With `MOE_DISPATCH` enabled, set `MOE_CPU_Q3=1` to share weight
+unpacking across two prompt tokens sent to the same CPU expert,
+`2` to use Micro's single-input AVX2 kernel in decode, or `3` to
+enable both. Omit the variable for the original CPU dots. The
+packed layout stays Q3_K with Q8_K activations. Unpaired prompt
+tokens fall back to the original dot product. The split build
+targets this x86 host's AVX2, F16C and FMA instructions.
+
+```sh
+python3 results/moe_cpu.py measure out/cpu-new audit
+python3 results/moe_cpu.py measure out/cpu-new screen
+python3 results/moe_cpu.py measure out/cpu-new transfer
+python3 results/moe_cpu.py measure out/cpu-new confirm
+```
+
+The screen and transfer both use `MOE_DOWN=overlap`. Each mode
+preserves the GPU schedule. In audit mode the client also counts
+aligned groups of zeros in quantized inputs to the down projection.
+See [measurements and replay](../evidence/moe-cpu-v1/).
+
 ## Reproduce
 
 The [six prompts](moe_cases.json) cover arithmetic, translation, ordering,
