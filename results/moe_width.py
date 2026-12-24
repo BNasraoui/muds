@@ -15,6 +15,18 @@ WIDTHS=(1,2,4,8,16,32,64)
 CASES=Path(__file__).with_name("moe_width_cases.json")
 
 
+def ideal_cost(lengths,ms_per_input):
+    """Perfect proposals, free drafting, no sharing across requests.
+
+    Allow a final block to overshoot EOS, charging every scored input.
+    This is a cost model, not generated throughput or a runtime schedule.
+    """
+    best=[0]
+    for remaining in range(1,max(lengths,default=0)+1):
+        best.append(min(w*ms+best[max(0,remaining-w)] for w,ms in ms_per_input.items()))
+    return sum(best[n] for n in lengths)
+
+
 def compare(row,ref):
     width=row["width"]
     span=sum(row[k] for k in ("host_ns","tail_ns","rest_ns"))

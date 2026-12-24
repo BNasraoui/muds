@@ -4,6 +4,14 @@ import moe_width
 
 
 class Width(unittest.TestCase):
+    def test_perfect_blocks_still_pay_for_last_partial_request(self):
+        # A two-input round can cover both positions in the first request.
+        # Its spare capacity at the second request cannot be shared.
+        costs={1:18,2:10,4:8}
+        self.assertEqual(moe_width.ideal_cost([2,1,0],costs),38)
+        self.assertEqual(moe_width.ideal_cost([3],costs),32)
+        self.assertEqual(moe_width.ideal_cost([4],costs),32)
+
     def test_state_drift_even_when_greedy_ids_match(self):
         row={"width":2,"kv_changed":[0]*96}
         row["kv_changed"][49]=63
