@@ -4,6 +4,13 @@ import moe_joined
 
 
 class Joined(unittest.TestCase):
+    def test_prompt_tradeoff_charges_the_transfer_for_each_added_expert(self):
+        # 12 fixed, 13 and 14 have three or more hits, 15 has only two.
+        groups=[[0,13,14,15],[0,13,14,15],[0,13,14,16],[0,13,16,17]]
+        profile=list(range(128))
+        self.assertEqual(moe_joined.prompt_cost(groups,profile,1),(8,4,1))
+        self.assertEqual(moe_joined.prompt_cost(groups,profile,5),(5,3,2))
+
     def test_transfer_uses_exact_servers_and_audit_includes_boundaries(self):
         servers={name:str(i) for i,name in enumerate(moe_joined.SERVERS)}
         with self.assertRaisesRegex(ValueError,"server"):

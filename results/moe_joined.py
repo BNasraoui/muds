@@ -4,6 +4,7 @@ import gzip
 import json
 import re
 import resource
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -18,6 +19,33 @@ import serving
 
 EVIDENCE=moe_cuda.EVIDENCE
 SERVERS=("out/moe-narrow-server","out/moe-joined-server")
+
+
+def prompt_cost(groups,profile,limit):
+    counts=Counter(i for group in groups for i in group)
+    cold=counts.keys()-set(profile[:12])
+    admitted=sorted((i for i in cold if counts[i]>=3),key=lambda i:(-counts[i],i))[:limit]
+    cold.difference_update(admitted)
+    return sum(counts[i] for i in cold),len(cold),len(admitted)
+
+
+def prompt_screen():
+    with gzip.open(EVIDENCE/"moe-partition-v1/all.routes.jsonl.gz") as f:
+        _,*rows=map(json.loads,f)
+    fixed=moe_split.frozen_profile()
+    print("Admit up to, CPU expert jobs, distinct CPU MB, uploaded MB, link ms per prompt")
+    for limit in (0,3,6,9,13):
+        jobs=reads=uploads=0
+        for row in rows:
+            if not 8<=row["input"]<=128:
+                raise ValueError("Expected one intercepted prompt chunk")
+            for l,profile in enumerate(fixed):
+                work,unique,placed=prompt_cost(row["routes"][l][:row["input"]],profile,limit)
+                size=moe_partition.EXPERT+(2048*96 if l<3 else 0)
+                jobs+=work
+                reads+=size*unique
+                uploads+=(size+2*768*16)*placed
+        print(limit,*(round(v/len(rows),2) for v in (jobs,reads/1e6,uploads/1e6,uploads/12.909e6)))
 
 
 def layout(h,text):
