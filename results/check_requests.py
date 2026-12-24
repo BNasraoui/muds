@@ -249,14 +249,19 @@ def chart(fresh,prefix):
     return "\n".join([*svg,"</g></svg>"])
 
 
-if __name__=="__main__":
-    folder = Path(sys.argv[1])
+def reference_run(folder):
     raw = (folder/f"{stem}-humaneval.jsonl").read_bytes()
     reference = hashlib.sha256(raw).hexdigest()
     require(reference=="b7813579ddbfd06c041cf721444996865312d24ec3f202dc592e197d3b0c9a5c","reference")
     hardware,*baseline = [json.loads(line) for line in raw.splitlines()]
     original = json.loads((folder/f"{stem}-humaneval.json").read_bytes())
     require(original["raw_sha256"]==reference and original["hardware"]==hardware,"original setup")
+    return original,baseline
+
+
+if __name__=="__main__":
+    folder = Path(sys.argv[1])
+    original,baseline = reference_run(folder)
     args = [p for p in sys.argv[2:] if p not in ("--flash","--compact","--distilled","--onpolicy")]
     tasks = quality.dataset(Path(args[0])) if args else None
     draft = draft_file(sys.argv[2:])

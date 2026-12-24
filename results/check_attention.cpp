@@ -23,16 +23,25 @@ int main(int argc,char **argv) try {
     cuda_check(cuEventCreate(&start,0));
     cuda_check(cuEventCreate(&stop,0));
     for (auto [past,n,first] : {std::tuple{0,64,0},{192,64,0},{251,13,2},{192,8,0},
-                                {127,2,0},{380,1,0},{960,64,0},{960,64,63}}) {
+                                {127,2,0},{380,1,0},{960,64,0},{960,64,63}
+#ifdef MICRO_LONG
+                                ,{511,16,0},{769,11,3},{1019,13,0},{1483,64,0},
+                                {1913,16,0},{1984,64,0},{1984,64,59},{2047,1,0}
+#endif
+                                }) {
         cuda_check(cuMemcpyHtoD(g.state,&past,4));
         g.first=first;
         g.count=n;
         micro_attend(handle,0);
         cuda_check(cuMemcpyDtoH(expected.data(),g.quant,bytes));
         std::cout<<g.shape.hidden<<" "<<past<<'+'<<n<<'-'<<first;
+#ifdef MICRO_LONG
+        for (int tile : {0,2,42,44}) {
+#else
         for (int tile : {0,1,2,4,12,14,22,24,32,34}) {
+#endif
             CUfunction fn=nullptr;
-            if (tile>=10 && past+n>512) continue;
+            if (tile>=10 && tile<40 && past+n>512) continue;
             int group=tile%10;
             if (tile) cuda_check(cuModuleGetFunction(&fn,mod,("block_"+std::to_string(tile)).c_str()));
             auto call=[&] {

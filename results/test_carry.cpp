@@ -1,4 +1,5 @@
 #include <cassert>
+#include <bit>
 #include <cuda.h>
 #include <random>
 #include <vector>
@@ -47,10 +48,13 @@ int main() {
     check(cuCtxSetCurrent(ctx));
     CUmodule module;
     check(cuModuleLoad(&module,"out/carry.cubin"));
-    CUfunction collect,compact,map;
+    CUfunction collect,compact,map,extras;
     check(cuModuleGetFunction(&collect,module,"collect"));
     check(cuModuleGetFunction(&compact,module,"compact_ids"));
     check(cuModuleGetFunction(&map,module,"map_choices"));
+    CUmodule fan;
+    check(cuModuleLoad(&fan,"out/fan.cubin"));
+    check(cuModuleGetFunction(&extras,fan,"extra_choices"));
     constexpr int vocab=151936,blocks=(vocab+255)/256;
     CUdeviceptr mask,rows,index,count;
     check(cuMemAlloc(&mask,vocab/8));
@@ -58,6 +62,34 @@ int main() {
     check(cuMemAlloc(&index,vocab*4));
     check(cuMemAlloc(&count,4));
     std::mt19937 rng(1070);
+    // The top four can all belong to one thread. Also test ties, ragged
+    // strides and the duplicate padding at the end of the draft shortlist.
+    for (int n:{1,2,3,4}) {
+        int width=1040;
+        std::vector<float> logits(n*width,-2);
+        std::vector<int> state(65,-1),v(width);
+        for (int i=0;i<width;i++) v[i]=3*std::min(i,1024);
+        for (int i=0;i<n;i++) {
+            auto p=logits.begin()+i*width;
+            state[i]=i;
+            state[32+i]=i+256;
+            p[i]=10;
+            p[i+256]=9;
+            p[i+512]=p[i+768]=8;
+            std::fill(p+1024,p+width,8.5f);
+        }
+        check(cuMemcpyHtoD(rows,logits.data(),logits.size()*4));
+        check(cuMemcpyHtoD(index,v.data(),width*4));
+        check(cuMemcpyHtoD(mask,state.data(),state.size()*4));
+        void *args[]={&rows,&mask,&index,&width};
+        check(cuLaunchKernel(extras,n,1,1,256,1,1,0,nullptr,args,nullptr));
+        check(cuMemcpyDtoH(state.data(),mask,state.size()*4));
+        for (int i=0;i<n;i++) {
+            assert(state[48+i]==3*1024 && state[52+i]==3*(i+512));
+            assert(state[56+i]==std::bit_cast<int>(1.5f) && state[60+i]==std::bit_cast<int>(2.f));
+        }
+        assert(state[64]==-1);
+    }
     for (int run=0;run<2;run++) {
         std::vector<unsigned> bits(vocab/32);
         ids.clear();

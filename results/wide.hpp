@@ -26,6 +26,8 @@ static struct Wide {
     int panels=0;
     CUmodule occupy_module{},fork_module{};
     CUfunction prefill_panel{},short_fork{};
+    CUmodule long_module{};
+    CUfunction long_tile{},long_fork{};
     bool fuse=false;
     CUmodule fused_module{};
     CUfunction panel_rms{},panel_gate{};
@@ -76,6 +78,8 @@ static struct Wide {
         if (auto p=std::getenv("TREE")) tree=std::clamp(std::stoi(p),0,16);
         if (auto p=std::getenv("PATHS")) paths=std::stoi(p);
         if (paths && (paths<1 || paths>3 || !tree)) throw std::runtime_error("Use PATHS=1..3 with TREE");
+        if (std::getenv("LONG_TILE") && (context_len!=2048 || !simt))
+            throw std::runtime_error("LONG_TILE requires the 2K SIMT server");
     }
     void init_draft(Micro &g) {
         cuda_check(cuModuleLoad(&draft_mod,"out/draft.cubin"));
@@ -211,6 +215,11 @@ static struct Wide {
             cuda_check(cuModuleLoad(&short_mod,CACHE_MODULE("short4096")));
             cuda_check(cuModuleGetFunction(&early,short_mod,"block_32"));
             cuda_check(cuModuleGetFunction(&late,short_mod,"block_24"));
+            if (std::getenv("LONG_TILE")) {
+                cuda_check(cuModuleLoad(&long_module,CACHE_MODULE("grouped")));
+                cuda_check(cuModuleGetFunction(&long_tile,long_module,"block_44"));
+                cuda_check(cuModuleGetFunction(&long_fork,long_module,"long_fork"));
+            }
             cuda_check(cuModuleGetFunction(&scatter,butterfly_mod,"scatter_16"));
             for (int j : {0,1}) for (int k : {0,1}) {
                 auto name="butter_16_4_"+std::to_string(j?384:128)+"_3_"+std::to_string(2*k);
@@ -317,9 +326,10 @@ extern "C" void __wrap_micro_attend(uint64_t handle,uint32_t layer) {
             return g.launch(wide.sibling_attention,32,groups,256,g.state,g.scratch,g.keys+layer*g.layer_bytes,
                             g.values+layer*g.layer_bytes,g.quant,n,wide.primary,wide.fork_at,wide.siblings);
         }
-        if (wide.short_fork && g.length+g.count<=512) {
+        auto tile=g.length+g.count<=512?wide.short_fork:wide.long_fork;
+        if (tile) {
             int groups=(wide.primary+3)/4+(n-wide.primary+3)/4;
-            return g.launch(wide.short_fork,32,groups,256,g.state,g.scratch,g.keys+layer*g.layer_bytes,
+            return g.launch(tile,32,groups,256,g.state,g.scratch,g.keys+layer*g.layer_bytes,
                             g.values+layer*g.layer_bytes,g.quant,n,wide.primary,wide.fork_at);
         }
         int blocks=(wide.primary+1)/2+(n-wide.primary+1)/2;
@@ -329,9 +339,10 @@ extern "C" void __wrap_micro_attend(uint64_t handle,uint32_t layer) {
     bool pair=n>=4;
     auto fn=wide.attn[g.adaptive][pair];
     if (!fn) return __real_micro_attend(handle,layer);
-    if (wide.simt && !g.adaptive && n>=4 && g.length+g.count<=512) {
+    if (wide.simt && !g.adaptive && n>=4 && (g.length+g.count<=512 || wide.long_tile)) {
         int t=g.length+g.count<=96?2:4;
-        return g.launch(t==2?wide.early:wide.late,32,(n+t-1)/t,256,g.state,g.scratch,
+        auto tile=g.length+g.count>512?wide.long_tile:t==2?wide.early:wide.late;
+        return g.launch(tile,32,(n+t-1)/t,256,g.state,g.scratch,
                         g.keys+layer*g.layer_bytes,g.values+layer*g.layer_bytes,g.quant,g.first,g.count);
     }
     g.launch(fn,g.shape.heads,pair?(n+1)/2:n,256,g.state,g.scratch,g.keys+layer*g.layer_bytes,

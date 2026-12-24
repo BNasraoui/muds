@@ -7,6 +7,7 @@ from pathlib import Path
 from time import perf_counter_ns
 
 import accelerate
+import check_requests
 import quality
 import request_bench
 
@@ -25,6 +26,11 @@ def requests():
             prompt = ledger+"\n"+prompt
         items.append({"task":f"{group}/{i}","prompt":prompt,"cap":128})
     return items
+
+
+def general_requests():
+    prompts = json.loads(Path(__file__).with_name("general_cases.json").read_bytes())
+    return [{"task":f"general/{i}","prompt":text,"cap":128} for i,text in enumerate(prompts)]
 
 
 def compare(items,refs,rows):
@@ -58,8 +64,22 @@ def pool(runs):
     return wall,pairs
 
 
-def reference(folder):
-    items = requests()
+def summary(runs):
+    """Rates over all repetitions, counts and phase times per repetition."""
+    wall,_ = pool(runs)
+    cold = sum(h["cold_ns"] for h,_ in runs)
+    rows = [r for _,batch in runs for r in batch]
+    if any(not 0<=r["draft_ns"]<=r["decode_ns"] for r in rows):
+        raise ValueError("Invalid draft interval")
+    visible = sum(len(r["ids"])-r["eog"] for r in rows)
+    phases = {k:sum(r[k] for r in rows)/len(runs)
+              for k in ("prefill_ns","draft_ns","decode_ns","passes")}
+    return dict(phases,visible=visible/len(runs),wall_ns=wall/len(runs),
+                verify_ns=phases["decode_ns"]-phases["draft_ns"],
+                visible_tps=visible*1e9/wall,cold_tps=visible*1e9/cold)
+
+
+def reference(folder,items):
     folder.mkdir(parents=True)
     (folder/"requests.json").write_text(json.dumps(items,indent=2,ensure_ascii=False)+"\n")
     data = "".join(json.dumps(dict(req,reverse=bool(i%2)))+"\n" for i,req in enumerate(items))
@@ -73,7 +93,7 @@ def read(path):
     return header,rows
 
 
-def measure(folder,name):
+def measure(path,name,items,experiment=False):
     adaptive = name.startswith("adaptive")
     mode = "prefix" if name.endswith("prefix") else "fresh"
     env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LD_LIBRARY_PATH","CUDA_VISIBLE_DEVICES")}
@@ -81,10 +101,12 @@ def measure(folder,name):
     env.update(pair.split("=") for pair in settings.split())
     if adaptive:
         env["ADAPT_VERIFY"]="1"
-    cmd = ["out/flash_server_long",accelerate.model,"out/dflash-b16.q4",mode]
-    items = requests()
+    if name.startswith("candidate"):
+        env.update(FAN="1",LONG_TILE="1")
+    server = "general_server_long" if experiment else "flash_server_long"
+    cmd = [f"out/{server}",accelerate.model,"out/dflash-b16.q4",mode]
     rows = []
-    with (folder/f"{name}.jsonl").open("x") as log:
+    with path.open("x") as log:
         start = perf_counter_ns()
         with subprocess.Popen(cmd,env=env,stdin=subprocess.PIPE,stdout=subprocess.PIPE,
                               text=True,bufsize=1) as proc:
@@ -106,25 +128,33 @@ def measure(folder,name):
             print(json.dumps(record),file=log)
 
 
-def check(folder,name):
-    if json.loads((folder/"requests.json").read_bytes())!=requests():
+def check_settings(name,header,rows):
+    cfg = accelerate.configuration(rows)
+    expected = json.loads((root/"evidence/siblings-v1/speedup.json").read_bytes())["fresh"]["configuration"]
+    expected = dict(expected,context_limit=2048,adaptive_verify=name.startswith("adaptive"))
+    if name.startswith("candidate"):
+        expected.update(fan=True,long_tile=True)
+    if dict(cfg,draft=Path(header["draft"]).name)!=expected or header["target"]!=str(accelerate.model):
+        raise ValueError("Wrong candidate configuration")
+
+
+def check(folder,name,items):
+    if json.loads((folder/"requests.json").read_bytes())!=items:
         raise ValueError("Changed workload")
     original,refs = read(folder/"reference.jsonl")
     header,rows = read(folder/f"{name}.jsonl")
     if any(header[k]!=original[k] for k in ("device","memory_khz","bus_bits","target")):
         raise ValueError("Different device or target")
-    compare(requests(),refs,rows)
-    cfg = accelerate.configuration(rows)
-    expected = json.loads((root/"evidence/siblings-v1/speedup.json").read_bytes())["fresh"]["configuration"]
-    expected = dict(expected,context_limit=2048,adaptive_verify=name.startswith("adaptive"))
-    if dict(cfg,draft=Path(header["draft"]).name)!=expected or header["target"]!=str(accelerate.model):
-        raise ValueError("Wrong candidate configuration")
+    compare(items,refs,rows)
+    check_settings(name,header,rows)
     mode = "prefix" if name.endswith("prefix") else "fresh"
     reuse = expected_prefix if mode=="prefix" else [0]*len(rows)
     if header["mode"]!=mode or any([r[k] for r in rows]!=reuse for k in ("reused","draft_reused")):
         raise ValueError("Wrong prefix behavior")
     for row in rows:
         request_bench.validate(row,mode)
+        check_requests.opening_size(row)
+        check_requests.draft_head_macs(row)
     pool([(header,rows)])
     print(name,round(rate(rows,header["wall_ns"]),3),"visible tok/s",
           round(rate(rows,header["cold_ns"]),3),"incl. startup",sum(len(r["ids"]) for r in rows),
@@ -133,19 +163,51 @@ def check(folder,name):
     return header,rows
 
 
+def human_control(folder,generate):
+    original,baseline = check_requests.reference_run(root/"evidence/baseline")
+    if generate:
+        tasks = quality.dataset(quality.out/"HumanEval.jsonl.gz")
+        items = [request_bench.request(t) for t in tasks]
+    runs = {}
+    for name in ("candidate","fixed"):
+        path = folder/name/f"{check_requests.stem}-requests-fresh.jsonl"
+        if generate:
+            path.parent.mkdir(parents=True)
+            measure(path,name,items,True)
+            request_bench.score(tasks,accelerate.model,"fresh",path)
+        header,rows = read(path)
+        check_settings(name,header,rows)
+        check_requests.check(path.parent,"fresh",original,baseline,None,"dflash-b16.q4")
+        runs[name] = [(header,rows)]
+        print(name,summary(runs[name]))
+    print("Candidate vs fixed, fresh:",accelerate.speedup(*pool(runs["fixed"]),*pool(runs["candidate"])))
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action",choices=("reference","measure","check"))
     parser.add_argument("folder",type=Path)
+    parser.add_argument("--trial",choices=("general","mixed","humaneval"),help="Fresh runs of the 2K general server")
     args = parser.parse_args()
-    if args.action=="reference":
-        reference(args.folder)
+    items = general_requests() if args.trial=="general" else requests()
+    if args.trial=="humaneval":
+        if args.action=="reference":
+            parser.error("HumanEval uses the pinned evidence/baseline reference")
+        human_control(args.folder,args.action=="measure")
+    elif args.action=="reference":
+        reference(args.folder,items)
     else:
         runs = {}
-        for tag in ("fixed-1","adaptive-1","adaptive-2","fixed-2","adaptive-prefix"):
+        other = "candidate" if args.trial else "adaptive"
+        tags = ["fixed-1",f"{other}-1",f"{other}-2","fixed-2"]
+        if not args.trial:
+            tags.append("adaptive-prefix")
+        for tag in tags:
             if args.action=="measure":
-                measure(args.folder,tag)
-            runs[tag] = check(args.folder,tag)
-        fixed = pool([runs["fixed-1"],runs["fixed-2"]])
-        adaptive = pool([runs["adaptive-1"],runs["adaptive-2"]])
-        print("Adaptive vs fixed, fresh:",accelerate.speedup(*fixed,*adaptive))
+                measure(args.folder/f"{tag}.jsonl",tag,items,bool(args.trial))
+            runs[tag] = check(args.folder,tag,items)
+        fixed = [runs["fixed-1"],runs["fixed-2"]]
+        candidate = [runs[f"{other}-1"],runs[f"{other}-2"]]
+        print("Fixed:",summary(fixed))
+        print(other.title(),summary(candidate))
+        print(f"{other.title()} vs fixed, fresh:",accelerate.speedup(*pool(fixed),*pool(candidate)))

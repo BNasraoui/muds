@@ -109,12 +109,11 @@ BLOCK(4)
 // Stage the eight warp maxima for all queries together. The second pass
 // through shared memory reduces the softmax denominators in the original
 // 256-thread order. Each V partial still visits every eighth token.
-template<int T,int Mode,bool Fork=false,bool Multi=false>
+template<int T,int Mode,bool Fork=false,bool Multi=false,int Capacity=512>
 __device__ __forceinline__ void short_attention(const int *state,const float *qkv,
         const float *keys,const float *values,Quant *out,int first,int end,int primary=0,int split=0,
         int siblings=0) {
-    __shared__ float score[T][512],scratch[T][8];
-    __shared__ float partial[T][8][128];
+    __shared__ float score[T][Capacity],scratch[T][8];
     int tid=threadIdx.x,warp=tid/32,lane=tid%32,h=blockIdx.x;
     int start=first+blockIdx.y*T,base=state[0],skip=0;
     if constexpr (Fork) {
@@ -191,7 +190,7 @@ __device__ __forceinline__ void short_attention(const int *state,const float *qk
     for (int i=0;i<T;i++) {
         float top=warp_reduce<true>(lane<8?scratch[i][lane]:-3.4028234e38f);
         #pragma unroll
-        for (int p=tid;p<512;p+=256) if (p<limit) {
+        for (int p=tid;p<Capacity;p+=256) if (p<limit) {
             float s=p<count+i?expf(score[i][p]-top):0.f;
             score[i][p]=s;
             total[i]+=s;
@@ -217,6 +216,16 @@ __device__ __forceinline__ void short_attention(const int *state,const float *qk
             acc[i][2]=fmaf(s,v.z,acc[i][2]);
             acc[i][3]=fmaf(s,v.w,acc[i][3]);
         }
+    }
+    // After the final V read the score buffer is dead. Reuse it for the
+    // ordered warp partials so four 2K queries fit in Pascal shared memory.
+    float (*partial)[8][128];
+    if constexpr (Capacity>=1024) {
+        __syncthreads();
+        partial=reinterpret_cast<float (*)[8][128]>(score);
+    } else {
+        __shared__ float separate[T][8][128];
+        partial=separate;
     }
     #pragma unroll
     for (int i=0;i<T;i++) {
@@ -246,6 +255,19 @@ SHORT(2,2)
 SHORT(2,4)
 SHORT(3,2)
 SHORT(3,4)
+#ifdef MICRO_LONG
+#define LONG_TILE(T) \
+extern "C" __global__ void block_4##T(const int *state,const float *qkv,const float *keys, \
+        const float *values,Quant *out,int first,int end) { \
+    short_attention<T,2,false,false,cache_positions>(state,qkv,keys,values,out,first,end); \
+}
+LONG_TILE(2)
+LONG_TILE(4)
+extern "C" __global__ void long_fork(const int *state,const float *qkv,const float *keys,
+        const float *values,Quant *out,int end,int primary,int split) {
+    short_attention<4,2,true,false,cache_positions>(state,qkv,keys,values,out,0,end,primary,split);
+}
+#endif
 extern "C" __global__ void short_fork(const int *state,const float *qkv,const float *keys,
         const float *values,Quant *out,int end,int primary,int split) {
     short_attention<4,2,true>(state,qkv,keys,values,out,0,end,primary,split);

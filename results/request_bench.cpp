@@ -120,6 +120,8 @@ int main(int argc,char **argv) try {
         row["context_panel"]=draft.context_panel;
         row["mapped_panel"]=draft.mapped_panel;
         row["adaptive_verify"]=draft.adaptive_verify;
+        if (draft.extra_choices) row["fan"]=true;
+        if (wide.long_tile) row["long_tile"]=true;
         row["narrow_rounds"]=draft.narrow_rounds;
         row["solo_rounds"]=draft.solo_rounds;
         row["lexicon"]=draft.lexicon.size();

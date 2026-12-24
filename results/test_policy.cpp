@@ -37,6 +37,27 @@ int main() {
     certain[3]=0;
     auto multi=choose_paths(certain,7,16,512,1.f,3);
     assert(multi.count>=2 && multi.length[1] && multi.length[4]);
+    // When four choices tie at the first token but the next guesses are
+    // unambiguous, every alternate should fork at the same logical depth.
+    float flat[15]={},extra[2][4]={{0,30,30,30},{0,40,40,40}};
+    std::fill_n(flat+1,14,12.f);
+    auto fan=choose_fan(flat,extra,7,16,.8f,3);
+    assert(fan.count==3);
+    for (int i=0;i<3;i++) assert(fan.split[i]==1 && fan.rank[i]==i+2);
+    for (int n=0;n<=15;n++) for (int room=n+1;room<=16;room++) {
+        auto plan=choose_fan(uncertain,extra,n,room,.8f,3);
+        int total=plan.main;
+        assert(plan.main>=1 && plan.main<=n+1 && plan.count<=3);
+        for (int i=0;i<plan.count;i++) {
+            assert(plan.rank[i]>=2 && plan.rank[i]<=4 && plan.split[i]>=1);
+            assert(plan.rank[i]==2 || plan.split[i]<=4);
+            assert(plan.length[i]>0 && plan.split[i]+plan.length[i]<=plan.main);
+            for (int j=0;j<i;j++)
+                assert(plan.split[i]!=plan.split[j] || plan.rank[i]!=plan.rank[j]);
+            total+=plan.length[i];
+        }
+        assert(total<=room);
+    }
     for (int n=0;n<=15;n++) for (int room=n+1;room<=16;room++) {
         auto paths=choose_paths(uncertain,n,16,room,1.f,3);
         assert(paths.main>=1 && paths.main<=n+1);

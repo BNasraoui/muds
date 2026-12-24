@@ -15,6 +15,8 @@ struct FlashDraft {
     float carry=0;
     CUmodule carry_module{};
     CUfunction collect{},compact_ids{},map_choices{};
+    CUmodule fan_module{};
+    CUfunction extra_choices{};
     CUdeviceptr mask{},size{};
     long long draft_rows=0,draft_positions=0;
     bool shuffle=std::getenv("SHUFFLE")!=nullptr;
@@ -63,6 +65,12 @@ struct FlashDraft {
         }
         if (!std::isfinite(carry) || carry<0 || (carry && !wide.shortlist))
             throw std::runtime_error("CARRY requires a positive gap and SHORT");
+        if (std::getenv("FAN")) {
+            if (!carry || !wide.paths || policy<=0 || wide.tree!=16 || adaptive_verify)
+                throw std::runtime_error("FAN requires CARRY, PATHS, POLICY>0 and fixed TREE=16");
+            cuda_check(cuModuleLoad(&fan_module,"out/fan.cubin"));
+            cuda_check(cuModuleGetFunction(&extra_choices,fan_module,"extra_choices"));
+        }
         MappedFile file;
         file.open(path);
         auto src=static_cast<const char *>(file.data);
@@ -295,10 +303,16 @@ struct FlashDraft {
         if (active.empty()) g.project8(g.weights.back(),n,vocab_size,g.scores);
         else score_rows(rows,n);
         g.launch(select,n,1,256,g.scores,g.state,rows);
+        bool fan=extra_choices && length+wide.tree<=512;
+        if (fan) g.launch(extra_choices,std::min(n,4),1,256,g.scores,g.state,index,rows);
         if (carry) g.launch(map_choices,2,1,n,g.state,index,rows);
         cuda_check(g.status);
-        struct { int ids[16]; float gaps[16]; int runner[16]; } output;
-        cuda_check(cuMemcpyDtoH(&output,g.state,sizeof(output)));
+        struct Output {
+            int ids[16]; float gaps[16]; int runner[16];
+            int extra[2][4]; float margins[2][4];
+        } output;
+        static_assert(sizeof(Output)<=(batch+1)*4);
+        cuda_check(cuMemcpyDtoH(&output,g.state,fan?sizeof(output):offsetof(Output,extra)));
         if (trace) {
             std::cerr<<length;
             for (int i=0;i<n;i++) {
@@ -323,11 +337,24 @@ struct FlashDraft {
         }
         if (policy>0) {
             if (wide.paths && length+wide.tree<=512) {
-                auto plan=choose_paths(output.gaps,n,tree,context_len-length,policy,wide.paths);
+                Fan plan;
+                if (fan) {
+                    plan=choose_fan(output.gaps,output.margins,n,tree,policy,wide.paths);
+                } else {
+                    auto paths=choose_paths(output.gaps,n,tree,context_len-length,policy,wide.paths);
+                    plan.main=paths.main;
+                    for (int s=1;s<plan.main;s++) if (paths.length[s]) {
+                        plan.split[plan.count]=s;
+                        plan.rank[plan.count]=2;
+                        plan.length[plan.count++]=paths.length[s];
+                    }
+                }
                 proposed.insert(proposed.end(),output.ids,output.ids+plan.main-1);
                 int count=0;
-                for (int s=1;s<plan.main;s++) if (int k=plan.length[s]) {
-                    int id=output.runner[s-1];
+                for (int i=0;i<plan.count;i++) {
+                    int s=plan.split[i],k=plan.length[i],rank=plan.rank[i];
+                    int id=rank==2?output.runner[s-1]:output.extra[rank-3][s-1];
+                    if (id<0 || id>=vocab_size) throw std::runtime_error("Invalid alternate ID");
                     if (llama_vocab_is_eog(vocab,id) || id==proposed[s]) continue;
                     if (!count) {
                         wide.primary=plan.main;

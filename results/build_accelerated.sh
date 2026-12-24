@@ -4,6 +4,12 @@ cd "$(dirname "$0")/.."
 src=${LLAMA_SRC:-"$PWD/out/llama.cpp"}
 build=${LLAMA_BUILD:-"$PWD/out/build"}
 cuda=${CUDA_PACKAGES:-"$PWD/out/cuda"}
+if [ "${1:-}" = --general-kernels ]; then
+    mkdir -p out/long
+    "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fan.cu -o out/fan.cubin
+    exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin -DMICRO_LONG -DSHORT_ATTN \
+        -DHIDDEN=4096 -DHEADS=32 -DFF=12288 -DQ5=1 results/attention.cu -o out/long/grouped.cubin
+fi
 if [ "${1:-}" = --long-kernels ]; then
     mkdir -p out/long
     compile() {
@@ -28,7 +34,7 @@ long=
 if [ "${1:-}" = --long ]; then
     long=1
     shift
-    case "${1:-}" in --flash|--fork|--quality) ;; *) exit 2 ;; esac
+    case "${1:-}" in --flash|--fork|--quality|--attention|--general|--general-fork) ;; *) exit 2 ;; esac
 fi
 if [ "${1:-}" = --tiles ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fast_tiles.cu -o out/fast_tiles.cubin
@@ -107,6 +113,8 @@ if [ "${1:-}" = --probe ]; then
 fi
 if [ "${1:-}" = --profile ]; then name=wide_profile; source=wide_profile; fi
 if [ "${1:-}" = --fork ]; then name=check_fork; source=check_fork; fi
+if [ "${1:-}" = --general-fork ]; then name=check_general; source=check_fork; fi
+if [ "${1:-}" = --general ]; then name=general_server; flags="$flags -DMICRO_FLASH"; fi
 if [ "${1:-}" = --quality ] && [ -n "$long" ]; then name=quality; source=quality; flags=; fi
 if [ "${1:-}" = --test-fused ]; then name=check_fused; source=check_fused; fi
 if [ "${1:-}" = --flash ] || [ "${1:-}" = --trace ] || [ "${1:-}" = --test-draft ]; then

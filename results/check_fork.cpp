@@ -49,21 +49,22 @@ int main(int argc,char **argv) try {
         g.rewind(depth+split+side);
         if (run({33,34})!=next) throw std::runtime_error("KV compaction changed continuation");
         checked+=expected.size()+next.size();
-        if (wide.paths && depth<=496) for (int count:{2,3}) {
+        if (wide.paths && depth<=496) for (int count:{2,3,4}) {
             // Compare every sibling and a continuation of the last one.
+            bool fan=count==4; // three siblings at the same split
             g.rewind(depth);
             Tokens seq{51,52,53,54,55,56,57,58};
             if (count==2) seq.pop_back();
             expected=run(seq);
             int m=seq.size(),metadata=0,dst=0,src=0,k=0;
-            for (int i=0;i<count;i++) {
-                int s=i==0?1:i==1?3:6;
+            for (int i=0;i<(fan?3:count);i++) {
+                int s=fan || i==0?1:i==1?3:6;
                 src=seq.size();
                 dst=s;
                 if (i) metadata|=(src|(s<<8))<<(16*(i-1));
                 k=count==2?(i?3:1):(i?2:4);
                 Tokens alt(seq.begin(),seq.begin()+s);
-                for (int j=0;j<k;j++) alt.push_back(77+s*7+j);
+                for (int j=0;j<k;j++) alt.push_back(77+s*7+j+(fan?i*100:0));
                 g.rewind(depth);
                 auto scores=run(alt);
                 expected.insert(expected.end(),scores.begin()+s*vocab_size,scores.end());

@@ -32,11 +32,71 @@ struct Paths {
     int main=1,count=0,length[16]={};
 };
 
+inline constexpr float tile_cost[]={0,0,.4f,.9f,1.5f,2.3f,2.9f,3.4f,4.5f,5.2f,5.4f,6.3f,6.5f,9.5f,9.7f,7.5f,7.7f};
+
+struct Fan {
+    int main=1,count=0,split[3]{},rank[3]{},length[3]{};
+};
+
+// Allow several siblings at the same uncertain token. Only the first
+// four draft positions have third/fourth choices. The score estimates
+// useful tokens per tile; the 8B pass still verifies every proposed ID.
+inline Fan choose_fan(const float *gaps,const float extra[2][4],int n,int room,
+                      float temperature,int limit) {
+    float odds[16][3]={},prefix[16]={1},expected=1,score=1;
+    Fan best;
+    for (int m=2;m<=std::min(room,n+1);m++) {
+        int at=m-1;
+        float mass=1;
+        for (int r=0;r<(at<=4?3:1);r++) {
+            float gap=r?extra[r-1][at-1]:gaps[at-1];
+            odds[at][r]=std::exp(-gap/temperature);
+            mass+=odds[at][r];
+        }
+        prefix[at]=prefix[at-1]/mass;
+        expected+=prefix[at];
+        Fan plan{m};
+        float gain=expected;
+        for (int width=m;;width++) {
+            float value=gain-.15f*tile_cost[width]-.045f*plan.count;
+            if (value>score) {
+                score=value;
+                best=plan;
+            }
+            if (width==room) break;
+            float largest=0;
+            int which=-1,split=0,rank=0;
+            for (int s=1;s<m;s++) for (int r=0;r<(s<=4?3:1);r++) {
+                int i=0;
+                while (i<plan.count && (plan.split[i]!=s || plan.rank[i]!=r+2)) ++i;
+                if (i==limit) continue;
+                int k=plan.length[i];
+                if (s+k>=m) continue;
+                float delta=prefix[s+k]*odds[s][r]*std::pow(.78f,float(k));
+                if (delta>largest) {
+                    largest=delta;
+                    which=i;
+                    split=s;
+                    rank=r+2;
+                }
+            }
+            if (which<0) break;
+            if (which==plan.count) {
+                plan.split[which]=split;
+                plan.rank[which]=rank;
+                ++plan.count;
+            }
+            ++plan.length[which];
+            gain+=largest;
+        }
+    }
+    return best;
+}
+
 // Sibling paths start at distinct runner-up choices along the main line.
 // Each extension has non-increasing marginal probability; charge all paths
 // against the same verifier tile and the same available context.
 inline Paths choose_paths(const float *gaps,int n,int tree,int space,float temperature,int limit) {
-    constexpr float cost[]={0,0,.4f,.9f,1.5f,2.3f,2.9f,3.4f,4.5f,5.2f,5.4f,6.3f,6.5f,9.5f,9.7f,7.5f,7.7f};
     float odds[16]={},prefix[16]={1},expected=1,score=1;
     Paths best;
     for (int m=2;m<=n+1;m++) {
@@ -46,7 +106,7 @@ inline Paths choose_paths(const float *gaps,int n,int tree,int space,float tempe
         Paths plan{m};
         float gain=expected;
         for (int width=m;;width++) {
-            float value=gain-.15f*cost[width]-.045f*plan.count;
+            float value=gain-.15f*tile_cost[width]-.045f*plan.count;
             if (value>score) {
                 score=value;
                 best=plan;
