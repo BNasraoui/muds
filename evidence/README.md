@@ -129,6 +129,8 @@ Its ZIP instructions refer to the standalone handoff package.
   and router products restore the tested rows through layer 26 at widths 8–64.
 - [GPU expert and vocabulary isolation](moe-width-expert-v1/): widths
   4–64 matched all tested choices and saved rows, but took at least 18.28 ms/input.
+- [Grouped projections](moe-width-samples-v1/): 1,297 instead of 19,648
+  submissions at width 64; the fastest state match still took 18.08 ms/input.
 - [Whole-expert screen](moe-whole-v1/): keep the activation and its
   quantization on the GPU, with four CPU workers processing misses.
 - [Joined placement](moe-joined-v1/): 35.74 → 39.53 visible tok/s
