@@ -4,6 +4,15 @@ import moe_joined
 
 
 class Joined(unittest.TestCase):
+    def test_transfer_uses_exact_servers_and_audit_includes_boundaries(self):
+        servers={name:str(i) for i,name in enumerate(moe_joined.SERVERS)}
+        with self.assertRaisesRegex(ValueError,"server"):
+            moe_joined.frozen(servers,{**servers,moe_joined.SERVERS[1]:"rebuilt"})
+        items,refs=moe_joined.with_edges([{"task":"last"}],[{"task":"last"}])
+        self.assertEqual([r["input"] for r in refs[:-1]],[31,32,128,129,135,136])
+        self.assertEqual([r["task"] for r in refs],[r["task"] for r in items])
+        self.assertEqual(items[-1]["task"],"last")
+
     def test_capacity_charges_padding_and_q5(self):
         h={"joined_slots":24,"split_slots":12,"extra_down":9,"map":"folder/plan352.json",
            "result_mib":3,"planes":5,"gpu_free_ready":64<<20}
