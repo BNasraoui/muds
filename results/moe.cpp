@@ -150,6 +150,11 @@ int main(int argc,char **argv) try {
     ggml_backend_dev_memory(gpu,&before,&total);
     auto cfg=llama_model_default_params();
     cfg.use_mmap=!resident;
+#ifdef MICRO_CHILD
+    if (placement!="child" || count!=48 || !json)
+        throw std::invalid_argument("Expected child 48 json");
+    cfg.n_gpu_layers=99;
+#else
     std::string pattern;
     llama_model_tensor_buft_override overrides[2]{};
     if (placement=="layers") {
@@ -164,6 +169,7 @@ int main(int argc,char **argv) try {
         overrides[0]={pattern.c_str(),ggml_backend_cpu_buffer_type()};
         cfg.tensor_buft_overrides=overrides;
     } else throw std::invalid_argument("Choose layers, experts, resident or local");
+#endif
 #ifdef MICRO_MAP
     const char *map_plan=std::getenv("MOE_MAP");
 #ifdef MICRO_PAGES
@@ -179,6 +185,10 @@ int main(int argc,char **argv) try {
     if (map_plan) unsetenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY");
 #endif
     if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");
+#ifdef MICRO_CHILD
+    if (llama_model_n_params(model.get())!=16036608000ULL)
+        throw std::invalid_argument("Expected a half-width calibration child");
+#endif
     auto meta=[&](const char *key) {
         char value[128];
         int n=llama_model_meta_val_str(model.get(),key,value,sizeof(value));

@@ -1,0 +1,152 @@
+[
+  {
+    "task": "arithmetic",
+    "prompt": "A theater has 18 rows of 24 seats, and 37 seats are empty. How many seats are occupied? Answer with just the number.",
+    "cap": 16
+  },
+  {
+    "task": "translation",
+    "prompt": "Translate into French, without commentary: The keys are on the kitchen table.",
+    "cap": 36
+  },
+  {
+    "task": "reasoning",
+    "prompt": "The green box is heavier than the blue box. The red box is lighter than the blue box. List the colors from lightest to heaviest, separated by commas. No other text.",
+    "cap": 32
+  },
+  {
+    "task": "extraction",
+    "prompt": "Extract only the item and quantity from this order as a JSON object with keys item and quantity. Use an integer for quantity. No markdown. Order: Please bring 17 steel washers to dock 6 on Tuesday.",
+    "cap": 48
+  },
+  {
+    "task": "code",
+    "prompt": "Write a Python function called unique_first(xs) that removes duplicate strings, preserving the order of first appearance. Return just the function.",
+    "cap": 96
+  },
+  {
+    "task": "prose",
+    "prompt": "In two sentences, explain to a curious teenager why a mixture of experts language model can have many more parameters than it uses for any one token.",
+    "cap": 96
+  },
+  {
+    "task": "craft",
+    "prompt": "Lara has 7 rolls of ribbon, each 3 meters long. She cuts 18 pieces of 85 cm each. How many centimeters of ribbon are left in total? Show your reasoning briefly.",
+    "cap": 100
+  },
+  {
+    "task": "reminder",
+    "prompt": "Write a short, friendly reminder email to volunteers. The river cleanup is on June 8 from 8 to 11 am, meeting by the stone bridge. Ask them to bring gloves and a refillable water bottle. Breakfast is provided. Sign it Lin.",
+    "cap": 118
+  },
+  {
+    "task": "balanced",
+    "prompt": "Write only Python code for a function balanced(s) that checks whether parentheses in s are balanced. Ignore all other characters. Include no tests or explanations.",
+    "cap": 144
+  },
+  {
+    "task": "swedish",
+    "prompt": "Translate into Swedish without commentary: When the rain stopped, we put on our boots and walked along the shore looking for colorful stones.",
+    "cap": 82
+  },
+  {
+    "task": "sky",
+    "prompt": "Why does the sky often look orange or pink just before sunset? Explain in three short sentences for a middle school class.",
+    "cap": 104
+  },
+  {
+    "task": "pantry",
+    "prompt": "An inventory lists 18 jars of honey, 9 jars of jam and 31 tins of tea. Four jars of honey are sold and six jars of jam arrive. Return the updated counts in a JSON object with keys honey, jam and tea, followed by a total key. No extra text.",
+    "cap": 78
+  },
+  {
+    "task": "freight_cost",
+    "prompt": "Sending a parcel costs $6 plus $2 per kilogram. How much do three parcels weighing 2, 5, and 8 kg cost in total? Answer with a short calculation and a final dollar amount.",
+    "cap": 150
+  },
+  {
+    "task": "rehearsal",
+    "prompt": "Write a friendly email to a community choir announcing that the next rehearsal is in Room 4 instead of the auditorium. It still starts at 7:30 pm. Ask people to bring their sheet music. Keep it under 80 words.",
+    "cap": 156
+  },
+  {
+    "task": "windows",
+    "prompt": "Write a Python function pairs(xs) that returns a list of overlapping adjacent pairs as tuples. For example, [1,2,3] gives [(1,2),(2,3)]. Only provide the function.",
+    "cap": 128
+  },
+  {
+    "task": "italian",
+    "prompt": "Translate into Italian without notes: We have left a spare key with our neighbor. Please water the plants on the balcony twice a week while we are away.",
+    "cap": 102
+  },
+  {
+    "task": "thermos",
+    "prompt": "Explain in three or four sentences why a vacuum flask can keep a cold drink cold as well as keep a hot drink hot. Use everyday language.",
+    "cap": 152
+  },
+  {
+    "task": "weather_log",
+    "prompt": "Convert these readings into a JSON array ordered by time. Each object must contain only time and temp_c. At 18:00 the reading was 12 degrees Celsius, at 07:00 it was 8, and at 13:00 it was 19. Give no commentary.",
+    "cap": 125
+  },
+  {
+    "task": "orchards",
+    "prompt": "A farmer packs 156 pears into boxes of 12. Each full box sells for $8. What is the total revenue if every box sells? Explain briefly.",
+    "cap": 144
+  },
+  {
+    "task": "studio",
+    "prompt": "Write a warm, concise note to members of a pottery studio. The kiln will be offline on Thursday for repairs, but classes will continue. Ask members to label their work and leave it on the blue shelf. Sign it Alex.",
+    "cap": 164
+  },
+  {
+    "task": "singleton",
+    "prompt": "Write a Python function first_single(xs) that returns the first integer in a list that occurs exactly once, or None if there is no such integer. Give only Python code.",
+    "cap": 154
+  },
+  {
+    "task": "finnish",
+    "prompt": "Translate into Finnish, without commentary: We took the last ferry to the island, where we spent two days hiking through the forest and swimming in the lake.",
+    "cap": 112
+  },
+  {
+    "task": "popcorn",
+    "prompt": "Why does a kernel of popcorn pop when you heat it, while a grain of rice usually doesn't? Explain in three or four sentences to a curious teenager.",
+    "cap": 152
+  },
+  {
+    "task": "trains",
+    "prompt": "A train departs at 14:27 and travels for 48 minutes. After a wait of 22 minutes a bus leaves and travels for 35 minutes. Return three times as a JSON object with keys train_arrival, bus_departure, bus_arrival. Use 24-hour HH:MM format.",
+    "cap": 99
+  },
+  {
+    "task": "museum",
+    "prompt": "A museum charges $14 per adult and $6 per child. A family of three adults and four children has a coupon worth $9 off the whole purchase. How much does the family pay? Show your arithmetic.",
+    "cap": 128
+  },
+  {
+    "task": "lost_keys",
+    "prompt": "Write a short message for a neighborhood group. I found a key ring with a red tag near the west entrance to Green Park on Tuesday evening. Ask the owner to describe the keys in a private message. Keep the tone friendly.",
+    "cap": 144
+  },
+  {
+    "task": "moving",
+    "prompt": "Write only Python code for a function moving_mean(xs, k) that returns the mean of each contiguous window of size k in the list xs. Return an empty list if k is nonpositive or greater than len(xs).",
+    "cap": 165
+  },
+  {
+    "task": "spanish",
+    "prompt": "Translate into Spanish, with no explanation: We left the bicycles at the hotel and walked through the narrow streets until we found a small restaurant overlooking the river.",
+    "cap": 112
+  },
+  {
+    "task": "salt",
+    "prompt": "Why do road crews put salt on icy roads? Explain the science in four sentences for a middle school student, including why the salt becomes less useful in extreme cold.",
+    "cap": 144
+  },
+  {
+    "task": "library",
+    "prompt": "Sort these borrowing records by due date, earliest first. Return only a JSON array of objects with keys title and due. Use ISO dates in 2026. River Birds: July 4; Maps at Night: June 18; Pottery: June 21.",
+    "cap": 116
+  }
+]
