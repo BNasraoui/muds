@@ -482,6 +482,20 @@ single-token step. The bounds count logical bytes of CPU expert
 weights from the existing placement and job counts. They are neither
 physical DRAM counters nor a limit on other placements or algorithms.
 
+To study changing the number of replaceable experts, collect the
+router indices the local server already copies to the CPU. This uses
+24 previously measured requests and checks output equivalence and the
+observed number of host misses for each. Explicitly breaking up the
+GPU graph at the top-k operation can change its fusion and its answers.
+These diagnostics estimate work; their times are not generation rates.
+
+```sh
+g++ -O3 -Wall -Wextra -Werror -shared -fPIC -isystem out/llama.cpp/ggml/include \
+    results/moe_route_trace.cpp -ldl -o out/moe-route-trace.so
+python3 results/moe_residency.py --capture out/my.routes.jsonl.gz
+python3 results/moe_residency.py out/my.routes.jsonl.gz
+```
+
 To measure how the cost of producing all logits scales with batch width,
 first build the split client, then build this separate diagnostic:
 

@@ -2,13 +2,46 @@
 import argparse
 import gzip
 import json
+import os
+import subprocess
 from collections import Counter
 from pathlib import Path
 
 import moe
-import moe_routes
 import moe_split
 import serving
+
+
+def attach(rows,lines):
+    records=iter(line.split()[1:] for line in lines if line.startswith("MICRO_ROUTE "))
+    for row in rows:
+        if not 1<=row["input"]<=128:
+            raise ValueError("Expected one prompt chunk")
+        row["routes"]=[[] for _ in range(26)]
+        for n in [row["input"]]+[1]*(len(row["ids"])-1):
+            for layer in range(26):
+                for _ in range(n):
+                    values=next(records,None)
+                    if not values or len(values)!=9 or int(values[0])!=layer:
+                        raise ValueError("Unexpected routing copy order")
+                    row["routes"][layer].append(list(map(int,values[1:])))
+    if next(records,None) is not None:
+        raise ValueError("Extra routing records")
+
+
+def capture(path,names):
+    items=[]
+    for name in names:
+        items.extend(json.loads(Path(__file__).with_name(f"moe_{name}_cases.json").read_bytes()))
+    data="".join(json.dumps(x)+"\n" for x in items)
+    env=dict(os.environ,LD_PRELOAD=str(Path("out/moe-route-trace.so").resolve(strict=True)))
+    result=subprocess.run(["./ask-moe","--json","local","26"],env=env,input=data,
+                          text=True,capture_output=True,check=True)
+    header,*rows=map(json.loads,result.stdout.splitlines())
+    attach(rows,result.stderr.splitlines())
+    with gzip.open(path,"xt") as out:
+        for r in [dict(header,copy_trace=True),*rows]:
+            print(json.dumps(r),file=out)
 
 
 def ideal(routes,prompt,slots):
@@ -103,14 +136,19 @@ def study(rows):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace",type=Path)
+    parser.add_argument("--capture",action="store_true")
     args=parser.parse_args()
+    names=("tail","dense","q4","merge")
+    if args.capture:
+        capture(args.trace,names)
     with gzip.open(args.trace) as f:
         h,*rows=map(json.loads,f)
-    if not h["trace"] or h["placement"]!="local" or h["count"]!=26 or h["target"]!=moe.model:
+    if (h["trace"] or not h["copy_trace"] or h["placement"]!="local" or h["count"]!=26 or
+            h["op_offload"] or h["target"]!=moe.model):
         raise ValueError("Expected split-26 local trace")
     refs=[]
     measured=[]
-    for name in ("tail","dense","q4","merge"):
+    for name in names:
         base=moe_split.root/f"evidence/moe-{name}-v1"
         cases=serving.read(base/"reference.jsonl")[1]
         refs.extend(cases)
@@ -119,6 +157,9 @@ if __name__=="__main__":
         raise ValueError("Routing instrumentation changed an answer")
     profile=moe_split.frozen_profile()
     for r,m in zip(rows,measured,strict=True):
-        moe_routes.decode_hits(r,18)
+        if len(r["routes"])!=26 or any(len(l)!=r["input"]+len(r["ids"])-1 for l in r["routes"]):
+            raise ValueError("Missing layer or token")
+        if any(len(a)!=8 or len(set(a))!=8 or min(a)<0 or max(a)>=128 for l in r["routes"] for a in l):
+            raise ValueError("Invalid router choices")
         check_counts(r,m,profile)
     study(rows)

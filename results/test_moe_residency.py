@@ -4,6 +4,15 @@ import moe_residency as study
 
 
 class Residency(unittest.TestCase):
+    def test_router_copy_records_must_cover_each_layer_and_step(self):
+        rows=[{"input":2,"ids":[11,12,151645]}]
+        lines=[f"MICRO_ROUTE {l} 0 1 2 3 4 5 6 7" for n in (2,1,1) for l in range(26) for _ in range(n)]
+        study.attach(rows,lines)
+        self.assertEqual(rows[0]["routes"][25], [list(range(8))]*4)
+        for wrong in (lines[1:],lines+lines[-1:],lines[::-1]):
+            with self.assertRaises(ValueError):
+                study.attach(rows,wrong)
+
     def test_admit_only_after_observing_a_miss_and_charge_replacements(self):
         prompt=[list(range(8))]*3
         new=list(range(8,16))
