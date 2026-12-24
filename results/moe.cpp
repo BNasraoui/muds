@@ -184,6 +184,9 @@ int main(int argc,char **argv) try {
         auto down_mode=down=="off"?down:req.value("down",down);
         int cpu_mode=cpu?req.value("cpu_q3",cpu):0;
         int draft_depth=depth?req.value("neuron_depth",depth):0;
+        // The multi-position target changed an answer. Only the JSON
+        // benchmark can request that diagnostic explicitly.
+        bool serial=!req.value("experimental_batch",false);
         if (draft_depth<0 || draft_depth>depth) throw std::invalid_argument("Invalid draft depth");
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0);
         int proposed=0,rounds=0,accepted=0,verified=0;
@@ -213,6 +216,7 @@ int main(int argc,char **argv) try {
                 int before_round=ids.size(),pos=n+before_round-1;
                 auto memory=llama_get_memory(ctx.get());
                 auto rewind=[&](int end) {
+                    if (llama_memory_seq_pos_max(memory,0)==end-1) return;
                     if (!llama_memory_seq_rm(memory,0,end,-1) || llama_memory_seq_pos_max(memory,0)!=end-1)
                         throw std::runtime_error("Speculative KV rollback failed");
                 };
@@ -223,6 +227,8 @@ int main(int argc,char **argv) try {
                     split_drafting(false);
                     draft_ns+=ns(Clock::now()-tick);
                     tick=Clock::now();
+                    if (serial) return verify_serial(tokens,size,[&](int id){return predict(&id,1);},
+                        [&](int id){return llama_vocab_is_eog(vocab,id);},verified);
                     auto batch=llama_batch_get_one(tokens,size);
                     int8_t outputs[]={1,1,1};
                     batch.logits=outputs;
@@ -273,6 +279,7 @@ int main(int argc,char **argv) try {
             if (depth) {
                 auto guesses=split_draft_counts();
                 row["neuron_depth"]=draft_depth;
+                row["serial_verifier"]=serial;
                 row["draft"]={{"rounds",rounds},{"proposed",proposed},{"accepted",accepted},
                               {"verified",verified},{"draft_ns",draft_ns},{"verify_ns",verify_ns},
                               {"pruned_rows",guesses.pruned_rows},{"total",guesses.total},

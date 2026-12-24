@@ -45,4 +45,14 @@ int main() {
     run({9},{9,4},3,{9},0);
     run({1,2},{1,9,4},3,{1,9},1);
     run({1},{1,2},2,{1,2},1);
+
+    // Serial verification must never feed a rejected candidate into KV.
+    int block[]={8,1,2};
+    Tokens seen;
+    int checked=0;
+    auto target=verify_serial(block,3,[&](int id) {
+        seen.push_back(id);
+        return id==8?1:5;
+    },[](int id){return id==9;},checked);
+    assert(checked==2 && seen==Tokens({8,1}) && target[0]==1 && target[1]==5);
 }

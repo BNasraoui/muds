@@ -18,3 +18,8 @@ class Neuron(unittest.TestCase):
                 moe_neuron.coverage(dict(row,draft=dict(draft,**bad)),2,False)
         with self.assertRaises(ValueError):
             moe_neuron.coverage(row,2,True)
+        serial=dict(row,decode_total=416*4,split_total=416*36,down_decode={"total":4*208,"checked":0},
+                    draft=dict(draft,verified=4))
+        moe_neuron.coverage(serial,2,False,serial=True)
+        with self.assertRaises(ValueError):
+            moe_neuron.coverage(row,2,False,serial=True)

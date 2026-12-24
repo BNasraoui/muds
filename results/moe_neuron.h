@@ -16,6 +16,18 @@ struct NeuronMask {
     int keep(int even) const { return even+(balance[even/2]<0); }
 };
 
+// Use the ordinary greedy graph shape and stop at the first correction.
+template<class Predict,class Eog>
+std::array<int,3> verify_serial(int *block,int size,Predict predict,Eog eog,int &checked) {
+    std::array<int,3> target{};
+    for (int i=0;i<size;i++) {
+        target[i]=predict(block[i]);
+        ++checked;
+        if (i+1==size || target[i]!=block[i+1] || eog(target[i])) break;
+    }
+    return target;
+}
+
 // Only target outputs reach emit(). KV must end just before the last
 // emitted token, including when a guess was rejected or EOS was produced.
 template<class Draft,class Rewind,class Verify,class Eog,class Emit>
