@@ -1,0 +1,8 @@
+[
+  {"task":"cafe","prompt":"A cafe buys 15 bags of coffee at $18 a bag. It returns two bags and pays $13 total shipping. How much did the cafe spend? Show the calculation in one line.","cap":94},
+  {"task":"exhibit","prompt":"Write a short museum label explaining how a mechanical music box produces sound. Aim for 55 words with no heading.","cap":140},
+  {"task":"last_index","prompt":"Write a Python function last_index(xs) returning a dictionary mapping each distinct hashable item in the iterable xs to its last zero-based position. Return only the function.","cap":138},
+  {"task":"italian","prompt":"Translate to Italian without commentary: I left the blue notebook in the bicycle basket. Could you bring it with you when you come for dinner?","cap":106},
+  {"task":"slip","prompt":"Read this packing slip and return just a JSON array of objects with keys sku and units. Use integers and retain line order. KD-7, brass hooks, 12 units; TA-9, rubber feet, 30 units; NW-1, steel brackets, 8 units.","cap":135},
+  {"task":"wind","prompt":"In three sentences, explain why the wind often changes direction near a coast between the afternoon and late at night. Assume clear weather.","cap":159}
+]

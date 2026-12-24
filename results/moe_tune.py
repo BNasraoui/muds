@@ -96,7 +96,7 @@ def compatible(saved,current,weight_mib):
 
 
 def valid_cta(p):
-    return (type(p.cta) is int and p.cta in range(5) and (not p.cta or p.dense>0)
+    return (type(p.cta) is int and p.cta in range(6) and (p.cta<5 or p.tail==2) and (not p.cta or p.dense>0)
             and (p.cta<2 or p.gate==2) and (p.cta<3 or p.dense==1))
 
 
@@ -175,7 +175,7 @@ def reuse_coverage(policy,row,elastic=0):
 def cta_coverage(policy,row):
     mode=policy.cta
     if (not valid_cta(policy) or row.get("cta",0)!=mode
-            or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118,166,167)[mode]):
+            or row.get("cta_launches",0)!=(len(row["ids"])-1)*(0,96,118,166,167,189)[mode]):
         raise ValueError("Unexpected shared-input projection work")
 
 
@@ -188,8 +188,8 @@ def dense_coverage(policy,row,audit):
     width=(0,qk,attention,attention+151936)[policy.dense]
     launches=(0,96,190,191)[policy.dense]
     if policy.cta>=3:
-        width+=48*2048+(151936 if policy.cta==4 else 0)
-        launches+=48+int(policy.cta==4)
+        width+=48*2048+(151936 if policy.cta>=4 else 0)
+        launches+=48+int(policy.cta>=4)
     if (row.get("dense",0)!=policy.dense
             or row.get("dense_launches",0)!=steps*launches
             or row.get("dense_checked",0)!=(steps*width if audit else 0)):

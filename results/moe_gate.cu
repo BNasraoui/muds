@@ -242,6 +242,7 @@ __global__ void micro_dense(const void *__restrict__ data,const Q8 *__restrict__
 }
 
 #include "moe_stage.cuh"
+#include "moe_warp.cuh"
 
 // b8057 CUDA 12.8 launch ABI. Never interpret an unrelated kernel's
 // arguments. The main program also checks the number of calls per step.
@@ -277,7 +278,7 @@ void gate_begin(int setting,int tail,int dense,bool audit,int cta) {
     require(setting>=0 && setting<=2,"invalid setting");
     require(tail>=0 && tail<=2,"invalid down setting");
     require(dense>=0 && dense<=3,"invalid dense setting");
-    require(cta>=0 && cta<=4 && (!cta || dense) && (cta<2 || setting==2) &&
+    require(cta>=0 && cta<=5 && (cta<5 || tail==2) && (!cta || dense) && (cta<2 || setting==2) &&
             (cta<3 || dense==1),"invalid CTA policy");
     cta_mode=cta;
     mode=setting;
@@ -291,12 +292,14 @@ GateCounts gate_end(int steps) {
     require(!mode || counts.launches==22*steps,"incomplete GPU gate coverage");
     require(!tail_mode || counts.tail_launches==22*steps,"incomplete GPU down coverage");
     int expected[]={0,96,190,191};
-    int extra=cta_mode>=3?48+(cta_mode==4):0;
+    int extra=cta_mode>=3?48+(cta_mode>=4):0;
     if (counts.dense_launches!=(expected[dense_mode]+extra)*steps) {
         std::fprintf(stderr,"Dense launch mismatch: %d for %d steps\n",counts.dense_launches,steps);
         fail();
     }
-    require(counts.cta_launches==((cta_mode>=2?118:cta_mode?96:0)+extra)*steps,"incomplete staged projections");
+    int staged=cta_mode>=2?118:cta_mode?96:0;
+    if (cta_mode==5) staged+=22;
+    require(counts.cta_launches==(staged+extra)*steps,"incomplete staged projections");
     mode=tail_mode=dense_mode=cta_mode=0;
     return counts;
 }
@@ -361,7 +364,7 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
 #endif
     bool dense=grid.y==1 && dense_mode && (grid.x==4096 || grid.x==512 ||
                (grid.x==2048 && (dense_mode>=2 || cta_mode>=3)) ||
-               (grid.x==151936 && (dense_mode>=3 || cta_mode==4)));
+               (grid.x==151936 && (dense_mode>=3 || cta_mode>=4)));
     bool down=grid.y==8 && grid.x==2048 && tail_mode;
     if ((!dense && !down && !(grid.y==8 && grid.x==768 && mode)) ||
             grid.z!=1 || block.x!=32 || block.y!=4 || block.z!=1 || sm)
@@ -422,7 +425,7 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
             grouped_gate<8,2,true,false><<<grid.x/8,256,0,stream>>>(
                 static_cast<const Q3 *>(weights),nullptr,x,nullptr,dst);
             counts.cta_launches++;
-        } else if (cta_mode==4 && kind==4) {
+        } else if (cta_mode>=4 && kind==4) {
             staged_dense<8,8,4><<<grid.x/8,256,0,stream>>>(static_cast<const Q6 *>(weights),x,bias,dst);
             counts.cta_launches++;
         } else if (cta_mode>=3 && grid.x==2048) {
@@ -434,12 +437,16 @@ extern "C" cudaError_t cudaLaunchKernel(const void *fn,dim3 grid,dim3 block,void
         else micro_dense<4,8><<<blocks,128,0,stream>>>(weights,x,bias,dst);
     } else if (down) {
         auto w=static_cast<const Q4 *>(weights);
-        if (tail_mode==1) micro_tail<32><<<dim3(512,8),128,0,stream>>>(w,x,ids,dst);
+        if (cta_mode==5) {
+            staged_down<8><<<dim3(256,8),128,0,stream>>>(w,x,ids,dst);
+            counts.cta_launches++;
+        } else if (tail_mode==1) micro_tail<32><<<dim3(512,8),128,0,stream>>>(w,x,ids,dst);
         else micro_tail<16><<<dim3(256,8),128,0,stream>>>(w,x,ids,dst);
     } else {
         auto up=static_cast<const Q3 *>(weights);
         if (cta_mode>=2) {
-            grouped_gate<4,4,true><<<dim3(192,8),128,0,stream>>>(up,f.gate,x,ids,dst);
+            if (cta_mode==5) striped_gate<8,2,false><<<dim3(96,8),256,0,stream>>>(up,f.gate,x,ids,dst);
+            else grouped_gate<4,4,true><<<dim3(192,8),128,0,stream>>>(up,f.gate,x,ids,dst);
             counts.cta_launches++;
         } else if (mode==1) micro_gate<4><<<grid,128,0,stream>>>(up,f.gate,x,ids,dst);
         else micro_gate<1><<<grid,32,0,stream>>>(up,f.gate,x,ids,dst);

@@ -5,6 +5,17 @@ import moe_tune as tune
 
 
 class Tuning(unittest.TestCase):
+    def test_warp_policy_needs_staged_down_on_all_tail_layers(self):
+        p=replace(tune.BASE,gate=2,tail=2,dense=1,cta=5)
+        row={"ids":[1,2,3],"cta":5,"cta_launches":2*(167+22),"dense":1,
+             "dense_launches":290,"dense_checked":2*(48*(4096+512+2048)+151936)}
+        self.assertTrue(tune.valid_cta(p))
+        self.assertFalse(tune.valid_cta(replace(p,tail=1)))
+        tune.cta_coverage(p,row)
+        tune.dense_coverage(p,row,True)
+        with self.assertRaises(ValueError):
+            tune.cta_coverage(p,dict(row,cta_launches=334))
+
     def test_bridge_covers_activations_ids_weights_and_uploads(self):
         p=replace(tune.BASE,merge=2,bridge=1)
         row={"input":32,"ids":[4,5,151645],"bridge":1,"bridged":52,

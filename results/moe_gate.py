@@ -115,6 +115,12 @@ def evaluate(folder,device,measure,tokenizer,field="gate"):
             raise ValueError("Expected the original pinned handoff")
         field="cta"
         modes=(0,3,4)
+    if field=="warp":
+        control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
+        if control.cta!=4 or control.tail!=2:
+            raise ValueError("Expected staged vocabulary and half-warp down")
+        field="cta"
+        modes=(4,5)
     if field=="offset":
         control=tune.Policy(**json.loads((moe_cuda.EVIDENCE/"moe-stage-v1/tuned.json").read_bytes())["policy"])
         if control.cpu_q3!=4:

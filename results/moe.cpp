@@ -121,7 +121,7 @@ int main(int argc,char **argv) try {
     int merge_mode=setting("MOE_MERGE",0,2);
     int bridge_mode=setting("MOE_BRIDGE",0,2);
     int elastic=setting("MOE_ELASTIC",0,3);
-    int cta_mode=setting("MOE_CTA",0,4);
+    int cta_mode=setting("MOE_CTA",0,5);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -285,7 +285,8 @@ int main(int argc,char **argv) try {
         int tail_kernel=req.value("tail",tail_mode);
         int dense=req.value("dense",dense_mode);
         int cta=req.value("cta",cta_mode);
-        if (cta<0 || cta>4 || (cta && !dense) || (cta>=2 && gate!=2) || (cta>=3 && dense!=1))
+        if (cta<0 || cta>5 || (cta && !dense) || (cta>=2 && gate!=2) || (cta>=3 && dense!=1) ||
+                (cta==5 && tail_kernel!=2))
             throw std::invalid_argument("Staged inputs require dense and optionally one-warp gate");
         if (gate<0 || gate>2 || tail_kernel<0 || tail_kernel>2 || dense<0 || dense>3 ||
                 ((gate || tail_kernel || dense) && draft_depth))
