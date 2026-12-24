@@ -36,6 +36,14 @@ int main() {
     residency[6]=1;
     assert(micro_refresh(freq.data(),128,residency.data(),128)==0);
     assert(micro_refresh(freq.data(),127,residency.data(),128)==0);
+    // Vacancies can take an observed cold expert without a victim.
+    assert(micro_admit(freq.data(),128,residency.data(),128,1)==1+128*128+127);
+    assert(micro_admit(freq.data(),128,residency.data(),128,0)==0);
+    freq.fill(0);
+    freq[17]=5;
+    assert(micro_admit(freq.data(),128,residency.data(),128,1)==0);
+    freq[18]=freq[19]=6;
+    assert(micro_admit(freq.data(),128,residency.data(),128,1)==1+128*128+18);
     assert(blood_last_trap_code()==0);
     puts("2048 dispatch choices and prompt predictions passed");
 }

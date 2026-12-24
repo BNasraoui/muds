@@ -120,6 +120,7 @@ int main(int argc,char **argv) try {
     int q4_mode=setting("MOE_CPU_Q4",0,4);
     int merge_mode=setting("MOE_MERGE",0,2);
     int bridge_mode=setting("MOE_BRIDGE",0,2);
+    int elastic=setting("MOE_ELASTIC",0,2);
     std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
     cpu_set_t allowed;
     if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
@@ -193,7 +194,7 @@ int main(int argc,char **argv) try {
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
 #ifdef MICRO_SPLIT
-    split_init(model.get(),audit,split_decode,reserve,down!="off");
+    split_init(model.get(),audit,split_decode,reserve,down!="off",elastic);
 #endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     ggml_backend_dev_memory(gpu,&free,&total);
@@ -201,7 +202,8 @@ int main(int argc,char **argv) try {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
-                        {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
+                        {"split_slots",elastic==0?14:elastic==1?8:4},{"elastic",elastic},
+                        {"audit",audit},{"split_decode",split_decode},
                         {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},
                         {"neuron_depth",depth},
 #endif

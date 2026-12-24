@@ -52,6 +52,13 @@ pub fn prefetch(freq: [u32], mut picks: [u32]) -> u32 {
 @export("micro_refresh")
 @overflow(wrap)
 pub fn refresh(freq: [u32], residency: [u32]) -> u32 {
+    admit(freq, residency, 0)
+}
+
+// A vacancy needs no eviction. ID 128 denotes the next free slot.
+@export("micro_admit")
+@overflow(wrap)
+pub fn admit(freq: [u32], residency: [u32], vacant: u32) -> u32 {
     if freq.len() != 128 || residency.len() != 128 { return 0 }
     let low: u32 = 4294967295
     let high: u32 = 0
@@ -66,6 +73,10 @@ pub fn refresh(freq: [u32], residency: [u32]) -> u32 {
             low = freq[i]
             victim = i.to_u32()
         }
+    }
+    if vacant != 0 {
+        if high < 6 { return 0 }
+        return 1 + 128 * 128 + entrant
     }
     if high <= low || high - low < 6 { return 0 }
     1 + victim * 128 + entrant

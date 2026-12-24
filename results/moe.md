@@ -496,6 +496,20 @@ python3 results/moe_residency.py --capture out/my.routes.jsonl.gz
 python3 results/moe_residency.py out/my.routes.jsonl.gz
 ```
 
+`MOE_ELASTIC=1` reserves eight fixed gate/up pairs and one fixed down
+matrix per layer; mode 2 reserves four pairs and no fixed downs.
+Both modes require `MOE_REUSE=3`. First fill the normal four and
+three prompt slots, then admit into the empty slots after observing
+each decode step. Blood proposes at most one change per bank; apply
+at most eight pairs and five down matrices across all layers. Capacity
+is unchanged. The screen uses a fresh process for each placement in
+forward and reverse order because fixed weights are loaded at startup.
+
+```sh
+python3 results/moe_elastic.py measure out/my-elastic
+python3 results/moe_elastic.py check out/my-elastic
+```
+
 To measure how the cost of producing all logits scales with batch width,
 first build the split client, then build this separate diagnostic:
 

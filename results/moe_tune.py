@@ -147,14 +147,17 @@ def greedy_coverage(policy,row,audit):
         raise ValueError("Incomplete or unexpected GPU greedy work")
 
 
-def reuse_coverage(policy,row):
+def reuse_coverage(policy,row,elastic=0):
     early=row.get("early_hits",0)
     pairs=row.get("pair_changes",0)
     downs=row.get("down_changes",0)
     steps=len(row["ids"])-1
-    if (row.get("reuse",0)!=policy.reuse or min(early,pairs,downs)<0 or early%2
-            or pairs+downs>(8*steps if policy.reuse&2 else 0)
-            or pairs>steps*row["uploads"] or downs>steps*row["down_uploads"]):
+    if elastic:
+        invalid=elastic not in (1,2) or policy.reuse!=3 or pairs>8*steps or downs>5*steps
+    else:
+        invalid=(pairs+downs>(8*steps if policy.reuse&2 else 0)
+                 or pairs>steps*row["uploads"] or downs>steps*row["down_uploads"])
+    if row.get("reuse",0)!=policy.reuse or min(early,pairs,downs)<0 or early%2 or invalid:
         raise ValueError("Unexpected request-local replacements")
     uploads=row["uploads"] if policy.reuse&1 else 0
     if not 6*uploads<=early<=min(2*row["input"]*uploads,row["split_hot"]-row["decode_hot"]):
@@ -209,7 +212,7 @@ def bridge_coverage(policy,row,audit):
         raise ValueError("Incomplete pinned handoff")
 
 
-def validate(policy,device,ref,row,audit=False):
+def validate(policy,device,ref,row,audit=False,elastic=0):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
     expected.pop("gate")
@@ -223,15 +226,15 @@ def validate(policy,device,ref,row,audit=False):
     merge_coverage(policy,row,audit)
     q4_coverage(policy,row)
     dense_coverage(policy,row,audit)
-    reuse_coverage(policy,row)
+    reuse_coverage(policy,row,elastic)
     gate_coverage(policy,row,audit)
     greedy_coverage(policy,row,audit)
     if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
         raise ValueError("Unexpected execution policy")
     if row["workers"]!=(policy.threads if len(row["ids"])>1 else 0) or row["prompt_workers"]!=policy.threads:
         raise ValueError("Backend worker count mismatch")
-    moe_dispatch.coverage(row,policy.minimum,True,audit)
-    moe_down.coverage(row,policy.down,audit)
+    moe_dispatch.coverage(row,policy.minimum,True,audit,elastic)
+    moe_down.coverage(row,policy.down,audit,elastic)
     moe_cpu.coverage(row,policy.cpu_q3,audit)
     return not moe.changed([ref],[row])
 

@@ -5,6 +5,18 @@ import moe_tune as tune
 
 
 class Dispatch(unittest.TestCase):
+    def test_elastic_upload_limits_are_separate_and_causal(self):
+        p=tune.replace(tune.BASE,reuse=3,gpu_greedy=True)
+        row={"reuse":3,"ids":[1,2,151645],"input":41,"early_hits":900,
+             "uploads":104,"down_uploads":78,"split_hot":2000,"decode_hot":100,
+             "pair_changes":16,"down_changes":10}
+        tune.reuse_coverage(p,row,2)
+        for mistake in ({"pair_changes":17,"down_changes":0},{"down_changes":11,"pair_changes":0}):
+            with self.assertRaises(ValueError):
+                tune.reuse_coverage(p,{**row,**mistake},2)
+        with self.assertRaises(ValueError):
+            tune.reuse_coverage(p,row)
+
     def test_request_slot_refresh_accounts_for_uploads_and_prefill_work(self):
         policy=tune.replace(tune.BASE,gpu_greedy=True,gate=2,tail=2,reuse=3)
         self.assertIn(policy,tune.neighbors(tune.replace(policy,reuse=0),8,4))

@@ -19,7 +19,7 @@ def order(times):
     return forward+forward[::-1]
 
 
-def coverage(row,mode,audit):
+def coverage(row,mode,audit,elastic=0):
     predicted=mode in ("prompt","both","overlap")
     fixed=mode in ("fixed","both","overlap")
     uploads=row["down_uploads"]
@@ -33,16 +33,18 @@ def coverage(row,mode,audit):
         d=row[name]
         total=208*tokens if mode!="off" else 0
         hot,uses,launches=d["hot"],d["predicted"],d["launches"]
+        extra=26*(0,2,3)[elastic]
+        capacity=uploads+(extra if name=="down_decode" else 0)
         if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
-                or not 0<=uses<=tokens*uploads
+                or not 0<=uses<=tokens*capacity
                 or name=="down_prompt" and (uses<3*uploads or uploads>3*launches)
-                or not 0<=hot-uses<=(78*tokens if fixed else 0)
+                or not 0<=hot-uses<=((78-extra)*tokens if fixed else 0)
                 or not 0<=launches<=min(hot,26*batches)
                 or hot>launches*(128 if name=="down_prompt" else 1)*3*(fixed+predicted)):
             raise ValueError(f"Inconsistent {name} work")
 
 
-def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="NVIDIA GeForce GTX 1070"):
+def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="NVIDIA GeForce GTX 1070",elastic=0):
     if measure:
         env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN=server,MOE_SPLIT_DECODE="0")
         env.pop("MOE_CPU_Q3",None)
@@ -59,10 +61,11 @@ def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="N
         moe.measure(path,"split",26,requests,env)
     h,rows=serving.read(path)
     expected={"dispatch":1,"prefetch":True,"down":server,"placement":"split","count":26,
-              "engine":"llama.cpp","experts":128,"active":8,"split_slots":14,
+               "engine":"llama.cpp","experts":128,"active":8,"split_slots":(14,8,4)[elastic],
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":device}
-    if h.get("neuron_depth",0)!=depth or h.get("cpu_q3",0)!=cpu or any(h[k]!=v for k,v in expected.items()):
+    if (h.get("elastic",0)!=elastic or h.get("neuron_depth",0)!=depth or h.get("cpu_q3",0)!=cpu
+            or any(h[k]!=v for k,v in expected.items())):
         raise ValueError("Wrong down server configuration")
     summary=moe.summary(requests,h,rows)
     moe_dispatch.intervals(h["wall_ns"],rows)

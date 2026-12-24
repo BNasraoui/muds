@@ -15,7 +15,7 @@ struct SplitCounts {
     int bridged,bridge_checked;
     int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;
 };
-void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
+void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down,int elastic);
 void split_execution(int tile,int balance,bool timeline,int q4);
 void split_greedy(int vocab);
 void split_merge(int mode,int bridge);

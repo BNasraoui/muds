@@ -20,6 +20,7 @@
 #include <fstream>
 #include <future>
 #include <unordered_map>
+#include <utility>
 
 // Exported by b8057, not part of libllama's stable C API.
 const std::vector<std::pair<std::string,ggml_tensor *>> &
@@ -32,9 +33,11 @@ struct Bank {
     int layer,part;
 };
 constexpr int fixed_slots=26*14*2;
+int fixed_pairs=14,fixed_down=3;
 std::unordered_map<const void *,Bank> banks;
 struct Forecast {
     Slots slot;
+    int next_pair,next_down;
     bool issued;
     std::array<uint32_t,128> scores;
 };
@@ -151,37 +154,45 @@ void refresh_slots() {
             uint32_t state[128];
             for (int id=0;id<128;id++) {
                 int s=down_banks[l].active[id];
-                state[id]=down?(s<0?0:s<3?1:2):(fixed[id]>=0?1:f.slot[id]>=0?2:0);
+                state[id]=down?(s<0?0:s<fixed_down?1:2):(fixed[id]>=0?1:f.slot[id]>=0?2:0);
             }
-            int pair=int(micro_refresh(f.scores.data(),128,state,128))-1;
-            if (blood_last_trap_code() || pair>=128*128) std::abort();
+            bool vacant=down?f.next_down<3:f.next_pair<14;
+            int pair=int(micro_admit(f.scores.data(),128,state,128,vacant))-1;
+            if (blood_last_trap_code() || pair>=129*128) std::abort();
             if (pair<0) continue;
             int a=pair/128,b=pair%128;
-            if (state[a]!=2 || state[b]) std::abort();
-            options[n++]={l,a,b,down,f.scores[b]-f.scores[a]};
+            if ((a==128?!vacant:state[a]!=2) || state[b]) std::abort();
+            options[n++]={l,a,b,down,f.scores[b]-(a==128?0:f.scores[a])};
         }
     }
-    // Cap PCIe traffic at eight replacements per step. Stable ties
-    // follow layer order and prefer a gate/up pair to a down matrix.
+    // Original mode shares an eight-update limit. Elastic mode also
+    // admits up to five downs on their independent upload stream.
     std::stable_sort(options.begin(),options.begin()+n,[](auto a,auto b){return a.gain>b.gain;});
-    for (int i=0;i<std::min(n,8);i++) {
+    int pairs=0,downs=0;
+    for (int i=0;i<n;i++) {
         auto [l,a,b,down,gain]=options[i];
+        if (fixed_pairs==14 && i>=8) break;
+        if (fixed_pairs!=14 && (down?downs>=5:pairs>=8)) continue;
+        auto &f=forecasts[l];
         if (down) {
+            downs++;
             auto &bank=down_banks[l];
             auto w=bank.weight;
             const void *matrix=static_cast<const char *>(w->data)+b*w->nb[2];
-            down_upload(gpu,l,bank.active[a],&matrix,1,true);
-            std::swap(bank.active[a],bank.active[b]);
+            int slot=a==128?f.next_down++:std::exchange(bank.active[a],-1);
+            down_upload(gpu,l,slot,&matrix,1,true);
+            bank.active[b]=slot;
             counts.down_changes++;
         } else {
-            auto &f=forecasts[l];
+            pairs++;
             const void *matrices[2];
             for (int j=0;j<2;j++) {
                 auto w=sources[l][j];
                 matrices[j]=static_cast<const char *>(w->data)+b*w->nb[2];
             }
-            split_prefetch(gpu,f.slot[a],matrices,2);
-            std::swap(f.slot[a],f.slot[b]);
+            int slot=a==128?2*(l*14+f.next_pair++):std::exchange(f.slot[a],-1);
+            split_prefetch(gpu,slot,matrices,2);
+            f.slot[b]=slot;
             counts.pair_changes++;
         }
     }
@@ -229,7 +240,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
         counts.groups[available]++;
         counts.total+=16;
         for (int j=0;j<8;j++) if (mask&(1u<<j)) {
-            if (slot[0][j]>=fixed_slots) counts.predicted+=2;
+            if (first.slots[ids[j]]<0) counts.predicted+=2;
             for (int p=0;p<2;p++) {
                 batch->jobs[jobs]={slot[p][j],0};
                 scatter[jobs++]=static_cast<float *>(dst[p]->data)+768*j;
@@ -401,7 +412,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
                 if (hot>=128*down_slots) std::abort();
                 auto &job=batch->jobs[hot];
                 job.slot=slots[id];
-                counts.down_predicted+=job.slot>=3;
+                counts.down_predicted+=job.slot>=fixed_down;
                 quant(static_cast<const float *>(input->data)+768*k,job.input,768);
                 scatter[hot++]=k;
             }
@@ -525,7 +536,9 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 }
 }
 
-void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve,bool down) {
+void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve,bool down,int elastic) {
+    fixed_pairs=elastic==0?14:elastic==1?8:4;
+    fixed_down=elastic==0?3:elastic==1?1:0;
     audit=enable_audit;
     decode=enable_decode;
     reserve=enable_reserve;
@@ -535,7 +548,6 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
     gpu=split_create(fixed_slots+(reserve?26*8:0),down);
-    int slot=0;
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
         auto it=std::find_if(tensors.begin(),tensors.end(),[&](const auto &v){return v.first==name;});
@@ -550,10 +562,12 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         sources[i][bank.part]=w;
         auto &slots=bank.slots;
         slots.fill(-1);
-        for (int id:profile[i]) {
+        for (int j=0;j<fixed_pairs;j++) {
+            int id=profile[i][j];
             if (id<0 || id>=128 || slots[id]!=-1) throw std::runtime_error("Invalid expert id");
+            int slot=2*(14*i+j)+bank.part;
             slots[id]=slot;
-            split_upload(gpu,slot++,static_cast<const char *>(w->data)+id*w->nb[2]);
+            split_upload(gpu,slot,static_cast<const char *>(w->data)+id*w->nb[2]);
         }
     }
     if (down) {
@@ -570,12 +584,12 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
             bank.fixed.fill(-1);
             down_layers[w->data]=i;
             const void *matrices[3];
-            for (int j=0;j<3;j++) {
+            for (int j=0;j<fixed_down;j++) {
                 int id=profile[i][j];
                 bank.fixed[id]=j;
                 matrices[j]=static_cast<const char *>(w->data)+id*w->nb[2];
             }
-            down_upload(gpu,i,0,matrices,3);
+            if (fixed_down) down_upload(gpu,i,0,matrices,fixed_down);
         }
         split_wait(gpu);
     }
@@ -802,6 +816,7 @@ void split_decoded() { counts.tail_ns+=tick(); }
 void split_sampled() { counts.sample_ns+=tick(); }
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
+    if (fixed_pairs!=14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");
     if (reuse<0 || reuse>3 || (reuse && (!preload || down!="overlap" || neurons || !vocab_size)))
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;
@@ -833,6 +848,8 @@ void split_request(int threshold,bool preload,const std::string &down,int cpu,bo
     generating=false;
     if (predict) for (auto &f:forecasts) {
         f.slot.fill(-1);
+        f.next_pair=fixed_pairs;
+        f.next_down=fixed_down;
         f.issued=false;
         f.scores.fill(0);
     }
