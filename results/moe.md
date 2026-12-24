@@ -231,6 +231,59 @@ python3 results/moe_neuron.py measure out/neuron-new serial-confirm
 python3 results/moe_neuron.py measure out/neuron-new combined
 ```
 
+## Hardware autotuning
+
+The bounded tuner targets the split 26-bank build above (Linux x86-64,
+AVX2/FMA/F16C, GCC/libgomp, one NVIDIA device, Python 3.11+). Start in
+the Micro root, with the pinned checkpoint and CUDA libraries in their
+default locations. Use a new results folder for each measurement.
+
+```sh
+sh results/build_moe_split.sh
+python3 results/moe_tune.py measure out/my-tuning
+python3 results/moe_tune.py check out/my-tuning
+python3 results/moe_tune.py run out/my-tuning
+python3 results/moe_tune.py run out/my-tuning --prompt "What causes a rainbow?" --cap 96
+```
+
+`run` starts an interactive session unless given `--prompt`. It uses
+only `tuned.json`, never saved answers. `check` replays selection on
+CPU without initializing CUDA. For independent tokenization, add the
+`--verify` argument shown below to `measure` or `check`. The first
+measurement includes a full checkpoint SHA-256 check; later launches
+compare file size and modification time, CPU topology and affinity,
+GPU and driver, binary/library hashes and the expert profile. Retune
+after changing the build or device. The memory guard requires 9 GiB of
+available host RAM and at least 7,843 MiB plus 64 MiB spare on the GPU,
+using the higher measured allocation if applicable. This is a preflight
+estimate; the trial uses a fixed cache allocation.
+
+The tuner starts at mode 4, four unpinned workers, 16-row tiles,
+minimum one hit and overlapping transfers. A single loaded search
+process tests three groups of changes. Each group starts from the
+previous winner; each candidate processes the same three development
+requests in forward and reverse policy order.
+
+1. `MOE_THREADS` and `MOE_CORES` (a comma-separated CPU list): test
+   worker counts up to eight, preferring separate physical cores when
+   pinning. The JSON response reports the observed CPU team sizes.
+2. `MOE_TILE` (8, 16, 32) and `MOE_BALANCE` (unset, 1, 2): vary the
+   row tile or shift about 1/8 or 1/4 of the lead worker's decode rows
+   to peers in 16-row units, allowing for GPU submission and scatter.
+3. `MOE_CPU_Q3` (3, 4), `MOE_DISPATCH` (1, 2) and `MOE_DOWN` (overlap,
+   both, fixed, tiles): vary unpack reuse, dispatch and transfer policy.
+
+One move per group is allowed. Changed IDs, text or stops disqualify
+a candidate, so the visible-token count is fixed for every eligible
+comparison. Moving requires more than 1% less external wall time.
+The frozen candidate must beat the original control in **both** orders
+on [six separate requests](moe_tune_cases.json) with the same aggregate
+threshold. Otherwise the tuner keeps the control. Before writing a
+profile it audits the chosen policy on those requests and six microbatch
+boundaries. Profiling and audits are excluded from rates. A repeated
+run on these same prompts is a regression check, not new holdout data.
+See [measurements and replay](../evidence/moe-tune-v1/).
+
 ## Reproduce
 
 The [six prompts](moe_cases.json) cover arithmetic, translation, ordering,

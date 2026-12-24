@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <cstdint>
 struct llama_model;
 struct SplitCounts {
     int hot,total,checked,launches,uploads,predicted;
@@ -7,8 +8,14 @@ struct SplitCounts {
     int down_total,down_hot,down_predicted,down_uploads,down_launches,down_checked;
     int paired,quads,singles,zero_tiles[4];
     int pruned_rows;
+    int workers,graphs;
+    int64_t first_ns,gaps_ns,graphs_ns,tail_ns,sample_ns;
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down);
+void split_execution(int tile,int balance,bool timeline);
+void split_step();
+void split_decoded();
+void split_sampled();
 void split_request(int minimum,bool predict,const std::string &down,int cpu,bool neurons);
 void split_drafting(bool enabled);
 SplitCounts split_draft_counts();

@@ -13,6 +13,9 @@
 #ifdef MICRO_SPLIT
 #include "moe_split.h"
 #include "moe_neuron.h"
+#include <omp.h>
+#include <sched.h>
+#include <sstream>
 #endif
 
 using Json=nlohmann::json;
@@ -42,6 +45,35 @@ static int number(const std::string &value,int limit) {
     return x;
 }
 
+#ifdef MICRO_SPLIT
+// Use the same libgomp team as the CPU backend. Restore the original
+// allowed mask when changing from pinned to unpinned in a tuning run.
+static void workers(const cpu_set_t &allowed,int count,const std::string &cores) {
+    std::istringstream list(cores);
+    std::vector<int> ids;
+    std::string entry;
+    while (std::getline(list,entry,',')) {
+        size_t n;
+        int id=std::stoi(entry,&n);
+        if (n!=entry.size() || id<0 || id>=CPU_SETSIZE || !CPU_ISSET(id,&allowed))
+            throw std::invalid_argument("CPU outside process affinity");
+        ids.push_back(id);
+    }
+    if (!cores.empty() && int(ids.size())!=count) throw std::invalid_argument("Wrong core count");
+    int errors=0;
+    #pragma omp parallel num_threads(count) reduction(+:errors)
+    {
+        cpu_set_t mask=allowed;
+        if (!ids.empty()) {
+            CPU_ZERO(&mask);
+            CPU_SET(ids[omp_get_thread_num()],&mask);
+        }
+        if (omp_get_num_threads()!=count || sched_setaffinity(0,sizeof(mask),&mask)!=0) ++errors;
+    }
+    if (errors) throw std::runtime_error("Cannot apply CPU worker affinity");
+}
+#endif
+
 int main(int argc,char **argv) try {
     if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL PLACEMENT COUNT json|warm|ask|trace [CAP]");
     std::string placement=argv[2],mode=argv[4];
@@ -68,6 +100,18 @@ int main(int argc,char **argv) try {
     int dispatch=policy?number(policy,8):0;
     const char *q3=std::getenv("MOE_CPU_Q3");
     int cpu=q3?number(q3,4):0;
+    auto setting=[](const char *key,int fallback,int maximum) {
+        const char *s=std::getenv(key);
+        return s?number(s,maximum):fallback;
+    };
+    int threads=setting("MOE_THREADS",4,8),tile=setting("MOE_TILE",16,32);
+    int balance=setting("MOE_BALANCE",0,2);
+    std::string cores=std::getenv("MOE_CORES")?std::getenv("MOE_CORES"):"";
+    cpu_set_t allowed;
+    if (sched_getaffinity(0,sizeof(allowed),&allowed)) throw std::runtime_error("Cannot read CPU affinity");
+    std::string last_cores;
+    int last_threads=4;
+    omp_set_dynamic(0);
     const char *neurons=std::getenv("MOE_NEURON");
     int depth=neurons?number(neurons,2):0;
     if (cpu && !dispatch) throw std::invalid_argument("MOE_CPU_Q3 requires MOE_DISPATCH");
@@ -188,6 +232,18 @@ int main(int argc,char **argv) try {
         // benchmark can request that diagnostic explicitly.
         bool serial=!req.value("experimental_batch",false);
         if (draft_depth<0 || draft_depth>depth) throw std::invalid_argument("Invalid draft depth");
+        int team=req.value("threads",threads),rows=req.value("tile",tile),discount=req.value("balance",balance);
+        std::string pin=req.value("cores",cores);
+        bool timeline=req.value("timeline",false);
+        if (team<1 || team>8 || (draft_depth && (team!=4 || timeline)))
+            throw std::invalid_argument("Invalid worker count or draft profiler");
+        if (team!=last_threads || pin!=last_cores) {
+            workers(allowed,team,pin);
+            llama_set_n_threads(ctx.get(),team,team);
+            last_threads=team;
+            last_cores=pin;
+        }
+        split_execution(rows,discount,timeline);
         split_request(minimum,predict_weights,down_mode,cpu_mode,draft_depth!=0);
         int proposed=0,rounds=0,accepted=0,verified=0;
         int64_t draft_ns=0,verify_ns=0;
@@ -251,8 +307,18 @@ int main(int argc,char **argv) try {
                     throw std::runtime_error("Speculative KV position mismatch");
                 continue;
             }
+            if (timeline) {
+                split_step();
+                if (llama_decode(ctx.get(),llama_batch_get_one(&ids.back(),1))!=0)
+                    throw std::runtime_error("Profile decode failed");
+                split_decoded();
+                ids.push_back(llama_sampler_sample(sampler.get(),ctx.get(),-1));
+                split_sampled();
+            } else
 #endif
-            ids.push_back(predict(&ids.back(),1));
+            {
+                ids.push_back(predict(&ids.back(),1));
+            }
             if (!json) emit(ids.back());
         }
         auto render=Clock::now();
@@ -271,6 +337,16 @@ int main(int argc,char **argv) try {
             row["decode_hot"]=stats.hot;
             row["decode_total"]=stats.total;
             row["minimum"]=minimum;
+            row["workers"]=stats.workers;
+            row["prompt_workers"]=prompt_counts.workers;
+            row["threads"]=team;
+            row["cores"]=pin;
+            row["tile"]=rows;
+            row["balance"]=discount;
+            if (timeline) {
+                row["timeline"]={{"graphs",stats.graphs},{"start",stats.first_ns},{"gaps",stats.gaps_ns},
+                                 {"expert",stats.graphs_ns},{"tail",stats.tail_ns},{"sample",stats.sample_ns}};
+            }
             row["prefetch"]=predict_weights;
             row["launches"]=stats.launches;
             row["groups"]=stats.groups;

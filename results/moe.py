@@ -94,7 +94,9 @@ def measure(path,placement,count,items,env=None):
             header=receive()
             begin=perf_counter_ns()
             previous=begin
-            for item in items:
+            # A tuning schedule can propose its next block from completed
+            # rows. Its decision time remains in the external intervals.
+            for item in (items(rows) if callable(items) else items):
                 sent=perf_counter_ns()
                 print(json.dumps(item),file=proc.stdin,flush=True)
                 row=receive()

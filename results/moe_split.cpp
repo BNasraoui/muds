@@ -8,6 +8,7 @@
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
 #include <array>
+#include <chrono>
 #include <cstring>
 #include <dlfcn.h>
 #include <fstream>
@@ -41,6 +42,25 @@ bool down_enabled=false,down_predict=false,overlap=false;
 bool reserve=false,predict=false,generating=false;
 int minimum=0;
 int cpu_q3=0;
+int tile_rows=16,lead_discount=0;
+bool timing=false;
+using Timer=std::chrono::steady_clock;
+Timer::time_point stamp;
+int step_graphs=0;
+int64_t tick() {
+    auto now=Timer::now();
+    auto delta=std::chrono::duration_cast<std::chrono::nanoseconds>(now-stamp).count();
+    stamp=now;
+    return delta;
+}
+
+// Thread zero also submits copies and scatters GPU results. Give it
+// less decode work, sharing the remainder in cache-line sized chunks.
+int boundary(int rows,int i,int threads) {
+    if (!lead_discount || threads==1 || i==0) return i*rows/threads;
+    int lead=(rows/threads*(8-lead_discount)/8)/16*16;
+    return lead+((rows-lead)/16*(i-1)/(threads-1))*16;
+}
 SplitGPU *gpu=nullptr;
 bool audit=false;
 bool decode=false;
@@ -128,6 +148,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
     int jobs=0;
     float *scatter[16];
     if (!thread) {
+        counts.workers=threads;
         counts.groups[available]++;
         counts.total+=16;
         for (int j=0;j<8;j++) if (mask&(1u<<j)) {
@@ -150,7 +171,7 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
         for (int j=0;j<8;j++) if (!(mask&(1u<<j))) {
             auto *matrix=static_cast<const char *>(w->data)+ids[j]*w->nb[2];
             auto *out=static_cast<float *>(dst[p]->data)+768*j;
-            int begin=thread*768/threads,end=(thread+1)*768/threads;
+            int begin=boundary(768,thread,threads),end=boundary(768,thread+1,threads);
             const auto &neurons=masks[first.layer][ids[j]];
             if (drafting && neurons.seen) {
                 if (threads!=4) std::abort();
@@ -211,7 +232,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     // Share each CPU weight tile across all tokens routed to that expert.
     for (int id=0;id<128;id++) {
         if (head[id]<0) continue;
-        for (int base=thread*16;base<768;base+=threads*16) {
+        for (int base=thread*tile_rows;base<768;base+=threads*tile_rows) {
             const char *tile=w+id*weight->nb[2]+base*880;
             int j=head[id];
             if (cpu_q3==4) {
@@ -220,7 +241,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                     if (l<0 || next[l]<0) break;
                     int m=next[l];
                     if (!base) counts.quads+=4;
-                    for (int r=0;r<16;r++)
+                    for (int r=0;r<tile_rows;r++)
                         q3_row<4>(tile+r*880,q[j/8],out+j*768+base+r,q[k/8],out+k*768+base+r,
                                   q[l/8],out+l*768+base+r,q[m/8],out+m*768+base+r);
                     j=next[m];
@@ -230,13 +251,13 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
                 while (j>=0 && next[j]>=0) {
                     int k=next[j];
                     if (!base) counts.paired+=2;
-                    for (int r=0;r<16;r++)
+                    for (int r=0;r<tile_rows;r++)
                         q3_row<2>(tile+r*880,q[j/8],out+j*768+base+r,q[k/8],out+k*768+base+r);
                     j=next[k];
                 }
             }
             for (;j>=0;j=next[j])
-                for (int r=0;r<16;r++)
+                for (int r=0;r<tile_rows;r++)
                     dot(2048,out+j*768+base+r,0,tile+r*880,0,q[j/8],0,1);
         }
     }
@@ -247,6 +268,7 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
             memcpy(out+768*scatter[j],result+768*j,768*sizeof(float));
     }
     counts.total+=8*n;
+    counts.workers=threads;
     counts.hot+=hot;
     counts.launches+=hot!=0;
     if (predict && !generating && bank.part==0) forecast(bank.layer,ids);
@@ -296,8 +318,10 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
         auto *matrix=static_cast<const char *>(w->data)+id*w->nb[2];
         for (int k=head[id];k>=0;k=next[k])
             quant(static_cast<const float *>(input->data)+768*k,q[k/8],768);
-        for (int base=thread*2048/threads;base<(thread+1)*2048/threads;base+=16) {
-            int end=std::min(base+16,(thread+1)*2048/threads);
+        int begin=generating?boundary(2048,thread,threads):thread*2048/threads;
+        int limit=generating?boundary(2048,thread+1,threads):(thread+1)*2048/threads;
+        for (int base=begin;base<limit;base+=tile_rows) {
+            int end=std::min(base+tile_rows,limit);
             for (int k=head[id];k>=0;k=next[k])
                 for (int r=base;r<end;r++)
                     dot(768,out+k*2048+r,0,matrix+r*w->nb[1],0,q[k/8],0,1);
@@ -450,6 +474,21 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     ggml_free(ctx);
 }
 
+void split_execution(int tile,int balance,bool timeline) {
+    if ((tile!=8 && tile!=16 && tile!=32) || balance<0 || balance>2)
+        throw std::invalid_argument("Invalid tile or lead discount");
+    tile_rows=tile;
+    lead_discount=balance;
+    timing=timeline;
+}
+
+void split_step() {
+    step_graphs=0;
+    stamp=Timer::now();
+}
+void split_decoded() { counts.tail_ns+=tick(); }
+void split_sampled() { counts.sample_ns+=tick(); }
+
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons) {
     if (cpu<0 || cpu>4 || (cpu && !threshold)) throw std::invalid_argument("Invalid CPU Q3 policy");
     cpu_q3=cpu;
@@ -517,6 +556,10 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
     auto **nodes=ggml_graph_nodes(graph);
     int n=ggml_graph_n_nodes(graph);
     if (!gpu || std::none_of(nodes,nodes+n,[](auto *t){return matches(*t);})) return original(graph,plan);
+    if (timing && generating) {
+        (step_graphs++?counts.gaps_ns:counts.first_ns)+=tick();
+        counts.graphs++;
+    }
     auto *ctx=ggml_init({ggml_graph_overhead_custom(2*n,false)+1024,nullptr,true});
     auto *view=ggml_new_graph_custom(ctx,2*n,false);
     std::vector<ggml_tensor> ops;
@@ -547,5 +590,6 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
     }
     auto status=original(view,plan);
     ggml_free(ctx);
+    if (timing && generating) counts.graphs_ns+=tick();
     return status;
 }

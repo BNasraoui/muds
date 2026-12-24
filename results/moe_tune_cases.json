@@ -1,0 +1,8 @@
+[
+  {"task":"freight","prompt":"A truck carries eight crates weighing 17 kilograms each and another two weighing 22 kilograms each. Its load limit is 225 kilograms. How many more kilograms can it carry? Give one sentence.","cap":72},
+  {"task":"library","prompt":"Summarize this announcement in two sentences for families. Preserve the location, schedule and cost: The Northside Library on Oak Lane has announced a new Saturday morning reading club for young children. The first meeting is on 15 February. Meetings will start at 10:15 and finish at 11:00. Admission is free. A parent or guardian must stay for the entire session.","cap":98},
+  {"task":"gaps","prompt":"Write a Python function missing(xs) that returns a sorted list of every missing integer between the smallest and largest numbers in xs. Duplicates are allowed. Return an empty list when xs is empty. Give just the code.","cap":112},
+  {"task":"portuguese","prompt":"Translate the following into Brazilian Portuguese without extra explanation: Please leave the package with the doorman if I am out. I will call you when I get back from the airport.","cap":68},
+  {"task":"headphones","prompt":"How do noise-cancelling headphones reduce the hum of an airplane engine? Explain in two short sentences for a high school student.","cap":75},
+  {"task":"weather","prompt":"Monday was 16 degrees Celsius. Tuesday was two degrees warmer, and on Wednesday it was four degrees colder than on Tuesday. Thursday matched Monday. Give the four days with their temperatures as a JSON object. Spell out each weekday in full as a key. Use integers for the values and omit any commentary.","cap":72}
+]

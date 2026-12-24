@@ -24,7 +24,7 @@ if [ "${1:-}" != test ]; then
     sh results/build_dispatch.sh
     compile results/moe.cpp
     mv "$tmp" out/moe-local-server
-    compile -DMICRO_SPLIT -Iout results/moe.cpp results/moe_split.cpp out/libdispatch.a -lpthread -lm
+    compile -DMICRO_SPLIT -fopenmp -Iout results/moe.cpp results/moe_split.cpp out/libdispatch.a -lpthread -lm
     python3 results/moe_split.py profile
     mv "$tmp" out/moe-split-server
 fi

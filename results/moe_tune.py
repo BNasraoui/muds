@@ -1,0 +1,316 @@
+"""Bounded, output-gated hill climb for the split Qwen3-30B-A3B client."""
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from dataclasses import asdict, dataclass, replace
+from pathlib import Path
+
+import moe
+import moe_cpu
+import moe_dispatch
+import moe_down
+import moe_split
+import serving
+
+
+@dataclass(frozen=True)
+class Policy:
+    threads:int=4
+    pin:bool=False
+    tile:int=16
+    balance:int=0
+    cpu_q3:int=4
+    minimum:int=1
+    down:str="overlap"
+
+    def request(self,device):
+        settings=asdict(self)
+        settings.pop("pin")
+        cores=device["order"][:self.threads] if self.pin else []
+        return dict(settings,cores=",".join(map(str,cores)))
+
+
+BASE=Policy()
+CASES=Path(__file__).with_name("moe_tune_cases.json")
+CHECKPOINT="e145c9d2f5d11c9583eb099aa75100b7ab943e77d5240c9a2cd936f81c89ef43"
+# Measured from before CUDA context creation on the reference host.
+MIN_GPU_MIB=7843
+
+
+def cpu_order(topology,allowed):
+    groups={}
+    for cpu,core,socket in topology:
+        if cpu in allowed:
+            groups.setdefault((socket,core),[]).append(cpu)
+    if not groups:
+        raise ValueError("No CPUs available")
+    order=[ids[i] for i in range(max(map(len,groups.values()))) for ids in groups.values() if i<len(ids)]
+    return order,len(groups)
+
+
+def digest(path):
+    with open(path,"rb") as f:
+        return hashlib.file_digest(f,"sha256").hexdigest()
+
+
+def hardware():
+    topology=subprocess.check_output(["lscpu","-p=cpu,core,socket"],text=True)
+    order,physical=cpu_order([list(map(int,s.split(","))) for s in topology.splitlines()
+                              if not s.startswith("#")],os.sched_getaffinity(0))
+    cpu=next(line.split(":",1)[1].strip() for line in Path("/proc/cpuinfo").read_text().splitlines()
+             if line.startswith("model name"))
+    mem={s.split(":")[0]:int(s.split()[1])//1024 for s in Path("/proc/meminfo").read_text().splitlines()
+         if s.startswith(("MemTotal:","MemAvailable:"))}
+    gpu=subprocess.check_output(["nvidia-smi","--query-gpu=name,memory.total,memory.free,driver_version,compute_cap",
+                                 "--format=csv,noheader,nounits"],text=True).strip().splitlines()
+    if len(gpu)!=1:
+        raise ValueError("Expected one NVIDIA device")
+    name,total,free,driver,arch=map(str.strip,gpu[0].split(","))
+    paths=["ask-moe","out/moe-split-server","out/moe-profile.json"]+[
+        f"out/gtx-build/bin/lib{lib}.so" for lib in ("llama","ggml","ggml-base","ggml-cpu","ggml-cuda")]
+    stat=Path(moe.model).stat()
+    return {"cpu":cpu,"order":order,"physical":physical,"ram_mib":mem["MemTotal"],
+            "available_mib":mem["MemAvailable"],"gpu":name,"vram_mib":int(total),"free_mib":int(free),
+            "driver":driver,"arch":arch,"runtime":{p:digest(p) for p in paths},
+            "model":moe.model,"size":stat.st_size,"mtime":stat.st_mtime_ns}
+
+
+def compatible(saved,current,weight_mib):
+    if (saved.keys()!=current.keys() or
+            any(current[k]!=v for k,v in saved.items() if k not in ("free_mib","available_mib"))):
+        raise ValueError("Hardware, CPU affinity, checkpoint or runtime changed; retune")
+    if current["free_mib"]<weight_mib+64 or current["available_mib"]<9216:
+        raise ValueError("Insufficient free GPU or host memory for split overlap")
+
+
+def neighbors(p,logical,physical):
+    counts=sorted({3,4,physical,logical,8})
+    teams=[replace(p,threads=n,pin=pin) for n in counts if 2<=n<=min(logical,8)
+           for pin in (False,True) if not pin or n in (physical,logical,4)]
+    work=[replace(p,tile=t) for t in (8,16,32)]+[replace(p,balance=i) for i in (0,1,2)]
+    placement=[replace(p,cpu_q3=k) for k in (3,4)]+[replace(p,minimum=m) for m in (1,2)]
+    placement.extend(replace(p,down=d) for d in ("overlap","both","fixed","tiles"))
+    return list(dict.fromkeys(teams+work+placement))
+
+
+def choose(current,times,bad):
+    if current in bad:
+        raise ValueError("Incumbent changed output")
+    best=min((p for p in times if p not in bad),key=lambda p:sum(times[p]))
+    return best if sum(times[best])<.99*sum(times[current]) else current
+
+
+def promote(candidate,times,bad,audited):
+    if BASE in bad:
+        raise ValueError("Control changed output")
+    if (audited and candidate not in bad and len(times[candidate])==2
+            and all(a<b for a,b in zip(times[candidate],times[BASE],strict=True))
+            and choose(BASE,times,bad)==candidate):
+        return candidate
+    return BASE
+
+
+def validate(policy,device,ref,row,audit=False):
+    expected=policy.request(device)
+    if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
+        raise ValueError("Unexpected execution policy")
+    if row["workers"]!=(policy.threads if len(row["ids"])>1 else 0) or row["prompt_workers"]!=policy.threads:
+        raise ValueError("Backend worker count mismatch")
+    moe_dispatch.coverage(row,policy.minimum,True,audit)
+    moe_down.coverage(row,policy.down,audit)
+    moe_cpu.coverage(row,policy.cpu_q3,audit)
+    return not moe.changed([ref],[row])
+
+
+def block(rows,start,policies,device,items,refs,audit=False):
+    times={}
+    bad=set()
+    for i,p in enumerate(policies):
+        offset=start+i*len(items)
+        group=rows[offset:offset+len(items)]
+        for ref,row in zip(refs,group,strict=True):
+            if not validate(p,device,ref,row,audit):
+                bad.add(p)
+        times.setdefault(p,[]).append(sum(r["interval_ns"] for r in group))
+    return times,bad
+
+
+def search(rows,device,dev,refs,decision):
+    # Three coordinate steps. Only development responses enter this generator.
+    current=BASE
+    start=0
+    subset=[1,2,4]
+    items=[dev[i] for i in subset]
+    targets=[refs[i] for i in subset]
+    for fields in (("threads","pin"),("tile","balance"),("cpu_q3","minimum","down")):
+        options=neighbors(current,len(device["order"]),device["physical"])
+        forward=[current]+[p for p in options if any(getattr(p,k)!=getattr(current,k) for k in fields)]
+        order=forward+forward[::-1]
+        for p in order:
+            for item in items:
+                yield dict(item,**p.request(device))
+        times,bad=block(rows,start,order,device,items,targets)
+        current=choose(current,times,bad)
+        print("step",fields,[(round(sum(t)/1e9,3),p in bad) for p,t in times.items()],"selected",current,flush=True)
+        start+=len(order)*len(items)
+    decision.append(current)
+
+
+def environment(policy,device):
+    env={k:v for k,v in os.environ.items() if not k.startswith(("MOE_","OMP_","GOMP_","GGML_"))
+         and k not in ("LLAMA_BUILD","CUDA_HOME")}
+    settings=policy.request(device)
+    return dict(env,MOE_PLACEMENT="split",MOE_COUNT="26",MOE_DISPATCH=str(policy.minimum),
+                MOE_DOWN=policy.down,MOE_CPU_Q3=str(policy.cpu_q3),MOE_PREFETCH="1",
+                MOE_THREADS=str(policy.threads),MOE_TILE=str(policy.tile),MOE_CORES=settings["cores"],
+                **({"MOE_BALANCE":str(policy.balance)} if policy.balance else {}))
+
+
+def phase(path,items,device,measure,tokenizer,audit=False):
+    if measure:
+        env=environment(BASE,device)
+        if audit:
+            env["MOE_AUDIT"]="1"
+        moe.measure(path,"split",26,items,env)
+    return moe_down.session(path,items,"overlap",audit,False,tokenizer,4,device=device["gpu"])
+
+
+def climb(folder,dev,refs,device,measure,tokenizer):
+    path=folder/"search.jsonl"
+    if measure:
+        if json.loads(Path("out/moe-profile.json").read_bytes())!=moe_split.frozen_profile():
+            raise ValueError("Unexpected expert profile")
+        moe.measure(path,"split",26,lambda rows:search(rows,device,dev,refs,[]),environment(BASE,device))
+    _,rows=serving.read(path)
+    selected=[]
+    requests=list(search(rows,device,dev,refs,selected))
+    _,_,summary=phase(path,requests,device,False,tokenizer)
+    print("search session",summary)
+    return selected[0]
+
+
+def profile(folder,dev,refs,device,measure,tokenizer):
+    requests=[dict(item,timeline=True) for item in dev]
+    h,rows,_=phase(folder/"profile.jsonl",requests,device,measure,tokenizer)
+    keys=("start","gaps","expert","tail","sample")
+    for ref,row in zip(refs,rows,strict=True):
+        t=row["timeline"]
+        if (not validate(BASE,device,ref,row) or t["graphs"]!=26*(len(row["ids"])-1)
+                or not 0<=sum(t[k] for k in keys)<=row["decode_ns"]):
+            raise ValueError("Invalid timeline or changed output")
+    steps=sum(len(r["ids"])-1 for r in rows)
+    print("profile ms/step",{k:sum(r["timeline"][k] for r in rows)/steps/1e6 for k in keys})
+    return (h["gpu_free_before"]-h["gpu_free_ready"]+2**20-1)//2**20
+
+
+def trial(folder,name,order,items,refs,device,measure,tokenizer):
+    requests=[dict(item,**p.request(device)) for p in order for item in items]
+    audit=name=="audit"
+    _,rows,summary=phase(folder/(name+".jsonl"),requests,device,measure,tokenizer,audit)
+    times,bad=block(rows,0,order,device,items,refs,audit)
+    if audit:
+        print("audit",sum(r["split_checked"]+r["down_prompt"]["checked"]+
+                          r["down_decode"]["checked"] for r in rows),"values",len(rows),"requests")
+    else:
+        print(name,"session",summary)
+        for p,passes in times.items():
+            group=[r for i,r in enumerate(rows) if order[i//len(items)]==p]
+            visible=sum(len(r["ids"])-r["eog"] for r in group)
+            print(p,passes,"CHANGED" if p in bad else "matched",visible,"visible",
+                  visible*1e9/sum(passes),"tok/s",flush=True)
+    return times,bad
+
+
+def evaluate(folder,device,measure,tokenizer):
+    dev=moe.requests()
+    fresh=json.loads(CASES.read_bytes())
+    items=dev+fresh
+    ref_path=folder/"reference.jsonl"
+    if measure:
+        moe.measure(ref_path,"local",26,items,environment(BASE,device))
+    h,refs=serving.read(ref_path)
+    if (h["target"]!=moe.model or h["device"]!=device["gpu"] or h["placement"]!="local"
+            or h["count"]!=26 or h["threads"]!=4 or h["op_offload"] or h["trace"] or h["context"]!=2048
+            or h["parameters"]!=30532122624 or h.get("audit") or h.get("split_slots")):
+        raise ValueError("Expected fresh local greedy reference")
+    moe.summary(items,h,refs)
+    if tokenizer:
+        moe.verify_tokens(tokenizer,items,refs)
+    dev_refs,held_refs=refs[:len(dev)],refs[len(dev):]
+    footprint=profile(folder,dev,dev_refs,device,measure,tokenizer)
+    compatible(device,device,max(MIN_GPU_MIB,footprint))
+    candidate=climb(folder,dev,dev_refs,device,measure,tokenizer)
+    print("frozen challenger",candidate,flush=True)
+    order=[BASE,candidate,candidate,BASE] if candidate!=BASE else [BASE,BASE]
+    times,bad=trial(folder,"transfer",order,fresh,held_refs,device,measure,tokenizer)
+    # Audit the provisional winner before it is eligible for deployment.
+    provisional=promote(candidate,times,bad,True)
+    base=moe_split.root/"evidence/moe-split-v1"
+    boundary=json.loads((base/"boundary.json").read_bytes())
+    boundary_refs=serving.read(base/"check-local.jsonl")[1][:len(boundary)]
+    _,failed=trial(folder,"audit",[provisional],boundary+fresh,boundary_refs+held_refs,device,measure,tokenizer)
+    if failed:
+        raise ValueError("Audit changed a response; no configuration saved")
+    selected=promote(candidate,times,bad,not failed)
+    return {"hardware":device,"checkpoint":CHECKPOINT,"footprint_mib":footprint,
+            "policy":asdict(selected),"challenger":asdict(candidate),
+            "gain":sum(times[BASE])/sum(times[selected])-1}
+
+
+def write(path,data):
+    with path.open("x") as f:
+        print(json.dumps(data,indent=2),file=f)
+
+
+def launch(folder,prompt,cap):
+    config=json.loads((folder/"tuned.json").read_bytes())
+    device=hardware()
+    if config["checkpoint"]!=CHECKPOINT:
+        raise ValueError("Wrong checkpoint")
+    compatible(config["hardware"],device,max(MIN_GPU_MIB,config["footprint_mib"]))
+    p=Policy(**config["policy"])
+    if (type(p.pin) is not bool or p.threads not in range(1,min(8,len(device["order"]))+1)
+            or p.balance not in (0,1,2) or p.minimum not in (1,2) or p.cpu_q3 not in (3,4)
+            or p.tile not in (8,16,32) or p.down not in ("overlap","both","fixed","tiles")):
+        raise ValueError("Invalid tuning policy")
+    print("Using",p,flush=True,file=sys.stderr)
+    os.execve("./ask-moe",["./ask-moe",prompt or "--warm",str(cap)],environment(p,device))
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action",choices=("measure","check","run"))
+    parser.add_argument("folder",type=Path)
+    parser.add_argument("--verify",type=Path,metavar="TOKENIZER")
+    parser.add_argument("--prompt",help="Single prompt instead of interactive mode")
+    parser.add_argument("--cap",type=int,default=256)
+    args=parser.parse_args()
+    folder=args.folder
+    if args.action=="run":
+        launch(folder,args.prompt,args.cap)
+        return
+    measure=args.action=="measure"
+    if measure:
+        device=hardware()
+        compatible(device,device,MIN_GPU_MIB)
+        if len(device["order"])<4:
+            raise ValueError("Need four CPUs for the reference")
+        if digest(moe.model)!=CHECKPOINT:
+            raise ValueError("Unexpected checkpoint")
+        folder.mkdir(parents=True)
+        write(folder/"hardware.json",device)
+    else:
+        device=json.loads((folder/"hardware.json").read_bytes())
+    config=evaluate(folder,device,measure,args.verify)
+    if measure:
+        write(folder/"tuned.json",config)
+    elif config!=json.loads((folder/"tuned.json").read_bytes()):
+        raise ValueError("Replayed policy differs from saved recommendation")
+    print("recommended",config["policy"],"gain",config["gain"])
+
+
+if __name__=="__main__":
+    main()
