@@ -4,6 +4,21 @@ import moe_residency as study
 
 
 class Residency(unittest.TestCase):
+    def test_zero_output_chunk_skips_only_the_last_router(self):
+        rows=[{"input":129,"ids":[151645]}]
+        lines=[]
+        for width,layers in ((128,47),(1,48)):
+            for layer in range(layers):
+                for t in range(width):
+                    lines.append(f"MICRO_TOP {width} {t} {layer} 73 74 75 76 77 78 79")
+                    if layer<26:
+                        lines.append(f"MICRO_ROUTE {layer} {layer} 73 74 75 76 77 78 79")
+        study.attach(rows,lines,all_layers=True)
+        self.assertEqual([len(g) for g in rows[0]["routes"]],[129]*47+[1])
+        lines.insert(128*(47+26),"MICRO_TOP 1 0 47 73 74 75 76 77 78 79")
+        with self.assertRaises(ValueError):
+            study.attach(rows,lines,all_layers=True)
+
     def test_cuda_routes_match_every_host_copy_including_prompt_stride(self):
         rows=[{"input":2,"ids":[21,22]}]
         lines=[]

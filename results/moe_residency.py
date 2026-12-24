@@ -16,12 +16,16 @@ def attach(rows,lines,all_layers=False):
     records=iter(line.split()[1:] for line in lines if line.startswith("MICRO_ROUTE "))
     top=iter(line.split()[1:] for line in lines if line.startswith("MICRO_TOP "))
     for row in rows:
-        if not 1<=row["input"]<=128:
-            raise ValueError("Expected one prompt chunk")
+        if not 1<=row["input"]<2048:
+            raise ValueError("Expected a prompt fitting the 2048-token context")
         row["routes"]=[[] for _ in range(48 if all_layers else 26)]
-        for n in [row["input"]]+[1]*(len(row["ids"])-1):
+        full,tail=divmod(row["input"]-1,128)
+        chunks=[128]*full+[tail+1]+[1]*(len(row["ids"])-1)
+        for chunk,n in enumerate(chunks):
             for layer,history in enumerate(row["routes"]):
                 # Only the final prompt position requires output logits.
+                if layer==47 and chunk<full:
+                    continue
                 width=1 if layer==47 else n
                 for t in range(width):
                     if layer<26:

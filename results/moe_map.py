@@ -9,6 +9,7 @@ import moe
 import moe_cuda
 import moe_down
 import moe_partition
+import moe_residency
 import moe_split
 import moe_tune as tune
 import serving
@@ -147,6 +148,24 @@ def retest(folder,stage,measure,tokenizer):
     return transfer(folder,[0,160,160,0],hw,base,measure,tokenizer,stage)
 
 
+def trace_boundary(folder,tokenizer):
+    edge=EVIDENCE/"moe-split-v1"
+    items=json.loads((edge/"boundary.json").read_bytes())
+    refs=serving.read(edge/"check-local.jsonl")[1][:len(items)]
+    h,rows=serving.read(folder/"trace-boundary.jsonl")
+    if (h["target"]!=moe.model or h["placement"]!="local" or h["count"]!=26 or h["op_offload"]
+            or h["trace"] or moe.changed(refs,rows)):
+        raise ValueError("Expected unmodified local boundary answers")
+    moe.summary(items,h,rows)
+    if tokenizer:
+        moe.verify_tokens(tokenizer,items,rows)
+    lines=gzip.decompress((folder/"trace-boundary.log.gz").read_bytes()).decode().splitlines()
+    moe_residency.attach(rows,lines,all_layers=True)
+    launches=sum(s.startswith("MICRO_TOP ") and s.split()[2]=="0" for s in lines)
+    print(launches,"launches,",sum(len(g) for r in rows for g in r["routes"]),"lists,",
+          sum(len(g) for r in rows for g in r["routes"][:26]),"matching host copies")
+
+
 def run(folder,measure,tokenizer,pages=False):
     with gzip.open(EVIDENCE/"moe-partition-v1/all.routes.jsonl.gz") as f:
         _,*train=map(json.loads,f)
@@ -193,14 +212,16 @@ def run(folder,measure,tokenizer,pages=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("measure","check"))
+    parser.add_argument("action",choices=("measure","check","trace"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path)
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--pages",action="store_true")
     group.add_argument("--stage",choices=("retest","confirm"))
     args=parser.parse_args()
-    if args.stage:
+    if args.action=="trace":
+        trace_boundary(args.folder,args.verify)
+    elif args.stage:
         retest(args.folder,args.stage,args.action=="measure",args.verify)
     else:
         run(args.folder,args.action=="measure",args.verify,args.pages)
