@@ -660,6 +660,31 @@ selected GPU slots. The extra device buffer is under 16 MiB. Pass
 `--bulk` to the elastic driver to compare against the control and
 check the replacement schedule against the mode 1 measurements.
 
+### Hybrid cache layout diagnostic
+
+The `planes` build installs the [transposed Q3_K layout](../evidence/moe-planes-v1/)
+in the existing padded slots. It stages a 16-row tile before rewriting
+any byte, on the upload stream and before recording the ready event.
+Fixed slots, prompt uploads and request-local replacements use the
+same conversion. The ordered AVX2-equivalent reduction is unchanged.
+
+The separate `narrow` and `narrow-planes` builds limit GPU result
+scratch to 3 MiB in both arms. Larger down batches reuse that buffer
+in groups of 384 jobs after copying each result to its final offset
+in pinned memory. Neither build replaces `out/moe-split-server`.
+After the standard build, use:
+
+```sh
+sh results/build_moe_split.sh narrow
+sh results/build_moe_split.sh narrow-planes
+python3 results/moe_planes.py measure out/my-narrow --verify out/Qwen3-8B-b968*-tokenizer.json
+python3 results/moe_planes.py check out/my-narrow
+```
+
+The screen uses elastic mode 1 on both sides. It checks placement,
+external intervals, exact `local` answers, and at least 64 MiB free
+at ready. A separate audit checks projection values and greedy IDs.
+
 To measure how the cost of producing all logits scales with batch width,
 first build the split client, then build this separate diagnostic:
 
