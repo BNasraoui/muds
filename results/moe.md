@@ -703,6 +703,23 @@ times include mixed CPU/GPU expert graphs, and tail includes the last
 22 GPU layers and ID readback. Times exclude the prefix and do not
 represent visible throughput. The diagnostic emits no model answers.
 
+The `width-kv`, `width-slice` and `width-expert` builds use the
+3 MiB scratch buffer, planes, CPU Q3 mode 9 and Q4 mode 4. Each
+reads the b8057 sequence state after scoring and checks the prefix
+and all 96 K/V arrays against single-position execution. For example:
+
+```sh
+sh results/build_moe_split.sh width-expert
+python3 results/moe_width.py measure out/my-expert --expert
+python3 results/moe_width.py check out/my-expert --expert
+```
+
+Use `--kv` with `width-kv` for batched products and `--slice` with
+`width-slice` to isolate attention and router arithmetic. `--expert`
+also submits the 22 GPU expert banks and final vocabulary products
+one position at a time. The eight experts for a position stay together.
+These experiments locate numerical changes; they do not generate drafts.
+
 ## Reproduce
 
 The [six prompts](moe_cases.json) cover arithmetic, translation, ordering,

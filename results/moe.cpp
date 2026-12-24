@@ -354,7 +354,7 @@ int main(int argc,char **argv) try {
         if (width==1) gate_begin(gate,tail_kernel,dense,false,cta);
 #ifdef MICRO_SLICE
         int serial_projection=req.at("slice");
-        if (serial_projection<0 || serial_projection>2 || (width==1 && serial_projection))
+        if (serial_projection<0 || serial_projection>3 || (width==1 && serial_projection))
             throw std::invalid_argument("Invalid projection diagnostic");
         split_slice(serial_projection,width);
 #endif
@@ -378,7 +378,8 @@ int main(int argc,char **argv) try {
                         {"rest_ns",cost.gaps_ns+cost.first_ns+cost.sample_ns}};
 #ifdef MICRO_SLICE
         int sliced=split_slice(0,0);
-        if (sliced!=(serial_projection==2?5:serial_projection==1?3:0)*48*64)
+        constexpr int expected_projections[]={0,3*48,5*48,5*48+3*22+1};
+        if (sliced!=expected_projections[serial_projection]*64)
             throw std::runtime_error("Incomplete projection diagnostic");
         score["slice"]=serial_projection;
         score["sliced"]=sliced;

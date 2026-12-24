@@ -905,7 +905,11 @@ extern "C" ggml_status ggml_backend_graph_compute_async(ggml_backend_t backend,g
                 }
                 for (int j=0;j<slice_width;j++) {
                     ggml_tensor row=*op,input=*op->src[1],*only=&row;
-                    slice_column(row,input,j,slice_width);
+                    ggml_tensor ids;
+                    if (op->op==GGML_OP_MUL_MAT_ID) {
+                        ids=*op->src[2];
+                        slice_expert(row,input,ids,j,slice_width);
+                    } else slice_column(row,input,j,slice_width);
                     auto single=ggml_graph_view(g,i,i+1);
                     single.nodes=&only;
                     auto rc=original(backend,&single);

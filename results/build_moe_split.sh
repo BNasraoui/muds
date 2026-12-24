@@ -13,7 +13,7 @@ case "${1:-}" in
     narrow) layout=-DMICRO_SMALL_RESULT ;;
     narrow-planes) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES" ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
-    width-slice) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
+    width-slice|width-expert) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
 esac
 "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 $layout -c results/moe_split.cu -o "$tmp.o"
 compile() {
@@ -23,7 +23,7 @@ compile() {
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
 if [ -n "$layout" ]; then
-    if [ "$1" = width-slice ]; then
+    if [ "$1" = width-slice ] || [ "$1" = width-expert ]; then
         compile results/test_moe_slice.cpp
     elif [ "$1" = width-kv ]; then
         compile results/test_moe_width_kv.cpp

@@ -49,15 +49,16 @@ def first_changed(row):
 
 def check_slice(row,task,width,mode):
     if ((row["task"],row["width"],row["slice"])!=(task,width,mode)
-            or row["sliced"]!=(0,3,5)[mode]*48*64):
+            or row["sliced"]!=(0,3*48,5*48,5*48+22*3+1)[mode]*64):
         raise ValueError("Unexpected projection slice coverage")
 
 
-def run(folder,measure,kv=False,sliced=False):
+def run(folder,measure,kv=False,sliced=False,expert=False):
     items=json.loads(CASES.read_bytes())
+    sliced=sliced or expert
     if sliced:
         kv=True
-        plan=[(1,0)]+[(w,k) for w in WIDTHS[1:] for k in (1,2)]
+        plan=[(1,0)]+[(w,k) for w in WIDTHS[1:] for k in ((3,) if expert else (1,2))]
         requests=[dict(i,width=w,cap=1,slice=k) for w,k in plan for i in items]
     else:
         requests=[dict(i,width=w,cap=1) for w in WIDTHS+WIDTHS[::-1] for i in items]
@@ -66,7 +67,7 @@ def run(folder,measure,kv=False,sliced=False):
         resource.setrlimit(resource.RLIMIT_CORE,(0,0))
         server="out/moe-width-kv-server" if kv else "out/moe-width"
         if sliced:
-            server="out/moe-width-slice-server"
+            server="out/moe-width-expert-server" if expert else "out/moe-width-slice-server"
         policy=tune.Policy(gpu_greedy=True,gate=2,tail=2,dense=1)
         if kv:
             if tune.digest(moe.model)!=tune.CHECKPOINT:
@@ -129,5 +130,6 @@ if __name__=="__main__":
     parser.add_argument("folder",type=Path)
     parser.add_argument("--kv",action="store_true",help="compare post-scoring KV snapshots with width one")
     parser.add_argument("--slice",action="store_true",help="isolate single-row CUDA projection arithmetic")
+    parser.add_argument("--expert",action="store_true",help="also slice routed CUDA projections and vocabulary")
     args=parser.parse_args()
-    run(args.folder,args.action=="measure",args.kv,args.slice)
+    run(args.folder,args.action=="measure",args.kv,args.slice,args.expert)
