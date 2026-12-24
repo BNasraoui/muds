@@ -65,6 +65,8 @@ Its ZIP instructions refer to the standalone handoff package.
   raised cache hits but missed the promotion threshold.
 - [30B dense projections](moe-dense-v1/): one-warp GPU queries and
   keys, a rejected vocabulary variant, and the 60 tok/s budget.
+- [30B CPU down sharing](moe-q4-v1/): AVX2 grouping of routed
+  prompt activations and a matched transfer test.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
