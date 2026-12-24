@@ -9,6 +9,7 @@ python3 results/check_requests.py evidence/siblings-v1 --flash --compact
 python3 results/verify_speedup.py evidence/siblings-v1 evidence/baseline
 python3 results/quality-audit/probe.py evidence/quality-audit/quality-audit-v1.json
 python3 results/serving.py check evidence/serving-v1
+python3 results/serving.py check evidence/proposer-v1/transfer --proposer --trial transfer
 ```
 
 The first command regenerates the throughput chart. To re-execute the
@@ -33,6 +34,8 @@ Its ZIP instructions refer to the standalone handoff package.
   server. Its runtime manifest is in `serving-v1/runtime.sha256`.
 - [General-purpose generation](general-v1/): 2K attention and multi-choice
   verification, including the draft selection pilot and paired fresh trials.
+- [Proposal scheduling](proposer-v1/): draft-rank diagnostics, alternate
+  checkpoints, shared target tiles and a new 16-prompt transfer test.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

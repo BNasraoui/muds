@@ -1,0 +1,36 @@
+1 mapped: 405.504 -> 358.4 us
+7 mapped: 412.64 -> 367.616 us
+8 mapped: 411.328 -> 368.64 us
+10 mapped: 808.768 -> 399.36 us
+15 mapped: 812.608 -> 403.744 us
+1 context 0: 668.672 us
+1 context 1: 664.512 us
+7 context 0: 816.64 us
+7 context 1: 809.664 us
+12 context 0: 1134.59 us
+12 context 1: 770.048 us
+15 context 0: 1151.97 us
+15 context 1: 775.712 us
+16 context 0: 1162.05 us
+16 context 1: 780.544 us
+33 context 0: 2100.32 us
+33 context 1: 1146.85 us
+64 context 0: 2678.75 us
+64 context 1: 1544 us
+0 8 positions 6144 x 4096: 146.944 -> 130.848 us
+0 16 positions 6144 x 4096: 225.024 -> 137.216 us
+0 8 positions 24576 x 4096: 465.92 -> 273.408 us
+0 16 positions 24576 x 4096: 491.52 -> 311.296 us
+0 8 positions 4096 x 12288: 281.6 -> 146.24 us
+0 16 positions 4096 x 12288: 289.344 -> 173.056 us
+0 8 positions 4096 x 4096: 90.688 -> 52 us
+0 16 positions 4096 x 4096: 92.672 -> 62.464 us
+4 8 positions 6144 x 4096: 146.944 -> 130.048 us
+4 16 positions 6144 x 4096: 222.112 -> 136.16 us
+4 8 positions 24576 x 4096: 467.936 -> 274.112 us
+4 16 positions 24576 x 4096: 492.352 -> 312.096 us
+4 8 positions 4096 x 12288: 280.576 -> 146.208 us
+4 16 positions 4096 x 12288: 288.768 -> 172.544 us
+4 8 positions 4096 x 4096: 90.784 -> 51.2 us
+4 16 positions 4096 x 4096: 94.912 -> 62.24 us
+7543824 bitwise identical draft outputs

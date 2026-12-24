@@ -1,0 +1,82 @@
+[
+  {
+    "task": "general/0",
+    "prompt": "My kitchen window faces north and I have room for three small pots. What could I grow to use in soup? Give me a simple weekly routine.",
+    "cap": 128
+  },
+  {
+    "task": "general/1",
+    "prompt": "Write an email declining a conference invitation because of a scheduling conflict. Ask if a colleague could take my place. Keep it under 60 words.",
+    "cap": 128
+  },
+  {
+    "task": "general/2",
+    "prompt": "A child asks why the moon follows our car but the trees go past. Explain it using a small experiment they can do as a passenger.",
+    "cap": 128
+  },
+  {
+    "task": "general/3",
+    "prompt": "Write a dialogue between a librarian and a visitor who has returned a book that nobody remembers buying. No narration.",
+    "cap": 128
+  },
+  {
+    "task": "general/4",
+    "prompt": "A train leaves at 08:12 and runs every 17 minutes. I arrive at 09:03 and need four minutes to walk to the platform. Which train can I catch? Show your reasoning.",
+    "cap": 128
+  },
+  {
+    "task": "general/5",
+    "prompt": "Rewrite this in plain language without adding new promises: 'Upon receipt of your request, an assessment of the applicable processing timeframe will be undertaken by our team.'",
+    "cap": 128
+  },
+  {
+    "task": "general/6",
+    "prompt": "En español, explica a una amiga cómo organizar una excursión de un día a pie si el tiempo es imprevisible. Incluye un plan alternativo.",
+    "cap": 128
+  },
+  {
+    "task": "general/7",
+    "prompt": "Raconte en français le premier jour de travail d’un mécanicien dans un atelier qui répare les rêves. Écris à la première personne.",
+    "cap": 128
+  },
+  {
+    "task": "general/8",
+    "prompt": "A town is choosing between a new footbridge and more frequent buses. What evidence would help residents compare the options fairly?",
+    "cap": 128
+  },
+  {
+    "task": "general/9",
+    "prompt": "Describe the sounds of a railway station just before dawn without mentioning trains, clocks or birds.",
+    "cap": 128
+  },
+  {
+    "task": "general/10",
+    "prompt": "My sourdough rises overnight but goes flat when I bake it. Suggest two possible causes and one way to distinguish them.",
+    "cap": 128
+  },
+  {
+    "task": "general/11",
+    "prompt": "In two short paragraphs, explain to a new programmer why rounding each item on a bill can give a different total than rounding at the end. Include a numerical example.",
+    "cap": 128
+  },
+  {
+    "task": "general/12",
+    "prompt": "Help me practice a job interview. I have just said I prefer working on my own. Ask one follow-up question, then briefly explain what it tests.",
+    "cap": 128
+  },
+  {
+    "task": "general/13",
+    "prompt": "用中文写一段短文，向没见过海的人描述潮水退去后的沙滩。请加入具体的声音和气味。",
+    "cap": 128
+  },
+  {
+    "task": "general/14",
+    "prompt": "Compare saving family photographs on an external drive with keeping them in cloud storage. Explain one failure case for each and suggest a backup routine.",
+    "cap": 128
+  },
+  {
+    "task": "general/15",
+    "prompt": "Finish this opening in a quietly humorous voice: Every Thursday at noon, the village fountain dispensed a single perfectly folded map.",
+    "cap": 128
+  }
+]

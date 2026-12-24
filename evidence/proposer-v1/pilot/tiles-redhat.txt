@@ -1,0 +1,37 @@
+1 mapped: 407.552 -> 358.176 us
+7 mapped: 413.472 -> 367.616 us
+8 mapped: 412.672 -> 368.32 us
+10 mapped: 808.96 -> 400.096 us
+15 mapped: 815.104 -> 404.48 us
+1 context 0: 666.56 us
+1 context 1: 664 us
+7 context 0: 818.08 us
+7 context 1: 808.864 us
+12 context 0: 1136.38 us
+12 context 1: 772.096 us
+15 context 0: 1148.16 us
+15 context 1: 779.648 us
+16 context 0: 1162.24 us
+16 context 1: 780.16 us
+33 context 0: 2112.51 us
+33 context 1: 1145.31 us
+64 context 0: 2702.24 us
+64 context 1: 1551.39 us
+0 8 positions 6144 x 4096: 146.016 -> 130.048 us
+0 16 positions 6144 x 4096: 222.208 -> 136.16 us
+0 8 positions 24576 x 4096: 467.456 -> 273.408 us
+0 16 positions 24576 x 4096: 490.368 -> 311.296 us
+0 8 positions 4096 x 12288: 281.6 -> 145.92 us
+0 16 positions 4096 x 12288: 288.768 -> 172.032 us
+0 8 positions 4096 x 4096: 90.112 -> 51.808 us
+0 16 positions 4096 x 4096: 93.184 -> 62.464 us
+4 8 positions 6144 x 4096: 146.432 -> 130.944 us
+4 16 positions 6144 x 4096: 224.032 -> 136.96 us
+4 8 positions 24576 x 4096: 476.16 -> 274.24 us
+4 16 positions 24576 x 4096: 492.416 -> 311.296 us
+4 8 positions 4096 x 12288: 279.168 -> 145.408 us
+4 16 positions 4096 x 12288: 287.296 -> 173.056 us
+4 8 positions 4096 x 4096: 91.136 -> 51.904 us
+4 16 positions 4096 x 4096: 93.184 -> 62.016 us
+138992 matching causal draft logits
+7682816 bitwise identical draft outputs
