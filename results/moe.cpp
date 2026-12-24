@@ -43,7 +43,7 @@ static int number(const std::string &value,int limit) {
 }
 
 int main(int argc,char **argv) try {
-    if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL layers|experts|resident COUNT json|warm|ask|trace [CAP]");
+    if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL PLACEMENT COUNT json|warm|ask|trace [CAP]");
     std::string placement=argv[2],mode=argv[4];
     int count=number(argv[3],48);
     int limit=argc==6?number(argv[5],2047):256;
@@ -62,6 +62,8 @@ int main(int argc,char **argv) try {
         throw std::invalid_argument("Split server expects split 26 without tracing");
     resident=true;
     bool audit=std::getenv("MOE_AUDIT")!=nullptr;
+    const char *option=std::getenv("MOE_SPLIT_DECODE");
+    bool split_decode=option && std::string(option)=="1";
 #endif
     if (resident && setenv("GGML_CUDA_NO_PINNED","1",1)!=0)
         throw std::runtime_error("Could not select pageable memory");
@@ -117,7 +119,7 @@ int main(int argc,char **argv) try {
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
 #ifdef MICRO_SPLIT
-    split_init(model.get(),audit);
+    split_init(model.get(),audit,split_decode);
 #endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     ggml_backend_dev_memory(gpu,&free,&total);
@@ -125,7 +127,7 @@ int main(int argc,char **argv) try {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
-                        {"split_slots",14},{"audit",audit},
+                        {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
 #endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
@@ -161,6 +163,9 @@ int main(int argc,char **argv) try {
         if (trace) for (auto &layer:routes) layer.clear();
         auto prefill=Clock::now();
         Tokens ids{predict(input.data(),n)};
+#ifdef MICRO_SPLIT
+        auto prompt_counts=split_counts();
+#endif
         auto ready=Clock::now();
         std::string text;
         auto emit=[&](int id) {
@@ -178,6 +183,9 @@ int main(int argc,char **argv) try {
         }
         auto render=Clock::now();
         bool eog=llama_vocab_is_eog(vocab,ids.back());
+#ifdef MICRO_SPLIT
+        auto stats=split_counts();
+#endif
         if (json) {
             for (int id:ids) emit(id);
             Json row={{"task",req.at("task")},{"input",n},{"ids",ids},{"text",text},{"eog",eog},
@@ -186,10 +194,11 @@ int main(int argc,char **argv) try {
                       {"render_ns",ns(Clock::now()-render)}};
             if (trace) row["routes"]=routes;
 #ifdef MICRO_SPLIT
-            auto stats=split_counts();
-            row["split_hot"]=stats.hot;
-            row["split_total"]=stats.total;
-            row["split_checked"]=stats.checked;
+            row["decode_hot"]=stats.hot;
+            row["decode_total"]=stats.total;
+            row["split_hot"]=prompt_counts.hot+stats.hot;
+            row["split_total"]=prompt_counts.total+stats.total;
+            row["split_checked"]=prompt_counts.checked+stats.checked;
 #endif
             std::cout<<row.dump(-1,' ',false,Json::error_handler_t::replace)<<std::endl;
         } else {

@@ -69,6 +69,7 @@ Compare complete token streams before interpreting a throughput difference.
 sh results/build_moe_split.sh
 MOE_PLACEMENT=local ./ask-moe --warm
 MOE_PLACEMENT=split ./ask-moe --warm
+MOE_PLACEMENT=split MOE_SPLIT_DECODE=1 ./ask-moe --warm
 ```
 
 `local` uses the eager 26-bank placement with automatic host-op offload
@@ -78,7 +79,8 @@ of 14 experts per host bank. These are extra copies of selected tensors
 six-request profile; the model still chooses every expert at runtime.
 The GPU runs those projections while the CPU computes the rest in
 16-row tiles. The CPU still runs the down projections. Prompt chunks
-smaller than eight and single-token decode follow the local graph.
+smaller than eight and single-token decode follow the local graph by
+default. `MOE_SPLIT_DECODE=1` extends the split to those cases too.
 
 The optional client targets Linux x86-64 AVX2, CUDA 12.8, sm_61 and the
 specific shared b8057 build above. It links its own CPU graph entry
@@ -90,13 +92,14 @@ profile `out/moe-profile.json`. `MOE_AUDIT=1` recomputes all split values
 on the CPU for a bitwise check; exclude these runs from timing.
 
 ```sh
-MOE_AUDIT=1 python3 results/moe.py measure out/moe-audit local-26 split-26
+python3 results/moe_split.py audit out/moe-audit
 python3 results/moe_split.py measure out/moe-transfer
 python3 results/moe_split.py check out/moe-transfer
 ```
 
-The latter two commands use a [separate set of prompts](moe_transfer.json)
-and run automatic, local, split, split, local, automatic. The checker
+The latter two commands use a [separate set of prompts](moe_transfer.json).
+The run order is automatic, local, split, split, local, automatic and
+then two runs with the split enabled for both prompt and decode. The checker
 requires exact local/split responses and reports changes from automatic
 separately.
 

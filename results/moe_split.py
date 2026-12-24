@@ -11,7 +11,8 @@ import serving
 
 root=Path(__file__).resolve().parents[1]
 development=root/"evidence/moe-v1"
-order=("stock-a","local-a","split-a","split-b","local-b","stock-b")
+order=("stock-a","local-a","split-a","split-b","local-b","stock-b","both-a","both-b")
+placements={"stock":"resident","local":"local","split":"split","both":"split"}
 
 
 def profile(rows):
@@ -32,10 +33,16 @@ def profile(rows):
     return banks
 
 
-def check_work(row,audit):
-    # Final chunks smaller than eight use the unmodified graph.
+def check_work(row,audit,decode=False):
+    # In prefill-only mode final chunks smaller than eight use the stock graph.
     n=row["input"]
-    total=(n-(n%128 if n%128<8 else 0))*8*26*2
+    steps=len(row["ids"])-1 if decode else 0
+    eligible=n if decode or n%128>=8 else n-n%128
+    total=(eligible+steps)*8*26*2
+    hot=row.get("decode_hot",0)
+    if (row.get("decode_total",0)!=steps*8*26*2 or not 0<=hot<=steps*8*26*2
+            or steps and hot==0 or not 0<=row["split_hot"]-hot<=eligible*8*26*2):
+        raise ValueError("Wrong decode coverage")
     if (row["split_total"]!=total or not 0<=row["split_hot"]<=total or total and not row["split_hot"]
             or row["split_checked"]!=(total*768 if audit else 0)):
         raise ValueError("Wrong projection coverage")
@@ -43,16 +50,19 @@ def check_work(row,audit):
 
 def validate(items,name,run,audit=False):
     h,rs=run
-    placement="resident" if name=="stock" else name
+    placement=placements[name]
     expected={"placement":placement,"target":moe.model,"device":"NVIDIA GeForce GTX 1070",
               "count":26,"threads":4,"context":2048,"trace":False,"engine":"llama.cpp",
               "parameters":30532122624,"experts":128,"active":8}
     if name!="stock":
         expected["op_offload"]=False
-    if name=="split":
+    if placement=="split":
+        decode=name=="both"
+        if h.get("split_decode",False)!=decode:
+            raise ValueError("Unexpected decode mode")
         expected.update(split_slots=14,audit=audit)
         for row in rs:
-            check_work(row,audit)
+            check_work(row,audit,decode)
     elif h.get("audit") or h.get("split_slots") or any("split_hot" in r for r in rs):
         raise ValueError("Unexpected split run")
     if any(h.get(k)!=v for k,v in expected.items()) or name=="stock" and not h.get("op_offload",True):
@@ -64,12 +74,17 @@ def paired(items,runs):
     """Only pool equal outputs; compare automatic offload separately."""
     reference=runs["local-a"][1]
     results={}
-    for name in ("local","split"):
+    names=["local","split"]
+    if "both-a" in runs or "both-b" in runs:
+        names.append("both")
+    if "stock-a" in runs:
+        names.append("stock")
+    for name in names:
         pair=[runs[f"{name}-{key}"] for key in "ab"]
         visible=0
         for run in pair:
             visible+=validate(items,name,run)["visible"]
-            changed=moe.changed(reference,run[1])
+            changed=moe.changed(reference if name!="stock" else pair[0][1],run[1])
             if changed:
                 raise ValueError(f"Different {name} answers: {changed}")
         wall,_=serving.pool(pair)
@@ -94,7 +109,7 @@ def experiment(folder,measure,tokenizer):
     items=json.loads((root/"results/moe_transfer.json").read_bytes())
     if measure:
         folder.mkdir(parents=True)
-        if "MOE_AUDIT" in os.environ or "GGML_OP_OFFLOAD_MIN_BATCH" in os.environ:
+        if any(v in os.environ for v in ("MOE_AUDIT","MOE_SPLIT_DECODE","GGML_OP_OFFLOAD_MIN_BATCH")):
             raise ValueError("Unexpected override")
         (folder/"requests.json").write_text(json.dumps(items,indent=2)+"\n")
         (folder/"profile.json").write_bytes((root/"out/moe-profile.json").read_bytes())
@@ -106,7 +121,8 @@ def experiment(folder,measure,tokenizer):
         path=folder/(tag+".jsonl")
         name=tag.split("-")[0]
         if measure:
-            moe.measure(path,"resident" if name=="stock" else name,26,items)
+            env=dict(os.environ,MOE_SPLIT_DECODE="1" if name=="both" else "0")
+            moe.measure(path,placements[name],26,items,env)
         run=serving.read(path)
         runs[tag]=run
         print(tag,validate(items,name,run),flush=True)
@@ -115,13 +131,41 @@ def experiment(folder,measure,tokenizer):
     print("Auto repeats changed:",moe.changed(runs["stock-a"][1],runs["stock-b"][1]))
     print("Auto vs local changed:",moe.changed(runs["stock-a"][1],runs["local-a"][1]))
     print(json.dumps(paired(items,runs),indent=2))
-    rs=runs["split-a"][1]
-    print("GPU projections:",sum(r["split_hot"] for r in rs),"/",sum(r["split_total"] for r in rs))
+    for name,key in (("split","split"),("both","decode")):
+        rs=runs[name+"-a"][1]
+        print(key,"GPU projections:",sum(r[key+"_hot"] for r in rs),"/",sum(r[key+"_total"] for r in rs))
+
+
+def audit(folder,measure,tokenizer):
+    """Run differential checks separately so reference computation is never timed."""
+    if measure:
+        folder.mkdir(parents=True,exist_ok=True)
+        (folder/"boundary.json").write_bytes((root/"evidence/moe-split-v1/boundary.json").read_bytes())
+    boundary=json.loads((folder/"boundary.json").read_bytes())
+    for group,items,mode in (("dev",moe.requests(),"split"),("check",boundary+moe.requests(),"both")):
+        for name in ("local",mode):
+            path=folder/f"{group}-{name}.jsonl"
+            if measure:
+                env=dict(os.environ,MOE_AUDIT="1",MOE_SPLIT_DECODE="1" if name=="both" else "0")
+                moe.measure(path,placements[name],26,items,env)
+            run=serving.read(path)
+            validate(items,name,run,name!="local")
+            rows=run[1]
+            if group=="check" and [r["input"] for r in rows[:len(boundary)]]!=[31,32,128,129,135,136]:
+                raise ValueError("Wrong boundary lengths")
+            if tokenizer:
+                moe.verify_tokens(tokenizer,items,rows)
+            if name=="local":
+                reference=rows
+            else:
+                if moe.changed(reference,rows):
+                    raise ValueError("Audit changed outputs")
+                print(group,"bitwise checked:",sum(r["split_checked"] for r in rows))
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=["profile","measure","check"])
+    parser.add_argument("action",choices=["profile","measure","check","audit","check-audit"])
     parser.add_argument("folder",type=Path,nargs="?")
     parser.add_argument("--verify",type=Path)
     args=parser.parse_args()
@@ -129,5 +173,7 @@ if __name__=="__main__":
         (root/"out/moe-profile.json").write_text(json.dumps(frozen_profile())+"\n")
     elif not args.folder:
         parser.error("Expected run directory")
+    elif args.action in ("audit","check-audit"):
+        audit(args.folder,args.action=="audit",args.verify)
     else:
         experiment(args.folder,args.action=="measure",args.verify)

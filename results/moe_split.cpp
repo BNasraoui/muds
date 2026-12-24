@@ -1,5 +1,5 @@
 // Micro's optional single-model CPU/GPU executor, linked only into the
-// split client. The stock libraries and their CPU-only decode graph stay intact.
+// split client. Uses the stock libraries without modifying them on disk.
 #include "moe_split.h"
 #include "moe_split_gpu.h"
 #include <ggml-cpu.h>
@@ -19,6 +19,7 @@ using Slots=std::array<int,128>;
 std::unordered_map<const void *,Slots> banks;
 SplitGPU *gpu=nullptr;
 bool audit=false;
+bool decode=false;
 SplitCounts counts{};
 ggml_tensor custom;
 
@@ -105,7 +106,7 @@ void verify(ggml_tensor *dst,int thread,int,void *) {
 
 ggml_tensor checker;
 bool matches(const ggml_tensor &node) {
-    if (node.op!=GGML_OP_MUL_MAT_ID || node.ne[2]<8 || node.ne[2]>128) return false;
+    if (node.op!=GGML_OP_MUL_MAT_ID || node.ne[2]<(decode?1:8) || node.ne[2]>128) return false;
     auto *x=node.src[1],*ids=node.src[2];
     return banks.contains(node.src[0]->data) && node.type==GGML_TYPE_F32 &&
         node.ne[0]==768 && node.ne[1]==8 && node.ne[3]==1 && ggml_is_contiguous(&node) &&
@@ -114,8 +115,9 @@ bool matches(const ggml_tensor &node) {
 }
 }
 
-void split_init(const llama_model *model,bool enable_audit) {
+void split_init(const llama_model *model,bool enable_audit,bool enable_decode) {
     audit=enable_audit;
+    decode=enable_decode;
     std::ifstream file("out/moe-profile.json");
     auto profile=nlohmann::json::parse(file);
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)

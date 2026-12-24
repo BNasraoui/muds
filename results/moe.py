@@ -80,12 +80,12 @@ def verify_tokens(path,items,rows):
             raise ValueError(f"Tokenization mismatch: {req['task']}")
 
 
-def measure(path,placement,count,items):
+def measure(path,placement,count,items,env=None):
     cmd=["./ask-moe","--json",placement,str(count)]
     rows=[]
     with path.with_suffix(".log").open("x") as device:
         start=perf_counter_ns()
-        with subprocess.Popen(cmd,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=device) as proc:
+        with subprocess.Popen(cmd,text=True,stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=device,env=env) as proc:
             def receive():
                 line=proc.stdout.readline()
                 if not line:
@@ -124,7 +124,8 @@ def trial(folder,tag,generate):
     header,rows=serving.read(path)
     settings={"target":model,"placement":placement,"count":int(count),"context":2048,
               "threads":4,"experts":128,"active":8,"engine":"llama.cpp"}
-    if any(header[k]!=v for k,v in settings.items()) or header.get("trace") or header["parameters"]!=30532122624:
+    if (any(header[k]!=v for k,v in settings.items()) or header.get("trace")
+            or header.get("audit") or header["parameters"]!=30532122624):
         raise ValueError("Wrong model or placement")
     print(tag,header["device"],summary(items,header,rows),flush=True)
     return rows
