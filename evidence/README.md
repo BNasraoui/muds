@@ -47,6 +47,8 @@ Its ZIP instructions refer to the standalone handoff package.
   grouped decode launches and prompt-driven weight prefetch.
 - [30B down projections](moe-down-v1/): CPU tiling, fixed GPU weights
   and prompt-selected residency for the last matrix of each expert.
+- [30B CPU gate/up execution](moe-cpu-v1/): AVX2 unpack reuse and
+  exact-zero measurements for quantized expert activations.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
