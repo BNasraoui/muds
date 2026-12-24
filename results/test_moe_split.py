@@ -22,7 +22,8 @@ class Split(unittest.TestCase):
         for key,bad in (("ids",[41,151645]),("text","j"),("split_hot",0)):
             with self.assertRaises(ValueError):
                 moe_split.paired(items,dict(runs,**{"split-b":(split,[dict(candidate,**{key:bad})])}))
-        for key,bad in (("audit",True),("trace",True),("placement","resident"),("count",25),("op_offload",True)):
+        for key,bad in (("audit",True),("trace",True),("placement","resident"),("count",25),
+                        ("op_offload",True),("dispatch",2),("prefetch",True)):
             with self.assertRaises(ValueError):
                 moe_split.paired(items,dict(runs,**{"split-b":(dict(split,**{key:bad}),[candidate])}))
         both=dict(candidate,split_total=9*8*26*2,decode_total=8*26*2,decode_hot=86)

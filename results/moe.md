@@ -103,6 +103,38 @@ then two runs with the split enabled for both prompt and decode. The checker
 requires exact local/split responses and reports changes from automatic
 separately.
 
+### Adaptive single-token dispatch
+
+The [Blood policy](dispatch/policy.blood) schedules the model's actual
+eight choices. It returns a mask of positions whose gate/up work goes to
+CUDA. The CPU handles the remainder and all host-bank down projections.
+The full split build uses Blood 0.0.19 (`out/local/blood/blood` or
+`blood` on PATH); `sh results/build_dispatch.sh` tests the policy alone.
+
+```sh
+MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 ./ask-moe --warm
+```
+
+`MOE_DISPATCH` sets a minimum of 1 to 8 GPU-resident choices for a
+single combined gate/up launch. Omit `MOE_PREFETCH` to use only the
+fixed profile. `MOE_PREFETCH=1` reserves another 136.5 MiB, selects up to
+four extra expert pairs per host layer from the first prompt chunk,
+and uploads them on a separate stream as the prompt advances. Predictions
+expire with the request. `MOE_SPLIT_DECODE=1` is the older ungrouped
+experiment and cannot be combined with this mode.
+
+```sh
+python3 results/moe_dispatch.py measure out/dispatch-new screen
+python3 results/moe_dispatch.py measure out/dispatch-new audit
+python3 results/moe_dispatch.py measure out/dispatch-new transfer
+python3 results/moe_dispatch.py measure out/dispatch-new confirm
+```
+
+The transfer run compares the prompt-only split, grouped decode and
+grouped decode with prefetch. All share one loaded process. Each policy
+still generates every response from a cleared history. See the
+[measurements and offline replay](../evidence/moe-dispatch-v1/).
+
 ## Reproduce
 
 The [six prompts](moe_cases.json) cover arithmetic, translation, ordering,

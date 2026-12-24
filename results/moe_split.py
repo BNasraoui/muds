@@ -58,7 +58,7 @@ def validate(items,name,run,audit=False):
         expected["op_offload"]=False
     if placement=="split":
         decode=name=="both"
-        if h.get("split_decode",False)!=decode:
+        if h.get("dispatch") or h.get("prefetch") or h.get("split_decode",False)!=decode:
             raise ValueError("Unexpected decode mode")
         expected.update(split_slots=14,audit=audit)
         for row in rs:
@@ -109,7 +109,8 @@ def experiment(folder,measure,tokenizer):
     items=json.loads((root/"results/moe_transfer.json").read_bytes())
     if measure:
         folder.mkdir(parents=True)
-        if any(v in os.environ for v in ("MOE_AUDIT","MOE_SPLIT_DECODE","GGML_OP_OFFLOAD_MIN_BATCH")):
+        if any(v in os.environ for v in ("MOE_AUDIT","MOE_SPLIT_DECODE","MOE_DISPATCH",
+                                         "MOE_PREFETCH","GGML_OP_OFFLOAD_MIN_BATCH")):
             raise ValueError("Unexpected override")
         (folder/"requests.json").write_text(json.dumps(items,indent=2)+"\n")
         (folder/"profile.json").write_bytes((root/"out/moe-profile.json").read_bytes())

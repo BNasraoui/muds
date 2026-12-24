@@ -1,0 +1,40 @@
+import unittest
+
+import moe_dispatch as dispatch
+
+
+class Dispatch(unittest.TestCase):
+    def test_transfer_freezes_best_prefetch_and_its_matched_control(self):
+        values=[5,4,3,2,9,7,8]
+        rows=[{"interval_ns":n} for n in values for _ in range(6)]
+        self.assertEqual(dispatch.transfer_order(rows),
+                         [(0,False),(2,False),(2,True),(2,True),(2,False),(0,False)])
+        with self.assertRaises(ValueError):
+            dispatch.transfer_order(rows[:-1])
+
+    def test_counts_are_tied_to_threshold_and_generated_steps(self):
+        row={"input":41,"ids":[1,2,151645],"minimum":2,"prefetch":True,
+             "groups":[10,11,16,15,0,0,0,0,0],"launches":31,"decode_total":832,
+             "decode_hot":154,"uploads":82,"predicted":50,
+             "split_total":43*416,"split_hot":7000,"split_checked":0}
+        dispatch.coverage(row,2,True,False)
+        for bad in ({"groups":[52]*9},{"minimum":1},{"launches":30},{"decode_hot":156},
+                    {"uploads":105},{"predicted":155},{"split_checked":768},{"decode_total":416},
+                    {"split_hot":154},{"split_hot":155}):
+            with self.assertRaises(ValueError):
+                dispatch.coverage(dict(row,**bad),2,True,False)
+        with self.assertRaises(ValueError):
+            dispatch.coverage(row,2,True,True)
+        dispatch.coverage(dict(row,split_checked=43*416*768),2,True,True)
+        dispatch.coverage(dict(row,minimum=4,launches=0,decode_hot=0,predicted=0),4,True,False)
+        with self.assertRaises(ValueError):
+            dispatch.coverage(dict(row,prefetch=False),2,False,False)
+
+    def test_intervals_cannot_hide_a_request_gap(self):
+        rows=[{"elapsed_ns":14,"interval_ns":20},{"elapsed_ns":16,"interval_ns":22}]
+        dispatch.intervals(42,rows)
+        for wall in (41,43):
+            with self.assertRaises(ValueError):
+                dispatch.intervals(wall,rows)
+        with self.assertRaises(ValueError):
+            dispatch.intervals(42,[dict(rows[0],interval_ns=27),dict(rows[1],interval_ns=15)])

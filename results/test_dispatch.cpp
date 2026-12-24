@@ -1,0 +1,29 @@
+#include "dispatch.h"
+#include <array>
+#include <bit>
+#include <cassert>
+#include <cstdio>
+
+int main() {
+    std::array<uint32_t,8> ready{};
+    for (unsigned mask=0;mask<256;mask++) {
+        for (int j=0;j<8;j++) ready[j]=(mask>>j)&1;
+        for (int minimum=1;minimum<=8;minimum++) {
+            unsigned want=std::popcount(mask)>=minimum?mask:0;
+            assert(micro_dispatch(ready.data(),8,minimum)==want);
+        }
+    }
+    // A zero score covers both resident and unseen experts. Break ties by
+    // expert ID. A prediction must never appear twice or have fewer than
+    // three prompt observations.
+    std::array<uint32_t,128> freq{};
+    std::array<uint32_t,4> next{};
+    freq[127]=12; freq[4]=7; freq[6]=7; freq[3]=2;
+    assert(micro_prefetch(freq.data(),freq.size(),next.data(),4)==3);
+    assert(next[0]==127 && next[1]==4 && next[2]==6);
+    freq[0]=3; freq[1]=4; freq[2]=17;
+    assert(micro_prefetch(freq.data(),freq.size(),next.data(),4)==4);
+    assert(next[0]==2 && next[1]==127 && next[2]==4 && next[3]==6);
+    assert(blood_last_trap_code()==0);
+    puts("2048 dispatch choices and prompt predictions passed");
+}

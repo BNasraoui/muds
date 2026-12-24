@@ -93,13 +93,18 @@ def measure(path,placement,count,items,env=None):
                 return json.loads(line)
             header=receive()
             begin=perf_counter_ns()
+            previous=begin
             for item in items:
                 sent=perf_counter_ns()
                 print(json.dumps(item),file=proc.stdin,flush=True)
                 row=receive()
-                row["elapsed_ns"]=perf_counter_ns()-sent
+                received=perf_counter_ns()
+                row["elapsed_ns"]=received-sent
+                row["interval_ns"]=received-previous
+                previous=received
                 rows.append(row)
             end=perf_counter_ns()
+            rows[-1]["interval_ns"]+=end-previous
             proc.stdin.close()
             if proc.wait():
                 raise RuntimeError(f"Engine failed; see {device.name}")

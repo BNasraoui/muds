@@ -2,9 +2,11 @@
 // split client. Uses the stock libraries without modifying them on disk.
 #include "moe_split.h"
 #include "moe_split_gpu.h"
+#include "dispatch.h"
 #include <ggml-cpu.h>
 #include <nlohmann/json.hpp>
 #include <array>
+#include <bit>
 #include <cstring>
 #include <dlfcn.h>
 #include <fstream>
@@ -16,16 +18,123 @@ llama_internal_get_tensor_map(const llama_model *);
 
 namespace {
 using Slots=std::array<int,128>;
-std::unordered_map<const void *,Slots> banks;
+struct Bank {
+    Slots slots;
+    int layer,part;
+};
+constexpr int fixed_slots=26*14*2;
+std::unordered_map<const void *,Bank> banks;
+struct Forecast {
+    Slots slot;
+    bool issued;
+};
+std::array<Forecast,26> forecasts;
+const ggml_tensor *sources[26][2];
+bool reserve=false,predict=false,generating=false;
+int minimum=0;
 SplitGPU *gpu=nullptr;
 bool audit=false;
 bool decode=false;
 SplitCounts counts{};
 ggml_tensor custom;
 
+void forecast(int layer,const ggml_tensor *ids) {
+    auto &f=forecasts[layer];
+    if (f.issued) return;
+    f.issued=true;
+    const auto &resident=banks.at(sources[layer][0]->data).slots;
+    uint32_t freq[128]{},picks[4]{};
+    for (int t=0;t<ids->ne[1];t++) {
+        auto *p=static_cast<const char *>(ids->data)+t*ids->nb[1];
+        for (int j=0;j<8;j++) {
+            int id=reinterpret_cast<const int32_t *>(p)[j];
+            if (resident[id]<0) ++freq[id];
+        }
+    }
+    unsigned n=micro_prefetch(freq,128,picks,4);
+    if (blood_last_trap_code() || n>4) std::abort();
+    if (!n) return;
+    const void *matrices[8];
+    int first=fixed_slots+8*layer;
+    for (unsigned i=0;i<n;i++) {
+        f.slot[picks[i]]=first+2*i;
+        for (int part=0;part<2;part++) {
+            auto *w=sources[layer][part];
+            matrices[2*i+part]=static_cast<const char *>(w->data)+picks[i]*w->nb[2];
+        }
+    }
+    split_prefetch(gpu,first,matrices,2*n);
+    counts.uploads+=n;
+}
+
+// Both projections use the same eight IDs and activation. Submit one list
+// of up/gate jobs, do cold rows in parallel, then scatter in router order.
+void pair_project(ggml_tensor *a,int thread,int threads,void *) {
+    ggml_tensor *dst[]={a,a->src[3]};
+    const auto &first=banks.at(a->src[0]->data);
+    const auto &second=banks.at(dst[1]->src[0]->data);
+    auto *ids=static_cast<const int32_t *>(a->src[2]->data);
+    int slot[2][8];
+    uint32_t ready[8];
+    int available=0;
+    for (int j=0;j<8;j++) {
+        int id=ids[j];
+        if (id<0 || id>=128) std::abort();
+        slot[0][j]=first.slots[id];
+        slot[1][j]=second.slots[id];
+        int base=predict?forecasts[first.layer].slot[id]:-1;
+        if (base>=0) {
+            slot[0][j]=base+first.part;
+            slot[1][j]=base+second.part;
+        }
+        ready[j]=slot[0][j]>=0;
+        available+=ready[j];
+    }
+    unsigned mask=micro_dispatch(ready,8,minimum);
+    if (blood_last_trap_code()) std::abort();
+    auto *batch=split_batch(gpu);
+    alignas(32) unsigned char local[8*292];
+    auto *q=thread?local:batch->input[0];
+    auto *x=static_cast<const float *>(a->src[1]->data);
+    ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float(x,q,2048);
+    int jobs=0;
+    float *scatter[16];
+    if (!thread) {
+        counts.groups[available]++;
+        counts.total+=16;
+        for (int j=0;j<8;j++) if (mask&(1u<<j)) {
+            if (slot[0][j]>=fixed_slots) counts.predicted+=2;
+            for (int p=0;p<2;p++) {
+                batch->jobs[jobs]={slot[p][j],0};
+                scatter[jobs++]=static_cast<float *>(dst[p]->data)+768*j;
+            }
+        }
+        if (jobs) {
+            split_start(gpu,1,jobs);
+            counts.hot+=jobs;
+            counts.launches++;
+        }
+    }
+    auto dot=ggml_get_type_traits_cpu(GGML_TYPE_Q3_K)->vec_dot;
+    for (int p=0;p<2;p++) {
+        auto *w=dst[p]->src[0];
+        for (int j=0;j<8;j++) if (!(mask&(1u<<j))) {
+            auto *matrix=static_cast<const char *>(w->data)+ids[j]*w->nb[2];
+            auto *out=static_cast<float *>(dst[p]->data)+768*j;
+            for (int r=thread*768/threads;r<(thread+1)*768/threads;r++)
+                dot(2048,out+r,0,matrix+880*r,0,q,0,1);
+        }
+    }
+    if (jobs) {
+        auto *result=split_finish(gpu);
+        for (int j=0;j<jobs;j++) memcpy(scatter[j],result+j*768,768*sizeof(float));
+    }
+}
+
 void project(ggml_tensor *dst,int thread,int threads,void *) {
     auto *weight=dst->src[0],*input=dst->src[1],*ids=dst->src[2];
-    const auto &slots=banks.at(weight->data);
+    const auto &bank=banks.at(weight->data);
+    const auto &slots=bank.slots;
     int n=input->ne[2];
     auto *batch=split_batch(gpu);
     auto quant=ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float;
@@ -75,6 +184,8 @@ void project(ggml_tensor *dst,int thread,int threads,void *) {
     }
     counts.total+=8*n;
     counts.hot+=hot;
+    counts.launches+=hot!=0;
+    if (predict && !generating && bank.part==0) forecast(bank.layer,ids);
 }
 
 // A separate single-thread graph node runs after the worker barrier in audit
@@ -104,26 +215,34 @@ void verify(ggml_tensor *dst,int thread,int,void *) {
     }
 }
 
-ggml_tensor checker;
+ggml_tensor checker,paired;
 bool matches(const ggml_tensor &node) {
-    if (node.op!=GGML_OP_MUL_MAT_ID || node.ne[2]<(decode?1:8) || node.ne[2]>128) return false;
+    if (node.op!=GGML_OP_MUL_MAT_ID || node.ne[2]<(decode || (generating && minimum)?1:8) || node.ne[2]>128) return false;
     auto *x=node.src[1],*ids=node.src[2];
     return banks.contains(node.src[0]->data) && node.type==GGML_TYPE_F32 &&
         node.ne[0]==768 && node.ne[1]==8 && node.ne[3]==1 && ggml_is_contiguous(&node) &&
         x->type==GGML_TYPE_F32 && x->ne[0]==2048 && x->ne[1]==1 && x->ne[2]==node.ne[2] && x->nb[0]==4 &&
         ids->type==GGML_TYPE_I32 && ids->ne[0]==8 && ids->ne[1]==node.ne[2] && ids->nb[0]==4;
 }
+
+bool partners(const ggml_tensor *a,const ggml_tensor *b) {
+    if (!matches(*b) || a->src[1]!=b->src[1] || a->src[2]!=b->src[2]) return false;
+    auto &left=banks.at(a->src[0]->data);
+    auto &right=banks.at(b->src[0]->data);
+    return left.layer==right.layer && left.part!=right.part;
+}
 }
 
-void split_init(const llama_model *model,bool enable_audit,bool enable_decode) {
+void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve) {
     audit=enable_audit;
     decode=enable_decode;
+    reserve=enable_reserve;
     std::ifstream file("out/moe-profile.json");
     auto profile=nlohmann::json::parse(file);
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
-    gpu=split_create(26*14*2);
+    gpu=split_create(fixed_slots+(reserve?26*8:0));
     int slot=0;
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
@@ -133,7 +252,11 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode) {
         if (!ggml_backend_buffer_is_host(w->buffer) || w->type!=GGML_TYPE_Q3_K ||
             w->ne[0]!=2048 || w->ne[1]!=768 || w->ne[2]!=128 || w->nb[1]!=880 ||
             !ggml_is_contiguous(w) || profile[i].size()!=14) throw std::runtime_error(name);
-        auto &slots=banks[w->data];
+        auto &bank=banks[w->data];
+        bank.layer=i;
+        bank.part=part[0]=='u'?0:1;
+        sources[i][bank.part]=w;
+        auto &slots=bank.slots;
         slots.fill(-1);
         for (int id:profile[i]) {
             if (id<0 || id>=128 || slots[id]!=-1) throw std::runtime_error("Invalid expert id");
@@ -144,7 +267,25 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode) {
     auto *ctx=ggml_init({4096,nullptr,true});
     custom=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,project,GGML_N_TASKS_MAX,nullptr);
     checker=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,verify,1,nullptr);
+    paired=*ggml_custom_4d(ctx,GGML_TYPE_F32,1,1,1,1,nullptr,0,pair_project,GGML_N_TASKS_MAX,nullptr);
     ggml_free(ctx);
+}
+
+void split_request(int threshold,bool preload) {
+    if (threshold<0 || threshold>8 || (preload && (!threshold || !reserve)) || (threshold && decode))
+        throw std::invalid_argument("Invalid adaptive dispatch settings");
+    minimum=threshold;
+    predict=preload;
+    generating=false;
+    if (predict) for (auto &f:forecasts) {
+        f.slot.fill(-1);
+        f.issued=false;
+    }
+}
+
+void split_finish_prompt() {
+    if (predict) split_wait(gpu);
+    generating=true;
 }
 
 void split_close() {
@@ -176,13 +317,22 @@ extern "C" ggml_status ggml_graph_compute(ggml_cgraph *graph,ggml_cplan *plan) {
             ggml_graph_add_node(view,nodes[i]);
             continue;
         }
-        auto add=[&](const ggml_tensor &op) {
+        auto add=[&](const ggml_tensor &op) -> ggml_tensor & {
             auto &t=ops.emplace_back(*nodes[i]);
             t.op=op.op;
             memcpy(t.op_params,op.op_params,sizeof(t.op_params));
             ggml_graph_add_node(view,&t);
+            return t;
         };
-        add(custom);
+        if (generating && minimum) {
+            if (nodes[i]->ne[2]!=1 || i+1>=n || !partners(nodes[i],nodes[i+1])) {
+                fprintf(stderr,"Expected adjacent gate/up projections at %s\n",nodes[i]->name);
+                std::abort();
+            }
+            add(paired).src[3]=nodes[i+1];
+            if (audit) add(checker);
+            ++i;
+        } else add(custom);
         if (audit) add(checker);
     }
     auto status=original(view,plan);

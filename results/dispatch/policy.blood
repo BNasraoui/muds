@@ -1,0 +1,47 @@
+namespace dispatch;
+
+// The router has already chosen eight experts. Bits in the returned mask
+// index router positions, not expert IDs. Unset positions stay on the CPU.
+@export("micro_dispatch")
+@overflow(wrap)
+pub fn schedule(ready: [u32], minimum: u32) -> u32 {
+    if ready.len() != 8 || minimum == 0 || minimum > 8 { return 0 }
+    let count: u32 = 0
+    let mask: u32 = 0
+    let bit: u32 = 1
+    for i in 0..ready.len() {
+        if ready[i] != 0 {
+            mask += bit
+            count += 1
+        }
+        bit *= 2
+    }
+    if count >= minimum { mask } else { 0 }
+}
+
+// Predict at most four new pairs from observations in the first prompt
+// chunk. The caller excludes already resident experts by scoring them zero.
+@export("micro_prefetch")
+@overflow(wrap)
+pub fn prefetch(freq: [u32], mut picks: [u32]) -> u32 {
+    if freq.len() != 128 || picks.len() > 4 { return 0 }
+    for rank in 0..picks.len() {
+        let best: u32 = 2
+        let id: u32 = 0
+        for i in 0..freq.len() {
+            if freq[i] > best {
+                let used = false
+                for j in 0..rank {
+                    if picks[j] == i.to_u32() { used = true }
+                }
+                if !used {
+                    best = freq[i]
+                    id = i.to_u32()
+                }
+            }
+        }
+        if best == 2 { return rank.to_u32() }
+        picks[rank] = id
+    }
+    picks.len().to_u32()
+}

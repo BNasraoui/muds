@@ -59,8 +59,8 @@ void check(cudaError_t rc) {
 }
 
 struct SplitGPU {
-    cudaStream_t stream;
-    Weight *weights;
+    cudaStream_t stream,transfer;
+    Weight *weights,*pack=nullptr;
     SplitBatch *host,*device;
     float *result,*staging;
 };
@@ -68,6 +68,7 @@ struct SplitGPU {
 SplitGPU *split_create(int slots) {
     auto *g=new SplitGPU;
     check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
+    check(cudaStreamCreateWithFlags(&g->transfer,cudaStreamNonBlocking));
     check(cudaMalloc(&g->weights,size_t(slots)*768*8*sizeof(Weight)));
     check(cudaMallocHost(&g->host,sizeof(SplitBatch)));
     check(cudaMalloc(&g->device,sizeof(SplitBatch)));
@@ -76,14 +77,32 @@ SplitGPU *split_create(int slots) {
     return g;
 }
 
-void split_upload(SplitGPU *g,int slot,const void *matrix) {
-    // Pad the original 110-byte blocks once at load, never during a request.
-    Weight packed[768*8];
+static void pack(Weight *packed,const void *matrix) {
     for (int i=0;i<768*8;i++) {
         memcpy(packed+i,static_cast<const char *>(matrix)+110*i,110);
         packed[i].pad=0;
     }
+}
+
+void split_upload(SplitGPU *g,int slot,const void *matrix) {
+    Weight packed[768*8];
+    pack(packed,matrix);
     check(cudaMemcpy(g->weights+slot*768*8,packed,sizeof(packed),cudaMemcpyHostToDevice));
+}
+
+void split_wait(SplitGPU *g) {
+    check(cudaStreamSynchronize(g->transfer));
+}
+
+// One pinned staging area. Transfer a bank's predictions while the following
+// layers run. The decoder cannot address these slots until split_wait.
+void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count) {
+    if (count<=0 || count>8) std::abort();
+    if (!g->pack) check(cudaMallocHost(&g->pack,8*768*8*sizeof(Weight)));
+    split_wait(g);
+    for (int i=0;i<count;i++) pack(g->pack+i*768*8,matrices[i]);
+    check(cudaMemcpyAsync(g->weights+first*768*8,g->pack,count*768*8*sizeof(Weight),
+                          cudaMemcpyHostToDevice,g->transfer));
 }
 
 SplitBatch *split_batch(SplitGPU *g) { return g->host; }
@@ -99,6 +118,9 @@ const float *split_finish(SplitGPU *g) {
     return g->staging;
 }
 void split_destroy(SplitGPU *g) {
+    split_wait(g);
+    if (g->pack) check(cudaFreeHost(g->pack));
+    check(cudaStreamDestroy(g->transfer));
     check(cudaStreamDestroy(g->stream));
     check(cudaFree(g->weights));
     check(cudaFree(g->device));

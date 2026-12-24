@@ -1,0 +1,8 @@
+[
+  {"task":"cafe","prompt":"A cafe starts with 90 cups, sells 24 drinks before lunch, then receives a pack of 18 more cups. Each drink uses one cup. How many cups are available now? Give a single sentence.","cap":48},
+  {"task":"edit","prompt":"Make this announcement easier to understand without losing any details: In light of the fact that the roof repairs are behind schedule, the library will be opening at 11:00 instead of 09:00 on Thursday. Books may still be returned using the outdoor slot.","cap":84},
+  {"task":"function","prompt":"Write a Python function first_gap(numbers) that returns the smallest nonnegative integer missing from a list of integers. Return just the function. Use O(n) expected time.","cap":112},
+  {"task":"spanish","prompt":"Translate to Spanish, no commentary: I almost forgot to send you the map. The trail starts behind the station, just past the bicycle racks.","cap":68},
+  {"task":"extract","prompt":"Read these messages: Ada booked room B for 14:00. Chen booked room A for 10:30. Later, Ada changed her reservation to room C at 15:30. Return the final reservations as JSON, with names as keys and objects with room and time as values. Do not use a code fence.","cap":96},
+  {"task":"explain","prompt":"A kid on a swing asks why pumping their legs helps them go higher. Explain it in three short sentences without equations.","cap":112}
+]

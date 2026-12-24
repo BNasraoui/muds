@@ -8,6 +8,8 @@ struct SplitBatch {
 };
 SplitGPU *split_create(int slots);
 void split_upload(SplitGPU *,int slot,const void *matrix);
+void split_prefetch(SplitGPU *,int first,const void *const *matrices,int count);
+void split_wait(SplitGPU *);
 SplitBatch *split_batch(SplitGPU *);
 void split_start(SplitGPU *,int tokens,int jobs);
 const float *split_finish(SplitGPU *);

@@ -64,6 +64,12 @@ int main(int argc,char **argv) try {
     bool audit=std::getenv("MOE_AUDIT")!=nullptr;
     const char *option=std::getenv("MOE_SPLIT_DECODE");
     bool split_decode=option && std::string(option)=="1";
+    const char *policy=std::getenv("MOE_DISPATCH");
+    int dispatch=policy?number(policy,8):0;
+    const char *preload=std::getenv("MOE_PREFETCH");
+    bool reserve=preload && std::string(preload)=="1";
+    if ((dispatch && split_decode) || (reserve && !dispatch))
+        throw std::invalid_argument("Set MOE_DISPATCH=1..8 without MOE_SPLIT_DECODE to use adaptive mode");
 #endif
     if (resident && setenv("GGML_CUDA_NO_PINNED","1",1)!=0)
         throw std::runtime_error("Could not select pageable memory");
@@ -119,7 +125,7 @@ int main(int argc,char **argv) try {
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
 #ifdef MICRO_SPLIT
-    split_init(model.get(),audit,split_decode);
+    split_init(model.get(),audit,split_decode,reserve);
 #endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     ggml_backend_dev_memory(gpu,&free,&total);
@@ -128,6 +134,7 @@ int main(int argc,char **argv) try {
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
                         {"split_slots",14},{"audit",audit},{"split_decode",split_decode},
+                        {"dispatch",dispatch},{"prefetch",reserve},
 #endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
@@ -160,10 +167,16 @@ int main(int argc,char **argv) try {
         }
         llama_memory_clear(llama_get_memory(ctx.get()),false);
         llama_sampler_reset(sampler.get());
+#ifdef MICRO_SPLIT
+        int minimum=dispatch?req.value("minimum",dispatch):0;
+        bool predict_weights=reserve && req.value("prefetch",true);
+        split_request(minimum,predict_weights);
+#endif
         if (trace) for (auto &layer:routes) layer.clear();
         auto prefill=Clock::now();
         Tokens ids{predict(input.data(),n)};
 #ifdef MICRO_SPLIT
+        split_finish_prompt();
         auto prompt_counts=split_counts();
 #endif
         auto ready=Clock::now();
@@ -196,6 +209,12 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_SPLIT
             row["decode_hot"]=stats.hot;
             row["decode_total"]=stats.total;
+            row["minimum"]=minimum;
+            row["prefetch"]=predict_weights;
+            row["launches"]=stats.launches;
+            row["groups"]=stats.groups;
+            row["uploads"]=prompt_counts.uploads;
+            row["predicted"]=stats.predicted;
             row["split_hot"]=prompt_counts.hot+stats.hot;
             row["split_total"]=prompt_counts.total+stats.total;
             row["split_checked"]=prompt_counts.checked+stats.checked;
