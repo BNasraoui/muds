@@ -1,0 +1,8 @@
+[
+  {"task":"pages","prompt":"A print shop has 15 packs of 80 sheets each. It uses 276 sheets for flyers and 389 for booklets. How many sheets are left? Show your calculation in one line.","cap":122},
+  {"task":"whistle","prompt":"Why does the sound of a passing ambulance drop in pitch as it moves away? Give a short explanation for someone who has never studied physics.","cap":145},
+  {"task":"runs","prompt":"Write only a Python function run_lengths(xs) that returns a list of (value, count) tuples for consecutive equal items. It must handle the empty list and unhashable items, and not modify xs.","cap":165},
+  {"task":"spanish","prompt":"Translate this notice into natural Spanish and return only the translation: During the festival, the library entrance will move to the east courtyard. You can still return books after hours.","cap":105},
+  {"task":"harbor","prompt":"Output just a JSON object mapping each boat name to its arrival time in 24-hour HH:MM format. Swift arrives at 6:45 pm, Ember at noon, and Dawn at 8:05 am. Use those exact names as keys.","cap":105},
+  {"task":"kite","prompt":"Write a brief scene of about 80 words in which a retired sailor teaches a neighbor to fly a kite on a windy afternoon. Include a line of dialogue and a reference to a red glove.","cap":163}
+]
