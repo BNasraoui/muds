@@ -17,6 +17,7 @@ struct SplitCounts {
 };
 void split_init(const llama_model *,bool audit,bool decode,bool reserve,bool down,int elastic);
 int split_fixed_pairs();
+int split_fixed_down();
 void split_execution(int tile,int balance,bool timeline,int q4);
 void split_greedy(int vocab);
 void split_merge(int mode,int bridge);

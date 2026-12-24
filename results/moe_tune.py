@@ -196,7 +196,7 @@ def dense_coverage(policy,row,audit):
         raise ValueError("Incomplete or unexpected dense projection work")
 
 
-def q4_coverage(policy,row):
+def q4_coverage(policy,row,extra_down=0):
     mode=policy.cpu_q4
     a,b,c=row.get("q4_prompt",[0,0,0])
     triples=row.get("q4_triples",0)
@@ -211,7 +211,8 @@ def q4_coverage(policy,row):
         d=row[name]
         tokens=d["total"]//208
         q5=d["total"]-d["hot"]-done
-        if not (6*tokens<=q5<=24*tokens and 46*tokens<=done<=184*tokens):
+        minimum=max(0,2-extra_down)*tokens
+        if not (3*minimum<=q5<=24*tokens and 23*minimum<=done<=184*tokens):
             raise ValueError("Unexpected Q4 or Q5 CPU down coverage")
 
 
@@ -233,7 +234,7 @@ def bridge_coverage(policy,row,audit):
         raise ValueError("Incomplete pinned handoff")
 
 
-def validate(policy,device,ref,row,audit=False,elastic=0):
+def validate(policy,device,ref,row,audit=False,elastic=0,extra_down=0):
     expected=policy.request(device)
     expected.pop("gpu_greedy")
     expected.pop("gate")
@@ -247,7 +248,7 @@ def validate(policy,device,ref,row,audit=False,elastic=0):
     cta_coverage(policy,row)
     bridge_coverage(policy,row,audit)
     merge_coverage(policy,row,audit)
-    q4_coverage(policy,row)
+    q4_coverage(policy,row,extra_down)
     dense_coverage(policy,row,audit)
     reuse_coverage(policy,row,elastic)
     gate_coverage(policy,row,audit)
@@ -257,7 +258,7 @@ def validate(policy,device,ref,row,audit=False,elastic=0):
     if row["workers"]!=(policy.threads if len(row["ids"])>1 else 0) or row["prompt_workers"]!=policy.threads:
         raise ValueError("Backend worker count mismatch")
     moe_dispatch.coverage(row,policy.minimum,True,audit,elastic)
-    moe_down.coverage(row,policy.down,audit,elastic)
+    moe_down.coverage(row,policy.down,audit,elastic,extra_down)
     moe_cpu.coverage(row,policy.cpu_q3,audit)
     return not moe.changed([ref],[row])
 

@@ -35,10 +35,11 @@ def validate_map(h,text,count):
             raise ValueError("Expected CPU-preferred cold weight pages")
 
 
-def page_count(h,text,count):
+def page_count(h,text,count,extra_down=0):
     lines=[s for s in text.splitlines() if s.startswith("MICRO_PAGES ")]
     name=f"plan{count}.json" if count else ""
-    if Path(h["map"]).name!=name or len(lines)!=int(bool(count)):
+    if (Path(h["map"]).name!=name or len(lines)!=int(bool(count)) or h.get("extra_down",0)!=extra_down
+            or not 0<=extra_down<=11 or extra_down and not count):
         raise ValueError("Unexpected page layout")
     if not count:
         return 0
@@ -46,13 +47,14 @@ def page_count(h,text,count):
     if not m:
         raise ValueError("Missing host page coverage")
     n,size,extra=map(int,m.groups())
-    if (n!=count or size>count*moe_partition.EXPERT or size%2097152 or not extra
-            or extra!=size//(26*2*768*896) or h["split_slots"]!=14+extra):
+    down_bytes=extra_down*2048*(3*528+23*432)
+    if (n!=count or size>count*moe_partition.EXPERT or size%2097152 or not (extra or extra_down)
+            or extra!=(size-down_bytes)//(26*2*768*896) or h["split_slots"]!=14+extra):
         raise ValueError("Invalid mapped page budget")
     return extra
 
 
-def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer,pages=False):
+def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer,pages=False,extra_down=0,server=None):
     path=folder/f"{name}.jsonl"
     audit=name in ("verify","audit")
     if measure:
@@ -60,21 +62,23 @@ def trial(folder,name,count,items,refs,hw,policy,measure,tokenizer,pages=False):
         env["LD_LIBRARY_PATH"]="out/gtx-build/bin:out/local/gtx-toolkit/lib64"
         if count:
             env["MOE_MAP"]=str(folder/f"plan{count}.json")
+        if extra_down:
+            env["MOE_EXTRA_DOWN"]=str(extra_down)
         if audit:
             env["MOE_AUDIT"]="1"
-        moe.measure(path,"split",26,items,env,server=PAGES if pages else SERVER)
+        moe.measure(path,"split",26,items,env,server=server or (PAGES if pages else SERVER))
     log=path.with_suffix(".log")
     text=log.read_text() if log.exists() else gzip.decompress(path.with_suffix(".log.gz").read_bytes()).decode()
     header=serving.read(path)[0]
     if pages:
-        extra=page_count(header,text,count)
+        extra=page_count(header,text,count,extra_down)
     else:
         validate_map(header,text,count)
         extra=count//16
     h,rows,s=moe_down.session(path,items,policy.down,audit,False,tokenizer,policy.cpu_q3,
                              device=hw["gpu"],extra_pairs=extra)
     for ref,row in zip(refs,rows,strict=True):
-        if "timeline" in row or not tune.validate(policy,hw,ref,row,audit):
+        if "timeline" in row or not tune.validate(policy,hw,ref,row,audit,extra_down=extra_down):
             raise ValueError("Unexpected profile or greedy drift")
     print(name,count,s["visible"],s["wall_s"],s["tps"],h["gpu_free_ready"]/2**20,"MiB free",flush=True)
     return rows

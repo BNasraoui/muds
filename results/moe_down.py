@@ -19,10 +19,12 @@ def order(times):
     return forward+forward[::-1]
 
 
-def coverage(row,mode,audit,elastic=0):
+def coverage(row,mode,audit,elastic=0,extra_down=0):
     predicted=mode in ("prompt","both","overlap")
     fixed=mode in ("fixed","both","overlap")
     uploads=row["down_uploads"]
+    if not 0<=extra_down<=11 or extra_down and (elastic or mode!="overlap"):
+        raise ValueError("Unexpected extra down slots")
     if mode not in [*modes,"overlap"] or row["down"]!=mode or not 0<=uploads<=(78 if predicted else 0):
         raise ValueError("Unexpected down placement")
     prompt=row["input"]
@@ -35,12 +37,14 @@ def coverage(row,mode,audit,elastic=0):
         hot,uses,launches=d["hot"],d["predicted"],d["launches"]
         extra=26*(0,2,3,2)[elastic]
         capacity=uploads+(extra if name=="down_decode" else 0)
+        slots=min(8,3*(fixed+predicted)+extra_down)
         if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
+                or hot>total
                 or not 0<=uses<=tokens*capacity
                 or name=="down_prompt" and (uses<3*uploads or uploads>3*launches)
-                or not 0<=hot-uses<=((78-extra)*tokens if fixed else 0)
+                or not 0<=hot-uses<=((78+26*extra_down-extra)*tokens if fixed else 0)
                 or not 0<=launches<=min(hot,26*batches)
-                or hot>launches*(128 if name=="down_prompt" else 1)*3*(fixed+predicted)):
+                or hot>launches*(128 if name=="down_prompt" else 1)*slots):
             raise ValueError(f"Inconsistent {name} work")
 
 

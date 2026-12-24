@@ -11,13 +11,13 @@ struct SplitBatch {
     SplitJob jobs[128*8];
     alignas(16) unsigned char input[128][8*292]; // 8 Q8_K blocks per activation
 };
-constexpr int down_slots=6; // three fixed and three prompt-local per host layer
+constexpr int max_down_jobs=128*8; // one job per routed expert, even with more resident slots
 struct DownJob {
     alignas(16) unsigned char input[3*292];
     int slot;
 };
-struct DownBatch { DownJob jobs[128*down_slots]; };
-SplitGPU *split_create(int slots,bool down=false);
+struct DownBatch { DownJob jobs[max_down_jobs]; };
+SplitGPU *split_create(int slots,bool down=false,int down_slots=6);
 DownBatch *down_batch(SplitGPU *);
 void down_upload(SplitGPU *,int layer,int first,const void *const *matrices,int count,bool overlap=false);
 void down_start(SplitGPU *,int layer,int jobs,bool wait_upload);

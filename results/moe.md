@@ -523,6 +523,13 @@ python3 results/moe_offset.py check out/my-offset
 of three or five CPU prompt inputs as 3 or 3+2. The [three-position
 trial](../evidence/moe-trio-v1/) retained 5/4.
 
+`MOE_CPU_Q3=7` shifts the correction to the activation in decode;
+8 uses that method in prefill, 9 in both. For each pair of signed
+activation bytes precompute four times their sum. Subtract that
+from the unsigned three-bit dot before multiplying by the group
+scale. The original Q8_K data still feeds CUDA. Compare with mode 5
+using `python3 results/moe_bias.py measure out/my-bias`.
+
 ### Pascal graph diagnostic
 
 The separate `graph` build measures CUDA graph capture and replay
@@ -616,6 +623,19 @@ row. Check both the width of each launch and coverage before decoding.
 Use `--stage retest` instead of `--pages` to repeat the original page
 transfer with its frozen plan and references. `--stage confirm` uses
 separate prompts with the same plan and new local references.
+
+The separate `rebalance` build compares the allocation of seven
+extra gate/up pairs per host layer with three pairs plus seven extra
+downs (`MOE_EXTRA_DOWN=7`). Both use the same 160 cold experts
+and 260 MiB of recovered pages. Preserve three prompt-selected
+down slots after the fixed slots. At most eight selected experts
+per token can contribute jobs even when more than eight are resident.
+
+```sh
+sh results/build_moe_split.sh rebalance
+python3 results/moe_rebalance.py measure out/my-rebalance
+python3 results/moe_rebalance.py check out/my-rebalance
+```
 
 `MOE_ELASTIC=1` reserves eight fixed gate/up pairs and one fixed down
 matrix per layer; mode 2 reserves four pairs and no fixed downs.

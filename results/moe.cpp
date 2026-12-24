@@ -166,6 +166,9 @@ int main(int argc,char **argv) try {
     } else throw std::invalid_argument("Choose layers, experts, resident or local");
 #ifdef MICRO_MAP
     const char *map_plan=std::getenv("MOE_MAP");
+#ifdef MICRO_PAGES
+    if (!map_plan && std::getenv("MOE_EXTRA_DOWN")) throw std::invalid_argument("Extra downs require a map");
+#endif
 #ifndef MICRO_PAGES
     if (map_plan && setenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY","1",1)) throw std::runtime_error("Map unavailable");
 #endif
@@ -215,6 +218,9 @@ int main(int argc,char **argv) try {
                         {"split_slots",split_fixed_pairs()},{"elastic",elastic},
 #ifdef MICRO_MAP
                         {"map",map_plan?map_plan:""},
+#ifdef MICRO_PAGES
+                        {"extra_down",split_fixed_down()-3},
+#endif
 #endif
                         {"audit",audit},{"split_decode",split_decode},
                         {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},

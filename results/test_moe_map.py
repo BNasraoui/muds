@@ -4,6 +4,16 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_reclaimed_pages_pay_for_down_slots_before_pairs(self):
+        h={"map":"plan160.json","split_slots":17,"extra_down":7}
+        log="MICRO_PAGES 160 cold, 272629760 host bytes, 3 extra pairs"
+        self.assertEqual(moe_map.page_count(h,log,160,7),3)
+        for n in (0,6,8):
+            with self.assertRaises(ValueError):
+                moe_map.page_count(h,log,160,n)
+        with self.assertRaises(ValueError):
+            moe_map.page_count(h,log.replace("272629760","270532608"),160,7)
+
     def test_page_launcher_pins_the_page_server_not_the_unrelated_split_binary(self):
         libs={"libggml":"original","out/moe-split-server":"a"}
         current={"runtime":libs,"free_mib":7970,"available_mib":10000}

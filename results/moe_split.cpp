@@ -122,10 +122,10 @@ void forecast(int layer,const ggml_tensor *ids) {
         if (blood_last_trap_code() || count>3) std::abort();
         const void *matrices[3];
         for (unsigned i=0;i<count;i++) {
-            bank.active[picks[i]]=3+i;
+            bank.active[picks[i]]=std::max(3,fixed_down)+i;
             matrices[i]=static_cast<const char *>(bank.weight->data)+picks[i]*bank.weight->nb[2];
         }
-        if (count) down_upload(gpu,layer,3,matrices,count,overlap);
+        if (count) down_upload(gpu,layer,std::max(3,fixed_down),matrices,count,overlap);
         counts.down_uploads+=count;
     }
     for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
@@ -462,7 +462,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
     auto quant=ggml_get_type_traits_cpu(GGML_TYPE_Q8_K)->from_float;
     auto dot=ggml_get_type_traits_cpu(w->type)->vec_dot;
     auto *out=static_cast<float *>(dst->data);
-    int head[128],next[128*8],scatter[128*down_slots],hot=0;
+    int head[128],next[128*8],scatter[max_down_jobs],hot=0;
     std::fill_n(head,128,-1);
     int n=input->ne[2];
     for (int t=0;t<n;t++) {
@@ -476,7 +476,7 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
                 next[k]=head[id];
                 head[id]=k;
             } else if (!thread) {
-                if (hot>=128*down_slots) std::abort();
+                if (hot>=max_down_jobs) std::abort();
                 auto &job=batch->jobs[hot];
                 job.slot=slots[id];
                 counts.down_predicted+=job.slot>=fixed_down;
@@ -611,6 +611,7 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 }
 
 int split_fixed_pairs() { return fixed_pairs; }
+int split_fixed_down() { return fixed_down; }
 
 #ifdef MICRO_PAGES
 static int map_pages(const llama_model *model,const nlohmann::json &cold) {
@@ -638,7 +639,9 @@ static int map_pages(const llama_model *model,const nlohmann::json &cold) {
         bytes+=relocate_pages(data,mask[l-26],slots+128*(l-26));
     }
     pages_start(slots);
-    int extra=bytes/(26*2*768*896);
+    size_t down_bytes=size_t(fixed_down-3)*2048*(3*528+23*432);
+    if (bytes<down_bytes) throw std::invalid_argument("Insufficient pages for extra downs");
+    int extra=(bytes-down_bytes)/(26*2*768*896);
     fprintf(stderr,"MICRO_PAGES %zu cold, %zu host bytes, %d extra pairs\n",cold.size(),bytes,extra);
     return 14+extra;
 }
@@ -710,6 +713,12 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         if (stride<14 || stride>124 || plan.at("cold").size()*2236416/(26*2*768*896)!=size_t(stride-14))
             throw std::invalid_argument("Invalid pair budget");
 #ifdef MICRO_PAGES
+        if (auto option=std::getenv("MOE_EXTRA_DOWN")) {
+            char *end;
+            long extra=std::strtol(option,&end,10);
+            if (end==option || *end || extra<0 || extra>11) throw std::invalid_argument("Invalid down budget");
+            fixed_down+=int(extra);
+        }
         stride=map_pages(model,plan.at("cold"));
         for (auto &bank:profile) {
             if (bank.size()<size_t(stride)) throw std::invalid_argument("Short placement plan");
@@ -726,7 +735,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
-    gpu=split_create(fixed_slots+(reserve?26*8:0),down);
+    gpu=split_create(fixed_slots+(reserve?26*8:0),down,std::max(3,fixed_down)+3);
     if (bulk_refresh) refresh_reserve(gpu);
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
@@ -763,13 +772,13 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
             bank.weight=w;
             bank.fixed.fill(-1);
             down_layers[w->data]=i;
-            const void *matrices[3];
+            const void *matrices[14];
             for (int j=0;j<fixed_down;j++) {
                 int id=profile[i][j];
                 bank.fixed[id]=j;
                 matrices[j]=static_cast<const char *>(w->data)+id*w->nb[2];
             }
-            if (fixed_down) down_upload(gpu,i,0,matrices,fixed_down);
+            for (int j=0;j<fixed_down;j+=3) down_upload(gpu,i,j,matrices+j,std::min(3,fixed_down-j));
         }
         split_wait(gpu);
     }
@@ -997,7 +1006,7 @@ void split_sampled() { counts.sample_ns+=tick(); }
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
     if (fixed_pairs<14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");
-    if (fixed_pairs>14 && reuse) throw std::invalid_argument("Mapped slots require fixed placement");
+    if ((fixed_pairs>14 || fixed_down>3) && reuse) throw std::invalid_argument("Mapped slots require fixed placement");
     if (reuse<0 || reuse>3 || (reuse && (!preload || down!="overlap" || neurons || !vocab_size)))
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;

@@ -1,0 +1,8 @@
+[
+  {"task":"candles","prompt":"A shop gets 14 boxes holding eight candles each. It sells 29 candles and gives away six. Show how many remain in a single arithmetic expression with the answer.","cap":102},
+  {"task":"cloud","prompt":"In three simple sentences, explain to a child how a cloud can stay in the air when it is made of water.","cap":139},
+  {"task":"evens","prompt":"Write only a Python function even_indices(xs) returning a list of the zero-based indices of the even numbers in a list of integers. For [3,4,6,9] it should return [1,2].","cap":114},
+  {"task":"italian","prompt":"Translate to Italian with no comments: I found the missing scarf on a bench in the park, so I left it at the information desk near the museum.","cap":107},
+  {"task":"codes","prompt":"Output only a JSON array of strings. Extract the room codes from these notes in the order they appear. We start in B-21, continue to C-04, return to B-21 and finish in A-15. Keep repeated codes.","cap":97},
+  {"task":"tools","prompt":"Write an informal invitation to a Saturday tool repair workshop in the community hall. Tell neighbors to bring a broken hand tool and mention that beginners are welcome. Aim for 65 words.","cap":149}
+]

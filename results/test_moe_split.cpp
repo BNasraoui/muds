@@ -26,12 +26,13 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
     for (int i=0;i<3;i++) matrices[i]=weights.data()+2048*stride*i;
     int layer=five?2:25;
     size_t compared=0;
-    for (int jobs:{1,3,8,129,768}) {
+    for (int jobs:{1,3,8,129,768,1024}) {
+        int first=jobs==1024?10:3;
         // Immediately reuse the upload buffer, then run without a host
         // fence. The result must use the most recently staged slots.
         const void *reversed[]={matrices[2],matrices[0],matrices[1]};
-        down_upload(gpu,layer,3,reversed,3,true);
-        down_upload(gpu,layer,3,matrices,3,true);
+        down_upload(gpu,layer,first,reversed,3,true);
+        down_upload(gpu,layer,first,matrices,3,true);
         if (jobs==129 || jobs==768) {
             down_wait(gpu);
             for (int i=0;i<3;i++) refresh_down(gpu,layer,3+i,reversed[i]);
@@ -44,14 +45,14 @@ static bool down_test(SplitGPU *gpu,std::mt19937 &rng,bool five) {
             for (float &v:x) v=j?float(int(rng()%2048)-1024)/4096:0;
             if (jobs==1) x[767]=-1;
             quant(x,batch->jobs[j].input,768);
-            batch->jobs[j].slot=3+rng()%3;
+            batch->jobs[j].slot=first+rng()%3;
         }
         down_start(gpu,layer,jobs,true);
         auto *out=split_finish(gpu);
         for (int j=0;j<jobs;j++) for (int r=0;r<2048;r++) {
             float ref;
             auto &job=batch->jobs[j];
-            dot(768,&ref,0,weights.data()+((job.slot-3)*2048+r)*stride,0,job.input,0,1);
+            dot(768,&ref,0,weights.data()+((job.slot-first)*2048+r)*stride,0,job.input,0,1);
             if (memcmp(&out[j*2048+r],&ref,4)) {
                 fprintf(stderr,"Q%d_K mismatch n=%d job=%d row=%d %a versus %a\n",
                         five?5:4,jobs,j,r,out[j*2048+r],ref);
@@ -107,7 +108,7 @@ int main() {
         auto scale=ggml_fp32_to_fp16((int(rng()%1024)-512)*.00001f);
         memcpy(weights.data()+i+108,&scale,2);
     }
-    auto *gpu=split_create(3,true);
+    auto *gpu=split_create(3,true,13);
     refresh_reserve(gpu);
     for (int i=0;i<3;i++) split_upload(gpu,i,weights.data()+768*880*i);
     size_t compared=0;

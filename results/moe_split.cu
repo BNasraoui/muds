@@ -168,7 +168,7 @@ struct SplitGPU {
     DownBatch *inputs,*jobs;
     cudaStream_t down_transfer;
     cudaEvent_t down_ready,pairs_ready;
-    int slots,changes=0;
+    int slots,down_slots,max_jobs,changes=0;
     int4 *pending=nullptr,*incoming=nullptr;
     RefreshMap map{};
 };
@@ -178,27 +178,30 @@ SplitBridge *split_bridge(SplitGPU *g) {
     return g->bridge;
 }
 
-static size_t down_offset(int layer) {
+static size_t down_offset(const SplitGPU *g,int layer) {
     int q5=layer<3?layer:3;
-    return size_t(down_slots)*2048*3*(q5*176+(layer-q5)*144);
+    return size_t(g->down_slots)*2048*3*(q5*176+(layer-q5)*144);
 }
 
-SplitGPU *split_create(int slots,bool down) {
+SplitGPU *split_create(int slots,bool down,int down_slots) {
+    if (down_slots<6 || down_slots>128) std::abort();
     auto *g=new SplitGPU;
     g->slots=slots;
+    g->down_slots=down_slots;
+    g->max_jobs=down_slots<8?128*down_slots:max_down_jobs;
     check(cudaStreamCreateWithFlags(&g->stream,cudaStreamNonBlocking));
     check(cudaStreamCreateWithFlags(&g->transfer,cudaStreamNonBlocking));
     check(cudaEventCreateWithFlags(&g->pairs_ready,cudaEventDisableTiming));
     check(cudaMalloc(&g->weights,size_t(slots)*768*8*sizeof(Weight)));
     check(cudaMallocHost(&g->host,sizeof(SplitBatch)));
     check(cudaMalloc(&g->device,sizeof(SplitBatch)));
-    size_t bytes=128*(down?down_slots*2048:8*768)*sizeof(float);
+    size_t bytes=(down?g->max_jobs*2048:128*8*768)*sizeof(float);
     check(cudaMalloc(&g->result,bytes));
     check(cudaMallocHost(&g->staging,bytes));
     if (down) {
         check(cudaStreamCreateWithFlags(&g->down_transfer,cudaStreamNonBlocking));
         check(cudaEventCreateWithFlags(&g->down_ready,cudaEventDisableTiming));
-        check(cudaMalloc(&g->down,down_offset(26)));
+        check(cudaMalloc(&g->down,down_offset(g,26)));
         check(cudaMalloc(&g->jobs,sizeof(DownBatch)));
         check(cudaMallocHost(&g->inputs,sizeof(DownBatch)));
         check(cudaMallocHost(&g->upload,3*2048*3*176));
@@ -248,9 +251,9 @@ void refresh_pair(SplitGPU *g,int first,const void *const *pair) {
 }
 
 void refresh_down(SplitGPU *g,int layer,int slot,const void *matrix) {
-    if (layer<0 || layer>=26 || slot<0 || slot>=down_slots) std::abort();
+    if (layer<0 || layer>=26 || slot<0 || slot>=g->down_slots) std::abort();
     int bytes=2048*3*(layer<3?176:144);
-    memcpy(append_refresh(g,g->down+down_offset(layer)+slot*bytes,bytes),matrix,bytes);
+    memcpy(append_refresh(g,g->down+down_offset(g,layer)+slot*bytes,bytes),matrix,bytes);
 }
 
 void refresh_commit(SplitGPU *g) {
@@ -284,7 +287,7 @@ void down_wait(SplitGPU *g) {
 
 void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int count,bool overlap) {
     if (!g->down || layer<0 || layer>=26 || count<1 || count>3 ||
-        first<0 || first+count>down_slots) std::abort();
+        first<0 || first+count>g->down_slots) std::abort();
     size_t bytes=2048*3*(layer<3?176:144);
     // Reuse pinned storage only after its previous copy has completed.
     // The gate/up staging buffer is independent of this one.
@@ -292,16 +295,16 @@ void down_upload(SplitGPU *g,int layer,int first,const void *const *matrices,int
     else split_wait(g);
     for (int i=0;i<count;i++) memcpy(g->upload+i*bytes,matrices[i],bytes);
     auto stream=overlap?g->down_transfer:g->transfer;
-    check(cudaMemcpyAsync(g->down+down_offset(layer)+first*bytes,g->upload,count*bytes,
+    check(cudaMemcpyAsync(g->down+down_offset(g,layer)+first*bytes,g->upload,count*bytes,
                           cudaMemcpyHostToDevice,stream));
     if (overlap) check(cudaEventRecord(g->down_ready,stream));
 }
 
 void down_start(SplitGPU *g,int layer,int jobs,bool wait_upload) {
-    if (jobs<1 || jobs>128*down_slots || layer<0 || layer>=26) std::abort();
+    if (jobs<1 || jobs>g->max_jobs || layer<0 || layer>=26) std::abort();
     check(cudaMemcpyAsync(g->jobs,g->inputs,jobs*sizeof(DownJob),cudaMemcpyHostToDevice,g->stream));
     if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->down_ready,0));
-    auto *w=g->down+down_offset(layer);
+    auto *w=g->down+down_offset(g,layer);
     dim3 grid(128,jobs);
     if (layer<3)
         down_project<true><<<grid,128,0,g->stream>>>(reinterpret_cast<DownWeight<true> *>(w),g->jobs,g->result);

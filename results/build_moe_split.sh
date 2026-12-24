@@ -25,7 +25,7 @@ if [ "${1:-}" = graph ]; then
     mv "$tmp" out/moe-graph-server
     exit 0
 fi
-if [ "${1:-}" = pages ]; then
+if [ "${1:-}" = pages ] || [ "${1:-}" = rebalance ]; then
     compile results/test_moe_pages.cpp
     "$tmp"
     "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -DMICRO_PAGES -I"$src/ggml/include" \
@@ -34,7 +34,7 @@ if [ "${1:-}" = pages ]; then
         results/moe.cpp results/moe_split.cpp results/moe_pages.cpp "$tmp.gate.o" -l:libcuda.so.1 \
         -Wl,--export-dynamic-symbol=cudaLaunchKernel -Wl,--export-dynamic-symbol=cudaMalloc \
         -Wl,--export-dynamic-symbol=cudaFree out/libdispatch.a -lpthread -lm
-    mv "$tmp" out/moe-pages-server
+    mv "$tmp" "out/moe-$1-server"
     exit 0
 fi
 if [ "${1:-}" = map ]; then

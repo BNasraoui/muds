@@ -4,6 +4,17 @@ import moe_down
 
 
 class Down(unittest.TestCase):
+    def test_extra_slots_cannot_exceed_eight_selected_down_jobs(self):
+        row={"input":128,"ids":[1,151645],"down":"overlap","down_uploads":0,
+             "down_prompt":{"total":128*208,"hot":1024,"predicted":0,"launches":1,"checked":0},
+             "down_decode":{"total":208,"hot":208,"predicted":0,"launches":26,"checked":0}}
+        moe_down.coverage(row,"overlap",False,extra_down=7)
+        with self.assertRaises(ValueError):
+            moe_down.coverage(row,"overlap",False)
+        for key,change in (("down_prompt",{"hot":1025}),("down_decode",{"launches":25})):
+            with self.assertRaises(ValueError):
+                moe_down.coverage({**row,key:dict(row[key],**change)},"overlap",False,extra_down=7)
+
     def test_down_audit_covers_small_tail_and_cpu_misses(self):
         prompt={"total":128*208,"hot":3100,"predicted":1900,"launches":26,"checked":128*208*2048}
         decode={"total":208,"hot":46,"predicted":32,"launches":22,"checked":208*2048}
