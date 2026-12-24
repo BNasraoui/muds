@@ -1,8 +1,12 @@
 """Measure static, CPU-preferred CUDA pages for rarely accessed GPU experts."""
 import argparse
+import contextlib
 import gzip
 import json
+import os
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import moe
@@ -129,6 +133,34 @@ def check_retest(hw,plan,frozen,failed):
         raise ValueError("Expected frozen page placement and an intact audit")
 
 
+def check_launch(saved,current,pages_digest):
+    # The ordinary split server is not linked into the page executable.
+    def runtime(hw):
+        return {k:v for k,v in hw["runtime"].items() if k!="out/moe-split-server"}
+    tune.compatible(dict(saved,runtime=runtime(saved)),
+                    dict(current,runtime={**runtime(current),PAGES:pages_digest}),tune.MIN_GPU_MIB)
+
+
+def launch(folder,prompt,cap):
+    current=tune.hardware()
+    digest=tune.digest(PAGES)
+    for stage in ("retest","confirm"):
+        part=folder/stage
+        saved=json.loads((part/"device.json").read_bytes())
+        check_launch(saved,current,digest)
+        with contextlib.redirect_stdout(sys.stderr):
+            if retest(part,stage,False,None)!=160:
+                raise ValueError(f"Page placement did not pass {stage}")
+    base=tune.Policy(**json.loads((EVIDENCE/"moe-offset-v1/tuned.json").read_bytes())["policy"])
+    env=tune.environment(base,current)
+    env["MOE_MAP"]=str(folder/"confirm/plan160.json")
+    env["LD_LIBRARY_PATH"]="out/gtx-build/bin:out/local/gtx-toolkit/lib64"
+    cmd=[PAGES,moe.model,"split","26","warm" if prompt is None else "ask",str(cap)]
+    if prompt is None:
+        os.execve(PAGES,cmd,env)
+    subprocess.run(cmd,input=prompt,text=True,env=env,check=True)
+
+
 def retest(folder,stage,measure,tokenizer):
     frozen=json.loads((EVIDENCE/"moe-pages-v1/plan160.json").read_bytes())
     if measure:
@@ -212,14 +244,18 @@ def run(folder,measure,tokenizer,pages=False):
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action",choices=("measure","check","trace"))
+    parser.add_argument("action",choices=("measure","check","trace","run"))
     parser.add_argument("folder",type=Path)
     parser.add_argument("--verify",type=Path)
+    parser.add_argument("--prompt",help="Single question instead of interactive mode")
+    parser.add_argument("--cap",type=int,default=256)
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--pages",action="store_true")
     group.add_argument("--stage",choices=("retest","confirm"))
     args=parser.parse_args()
-    if args.action=="trace":
+    if args.action=="run":
+        launch(args.folder,args.prompt,args.cap)
+    elif args.action=="trace":
         trace_boundary(args.folder,args.verify)
     elif args.stage:
         retest(args.folder,args.stage,args.action=="measure",args.verify)

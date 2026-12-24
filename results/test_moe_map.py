@@ -4,6 +4,19 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_page_launcher_pins_the_page_server_not_the_unrelated_split_binary(self):
+        libs={"libggml":"original","out/moe-split-server":"a"}
+        current={"runtime":libs,"free_mib":7970,"available_mib":10000}
+        prior={**current,"runtime":{**libs,"out/moe-split-server":"b",moe_map.PAGES:"frozen"}}
+        moe_map.check_launch(prior,current,"frozen")
+        with self.assertRaises(ValueError):
+            moe_map.check_launch(prior,current,"rebuilt")
+        with self.assertRaises(ValueError):
+            moe_map.check_launch(prior,dict(current,runtime={**libs,"libggml":"other"}),"frozen")
+        with self.assertRaises(ValueError):
+            moe_map.check_launch(prior,dict(current,free_mib=7700),"frozen")
+        self.assertEqual(current["runtime"]["out/moe-split-server"],"a")
+
     def test_retest_requires_the_identical_frozen_plan_and_an_independent_audit(self):
         plan={"pairs":[[3,5,7]],"cold":[[42,17]]}
         hw={"runtime":{moe_map.PAGES:"measured"}}
