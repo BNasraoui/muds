@@ -138,7 +138,7 @@ still generates every response from a cleared history. See the
 ### Splitting the down projections
 
 ```sh
-MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=both ./ask-moe --warm
+MOE_PLACEMENT=split MOE_DISPATCH=1 MOE_PREFETCH=1 MOE_DOWN=overlap ./ask-moe --warm
 ```
 
 `MOE_DOWN` controls the last matrix in each selected expert of the

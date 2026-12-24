@@ -45,6 +45,8 @@ Its ZIP instructions refer to the standalone handoff package.
   CUDA expert projections with whole-request and bitwise checks.
 - [30B adaptive dispatch](moe-dispatch-v1/): a Blood CPU scheduler,
   grouped decode launches and prompt-driven weight prefetch.
+- [30B down projections](moe-down-v1/): CPU tiling, fixed GPU weights
+  and prompt-selected residency for the last matrix of each expert.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,
