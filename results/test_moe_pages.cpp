@@ -26,5 +26,5 @@ int main() {
         assert(layout.pages.size()*2097152<=size_t(n)*2236416);
         if (n>=8) assert(layout.pages.size()>=size_t(n)-2);
     }
-    puts("7 page layouts cover only cold expert bytes");
+    puts("8 page layouts cover only cold expert bytes");
 }

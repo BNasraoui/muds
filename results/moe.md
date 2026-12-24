@@ -499,6 +499,11 @@ python3 results/moe_stage.py measure out/my-stage
 python3 results/moe_stage.py check out/my-stage
 ```
 
+Mode 5 also requires `MOE_TAIL=2`. It shares eight gate/up rows
+per block and stages the inputs to eight GPU down rows at a time.
+The policy must cover 189 staged launches per decode step. Compare
+with mode 4 using `python3 results/moe_warp.py measure out/my-warp`.
+
 ### Offset-binary CPU prompt dots
 
 `MOE_CPU_Q3=5` converts a private copy of each Q8_K activation to
