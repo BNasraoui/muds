@@ -24,3 +24,29 @@ synchronizes; its elapsed times are not generation benchmarks.
 ```sh
 python3 results/moe_map.py trace evidence/moe-pages-v2
 ```
+
+## Frozen retest
+
+GTX 1070, Qwen3-30B-A3B-Instruct-2507 Q3_K_M. Use the same
+[160-expert placement](../moe-pages-v1/plan160.json) and the
+[same six references](../moe-pages-v1/reference.jsonl). This is a
+regression test. Two passes, 640 visible tokens per arm. External
+time starts at ready and includes prompt processing, rendering and
+gaps. Each arm started from a new model load for each pass.
+
+| Cold experts | Prompt s | Decode s | Forward s | Reverse s | Visible tok/s |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 6.089 | 17.017 | 12.746 | 10.382 | 27.6721 |
+| 160 | 5.199 | 16.014 | 11.512 | 9.721 | 30.1409 |
+
+Both orders favored the challenger, but timings varied with host load.
+All 1,304 timed IDs, 24 texts and stops matched. The [independent
+audit](retest/audit.jsonl), including all six microbatch boundaries,
+matched 1,186,711,808 projections, 62,672,896 merged values,
+34,853,312 pinned values and 338 greedy IDs. The two passes placed
+identical work per task, with 127,048 gate/up decode jobs on CUDA
+versus 97,196 in the control. Tokenizer replay passed.
+
+```sh
+python3 results/moe_map.py check evidence/moe-pages-v2/retest --stage retest
+```

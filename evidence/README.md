@@ -97,6 +97,8 @@ Its ZIP instructions refer to the standalone handoff package.
   slower than the stock Pascal tile.
 - [30B explicit host pages](moe-pages-v1/): short answers matched,
   but the boundary audit failed. No promotion.
+- [30B page routing repair](moe-pages-v2/): checked all 717 boundary
+  launches and repeated the original transfer with the same placement.
 - [30B three-position AVX2 tails](moe-trio-v1/): exact answers,
   no development or transfer win.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
