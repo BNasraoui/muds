@@ -109,15 +109,22 @@ int main() {
         memcpy(weights.data()+i+108,&scale,2);
     }
     auto *gpu=split_create(3,true,13);
+#ifdef MICRO_PLANES
+    if (!split_uses_planes(gpu)) return 1;
+#endif
     refresh_reserve(gpu);
     for (int i=0;i<3;i++) split_upload(gpu,i,weights.data()+768*880*i);
     size_t compared=0;
-    for (int n:{1,7,35,128}) {
+    for (int n:{2,1,7,35,128}) {
         auto *batch=split_batch(gpu);
         const void *latest[]={weights.data(),weights.data()+768*880,weights.data()+2*768*880};
         const void *old[]={latest[2],latest[0],latest[1]};
-        split_prefetch(gpu,0,old,3);
-        split_prefetch(gpu,0,latest,3);
+        if (n!=2) {
+            // Keep the first slot from the fixed upload as a guard
+            // against a transpose overwriting its neighbour.
+            split_prefetch(gpu,1,old,2);
+            split_prefetch(gpu,1,latest+1,2);
+        }
         if (n==35 || n==128) {
             split_wait(gpu);
             refresh_pair(gpu,1,old);
@@ -132,7 +139,7 @@ int main() {
             quant(x,batch->input[i],2048);
         }
         for (int j=0;j<n*8;j++) batch->jobs[j]={int(rng()%3),j/8};
-        split_start(gpu,n,8*n,true);
+        split_start(gpu,n,8*n,n!=2);
         auto *out=split_finish(gpu);
         for (int j=0;j<n*8;j++) for (int r=0;r<768;r++) {
             float ref;

@@ -8,12 +8,11 @@ struct Plane {
 };
 static_assert(sizeof(Plane)==16*sizeof(Weight));
 
-static __global__ void transpose_planes(const Weight *src,Plane *dst) {
-    int tile=blockIdx.y*48+blockIdx.x;
+static __device__ void plane_row(Plane *dst,const Weight *src) {
     int t=threadIdx.x,row=t/8,lane=t%8;
     for (int b=0;b<8;b++) {
-        const auto &w=src[(tile*16+row)*8+b];
-        auto &p=dst[tile*8+b];
+        const auto &w=src[row*8+b];
+        auto &p=dst[b];
         p.high[t]=w.high[lane];
         p.low[0][t]=w.low[lane];
         p.low[1][t]=w.low[lane+8];
@@ -31,6 +30,24 @@ static __global__ void transpose_planes(const Weight *src,Plane *dst) {
         }
     }
 }
+
+#ifdef MICRO_PLANES
+// Upload one ordinary padded tile and turn it into planes in place.
+// Stage the entire tile before the first write, even across warp boundaries.
+static __global__ void install_planes(Weight *slots) {
+    int tile=blockIdx.y*48+blockIdx.x;
+    auto *src=slots+tile*128;
+    __shared__ Weight staged[128];
+    staged[threadIdx.x]=src[threadIdx.x];
+    __syncthreads();
+    plane_row(reinterpret_cast<Plane *>(src),staged);
+}
+#else
+static __global__ void transpose_planes(const Weight *src,Plane *dst) {
+    int tile=blockIdx.y*48+blockIdx.x;
+    plane_row(dst+tile*8,src+tile*128);
+}
+#endif
 
 template<int unroll,bool stage>
 static __global__ void plane_project(const Plane *weights,const SplitBatch *batch,float *out) {

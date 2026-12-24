@@ -225,7 +225,10 @@ int main(int argc,char **argv) try {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
-                        {"split_slots",split_fixed_pairs()},{"elastic",elastic},
+                         {"split_slots",split_fixed_pairs()},{"elastic",elastic},
+#ifdef MICRO_PLANES
+                         {"planes",5},
+#endif
 #ifdef MICRO_MAP
                         {"map",map_plan?map_plan:""},
 #ifdef MICRO_PAGES

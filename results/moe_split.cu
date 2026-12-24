@@ -19,6 +19,9 @@ struct Input {
     short sums[16];
 };
 static_assert(sizeof(Weight)==112 && sizeof(Input)==292);
+#ifdef MICRO_PLANES
+#include "moe_planes.cuh"
+#endif
 
 __global__ void project(const Weight *weights,const SplitBatch *batch,float *out) {
     int job=blockIdx.y,lane=threadIdx.x%8,row=blockIdx.x*16+threadIdx.x/8;
@@ -171,7 +174,25 @@ struct SplitGPU {
     int slots,down_slots,max_jobs,changes=0;
     int4 *pending=nullptr,*incoming=nullptr;
     RefreshMap map{};
+#ifdef MICRO_PLANES
+    int transpose[8],pairs=0;
+#endif
 };
+
+bool split_uses_planes(const SplitGPU *) {
+#ifdef MICRO_PLANES
+    return true;
+#else
+    return false;
+#endif
+}
+
+static void install(SplitGPU *g,int first,int count) {
+#ifdef MICRO_PLANES
+    install_planes<<<dim3(48,count),128,0,g->transfer>>>(g->weights+first*768*8);
+    check(cudaGetLastError());
+#endif
+}
 
 SplitBridge *split_bridge(SplitGPU *g) {
     if (!g->bridge) check(cudaMallocHost(&g->bridge,sizeof(SplitBridge)));
@@ -219,7 +240,9 @@ static void pack(Weight *packed,const void *matrix) {
 void split_upload(SplitGPU *g,int slot,const void *matrix) {
     Weight packed[768*8];
     pack(packed,matrix);
-    check(cudaMemcpy(g->weights+slot*768*8,packed,sizeof(packed),cudaMemcpyHostToDevice));
+    check(cudaMemcpyAsync(g->weights+slot*768*8,packed,sizeof(packed),cudaMemcpyHostToDevice,g->transfer));
+    install(g,slot,1);
+    split_wait(g);
 }
 
 void split_wait(SplitGPU *g) {
@@ -245,6 +268,10 @@ static void *append_refresh(SplitGPU *g,void *dst,int bytes) {
 
 void refresh_pair(SplitGPU *g,int first,const void *const *pair) {
     if (first<0 || first+2>g->slots) std::abort();
+#ifdef MICRO_PLANES
+    if (g->pairs==8) std::abort();
+    g->transpose[g->pairs++]=first;
+#endif
     auto *dst=static_cast<Weight *>(append_refresh(g,g->weights+first*768*8,2*768*8*sizeof(Weight)));
     pack(dst,pair[0]);
     pack(dst+768*8,pair[1]);
@@ -262,6 +289,10 @@ void refresh_commit(SplitGPU *g) {
     check(cudaMemcpyAsync(g->incoming,g->pending,size,cudaMemcpyHostToDevice,g->transfer));
     scatter_refresh<<<dim3(128,g->changes),256,0,g->transfer>>>(g->map,g->incoming);
     check(cudaGetLastError());
+#ifdef MICRO_PLANES
+    for (int i=0;i<g->pairs;i++) install(g,g->transpose[i],2);
+    g->pairs=0;
+#endif
     split_wait(g);
     g->changes=0;
 }
@@ -269,12 +300,13 @@ void refresh_commit(SplitGPU *g) {
 // A single staging area, protected until its previous upload finishes.
 // Prompt consumers can depend on the event without stalling CPU misses.
 void split_prefetch(SplitGPU *g,int first,const void *const *matrices,int count) {
-    if (count<=0 || count>8) std::abort();
+    if (count<=0 || count>8 || first<0 || first+count>g->slots) std::abort();
     if (!g->pack) check(cudaMallocHost(&g->pack,8*768*8*sizeof(Weight)));
     split_wait(g);
     for (int i=0;i<count;i++) pack(g->pack+i*768*8,matrices[i]);
     check(cudaMemcpyAsync(g->weights+first*768*8,g->pack,count*768*8*sizeof(Weight),
                           cudaMemcpyHostToDevice,g->transfer));
+    install(g,first,count);
     check(cudaEventRecord(g->pairs_ready,g->transfer));
 }
 
@@ -318,7 +350,12 @@ void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
     check(cudaMemcpyAsync(g->device,g->host,offsetof(SplitBatch,input)+tokens*sizeof(g->host->input[0]),
                           cudaMemcpyHostToDevice,g->stream));
     if (wait_upload) check(cudaStreamWaitEvent(g->stream,g->pairs_ready,0));
+#ifdef MICRO_PLANES
+    plane_project<4,true><<<dim3(48,jobs),128,0,g->stream>>>(
+        reinterpret_cast<const Plane *>(g->weights),g->device,g->result);
+#else
     project<<<dim3(48,jobs),128,0,g->stream>>>(g->weights,g->device,g->result);
+#endif
     check(cudaGetLastError());
     check(cudaMemcpyAsync(g->staging,g->result,jobs*768*sizeof(float),cudaMemcpyDeviceToHost,g->stream));
 }
