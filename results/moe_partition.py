@@ -41,6 +41,18 @@ def ranking(rows):
     return result
 
 
+def plan(rows,frozen,removed):
+    """Free whole experts globally to fund additional padded pairs."""
+    extra=removed*EXPERT//(26*2*768*896)
+    if not 0<=removed<=22*128 or extra>110:
+        raise ValueError("Invalid expert budget")
+    counts=Counter((l,i) for r in rows for l,g in enumerate(r["routes"]) if l>=26 for ids in g for i in ids)
+    cold=sorted(([l,i] for l in range(26,48) for i in range(128)),key=lambda x:counts[tuple(x)])[:removed]
+    pairs=[bank+[i for i in order if i not in bank][:extra]
+           for bank,order in zip(frozen,ranking(rows)[:26],strict=True)]
+    return {"pairs":pairs,"cold":cold}
+
+
 def work(row,profile,removed):
     pairs,downs=capacities(removed)
     total=Counter(prefix_bytes=0,tail_bytes=0,tail_upload=0,tail_contacts=0)

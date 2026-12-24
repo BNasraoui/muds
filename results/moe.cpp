@@ -164,8 +164,15 @@ int main(int argc,char **argv) try {
         overrides[0]={pattern.c_str(),ggml_backend_cpu_buffer_type()};
         cfg.tensor_buft_overrides=overrides;
     } else throw std::invalid_argument("Choose layers, experts, resident or local");
+#ifdef MICRO_MAP
+    const char *map_plan=std::getenv("MOE_MAP");
+    if (map_plan && setenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY","1",1)) throw std::runtime_error("Map unavailable");
+#endif
     std::unique_ptr<llama_model,decltype(&llama_model_free)> model(
         llama_model_load_from_file(argv[1],cfg),llama_model_free);
+#ifdef MICRO_MAP
+    if (map_plan) unsetenv("GGML_CUDA_ENABLE_UNIFIED_MEMORY");
+#endif
     if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");
     auto meta=[&](const char *key) {
         char value[128];
@@ -203,7 +210,10 @@ int main(int argc,char **argv) try {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
                         {"op_offload",p.op_offload},
 #ifdef MICRO_SPLIT
-                        {"split_slots",elastic==0?14:elastic==2?4:8},{"elastic",elastic},
+                        {"split_slots",split_fixed_pairs()},{"elastic",elastic},
+#ifdef MICRO_MAP
+                        {"map",map_plan?map_plan:""},
+#endif
                         {"audit",audit},{"split_decode",split_decode},
                         {"dispatch",dispatch},{"prefetch",reserve},{"down",down},{"cpu_q3",cpu},
                         {"neuron_depth",depth},

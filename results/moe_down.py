@@ -44,7 +44,8 @@ def coverage(row,mode,audit,elastic=0):
             raise ValueError(f"Inconsistent {name} work")
 
 
-def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="NVIDIA GeForce GTX 1070",elastic=0):
+def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="NVIDIA GeForce GTX 1070",
+            elastic=0,extra_pairs=0):
     if measure:
         env=dict(os.environ,MOE_DISPATCH="1",MOE_PREFETCH="1",MOE_DOWN=server,MOE_SPLIT_DECODE="0")
         env.pop("MOE_CPU_Q3",None)
@@ -61,7 +62,7 @@ def session(path,requests,server,audit,measure,tokenizer,cpu=0,depth=0,device="N
         moe.measure(path,"split",26,requests,env)
     h,rows=serving.read(path)
     expected={"dispatch":1,"prefetch":True,"down":server,"placement":"split","count":26,
-               "engine":"llama.cpp","experts":128,"active":8,"split_slots":(14,8,4,8)[elastic],
+               "engine":"llama.cpp","experts":128,"active":8,"split_slots":(14,8,4,8)[elastic]+extra_pairs,
               "trace":False,"audit":audit,"split_decode":False,"op_offload":False,"threads":4,
               "context":2048,"parameters":30532122624,"target":moe.model,"device":device}
     if (h.get("elastic",0)!=elastic or h.get("neuron_depth",0)!=depth or h.get("cpu_q3",0)!=cpu

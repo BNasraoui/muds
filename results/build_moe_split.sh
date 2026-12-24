@@ -25,6 +25,15 @@ if [ "${1:-}" = graph ]; then
     mv "$tmp" out/moe-graph-server
     exit 0
 fi
+if [ "${1:-}" = map ]; then
+    "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
+        -c results/moe_gate.cu -o "$tmp.gate.o"
+    compile -DMICRO_SPLIT -DMICRO_MAP -fopenmp -Iout -isystem "$cuda/include" \
+        results/moe.cpp results/moe_split.cpp "$tmp.gate.o" \
+        -Wl,--export-dynamic-symbol=cudaLaunchKernel out/libdispatch.a -lpthread -lm
+    mv "$tmp" out/moe-map-server
+    exit 0
+fi
 if [ "${1:-}" = width ]; then
     "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -I"$src/ggml/include" \
         -c results/moe_gate.cu -o "$tmp.gate.o"

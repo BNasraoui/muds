@@ -4,6 +4,19 @@ import moe_partition as study
 
 
 class Partition(unittest.TestCase):
+    def test_global_cold_list_and_extra_pairs_keep_original_cache_intact(self):
+        row={"input":1,"routes":[[list(range(8)),list(range(8,16))]]*48}
+        frozen=[list(range(14)) for _ in range(26)]
+        plan=study.plan([row],frozen,160)
+        self.assertEqual(len(plan["cold"]),160)
+        self.assertTrue(all(l>=26 and i>=16 for l,i in plan["cold"]))
+        self.assertEqual(len({tuple(x) for x in plan["cold"]}),160)
+        for bank in plan["pairs"]:
+            self.assertEqual(bank[:14],list(range(14)))
+            self.assertEqual(len(set(bank)),24)
+        with self.assertRaises(ValueError):
+            study.plan([row],frozen,2817)
+
     def test_migrated_slots_fit_in_existing_bytes_after_q3_padding_and_q5(self):
         for removed in (0,8,32,64,96,128):
             pairs,downs=study.capacities(removed)

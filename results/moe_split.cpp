@@ -10,6 +10,9 @@
 #endif
 #include "moe_neuron.h"
 #include "dispatch.h"
+#ifdef MICRO_MAP
+#include <cuda_runtime_api.h>
+#endif
 #include <ggml-cpu.h>
 #include <ggml-impl.h>
 #include <nlohmann/json.hpp>
@@ -32,7 +35,7 @@ struct Bank {
     Slots slots;
     int layer,part;
 };
-constexpr int fixed_slots=26*14*2;
+int fixed_slots=26*14*2;
 int fixed_pairs=14,fixed_down=3;
 std::unordered_map<const void *,Bank> banks;
 struct Forecast {
@@ -553,6 +556,55 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 }
 }
 
+int split_fixed_pairs() { return fixed_pairs; }
+
+#ifdef MICRO_MAP
+static void map_cold(const llama_model *model,const nlohmann::json &cold) {
+    const auto &tensors=llama_internal_get_tensor_map(model);
+    auto check=[](cudaError_t status) {
+        if (status!=cudaSuccess) throw std::runtime_error(cudaGetErrorString(status));
+    };
+    size_t before,after,total,preferred=0;
+    check(cudaMemGetInfo(&before,&total));
+    bool seen[48][128]{};
+    for (const auto &entry:cold) {
+        int l=entry.at(0),id=entry.at(1);
+        if (l<26 || l>=48 || id<0 || id>=128 || seen[l][id]) throw std::runtime_error("Invalid cold expert");
+        seen[l][id]=true;
+        for (std::string part:{"up","gate","down"}) {
+            auto name="blk."+std::to_string(l)+".ffn_"+part+"_exps.weight";
+            auto it=std::find_if(tensors.begin(),tensors.end(),[&](const auto &v){return v.first==name;});
+            if (it==tensors.end()) throw std::runtime_error(name);
+            auto w=it->second;
+            if (w->ne[2]!=128 || !ggml_is_contiguous(w) || w->nb[2]!=(part=="down"?2048*432:768*880))
+                throw std::runtime_error("Unexpected mapped expert layout");
+            // Only migrate complete pages interior to this expert.
+            auto start=reinterpret_cast<uintptr_t>(w->data)+id*w->nb[2];
+            auto lo=(start+4095)&~uintptr_t(4095),hi=(start+w->nb[2])&~uintptr_t(4095);
+            auto ptr=reinterpret_cast<void *>(lo);
+            cudaPointerAttributes attr{};
+            check(cudaPointerGetAttributes(&attr,ptr));
+            if (attr.type!=cudaMemoryTypeManaged) throw std::runtime_error("Expected CUDA managed weights");
+            check(cudaMemAdvise(ptr,hi-lo,cudaMemAdviseSetPreferredLocation,cudaCpuDeviceId));
+            check(cudaMemAdvise(ptr,hi-lo,cudaMemAdviseSetAccessedBy,0));
+            check(cudaMemPrefetchAsync(ptr,hi-lo,cudaCpuDeviceId));
+            int location;
+            check(cudaMemRangeGetAttribute(&location,sizeof(location),cudaMemRangeAttributePreferredLocation,ptr,hi-lo));
+            if (location!=cudaCpuDeviceId) throw std::runtime_error("Unexpected managed placement");
+            preferred+=hi-lo;
+        }
+    }
+    check(cudaDeviceSynchronize());
+    check(cudaMemGetInfo(&after,&total));
+    fprintf(stderr,"MICRO_MAP %zu cold, %zu bytes CPU preferred, %zu free before, %zu after\n",
+            cold.size(),preferred,before,after);
+    // cudaMemGetInfo includes the driver's retained managed allocations.
+    // This is a requested placement, not a guarantee of physical residency.
+    if (after+preferred<size_t(fixed_slots+26*8)*768*896+184*1024*1024)
+        throw std::runtime_error("Insufficient headroom for mapped profile");
+}
+#endif
+
 void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bool enable_reserve,bool down,int elastic) {
     bulk_refresh=elastic==3;
     fixed_pairs=elastic==0?14:elastic==2?4:8;
@@ -563,6 +615,21 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     reserve=enable_reserve;
     std::ifstream file("out/moe-profile.json");
     auto profile=nlohmann::json::parse(file);
+    int stride=14;
+#ifdef MICRO_MAP
+    if (auto path=std::getenv("MOE_MAP")) {
+        if (elastic || !down || !enable_reserve) throw std::invalid_argument("Map requires fixed overlap");
+        std::ifstream input(path);
+        auto plan=nlohmann::json::parse(input);
+        profile=plan.at("pairs");
+        stride=profile.at(0).size();
+        if (stride<14 || stride>124 || plan.at("cold").size()*2236416/(26*2*768*896)!=size_t(stride-14))
+            throw std::invalid_argument("Invalid pair budget");
+        fixed_pairs=stride;
+        fixed_slots=26*stride*2;
+        map_cold(model,plan.at("cold"));
+    }
+#endif
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
@@ -575,7 +642,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         auto *w=it->second;
         if (!ggml_backend_buffer_is_host(w->buffer) || w->type!=GGML_TYPE_Q3_K ||
             w->ne[0]!=2048 || w->ne[1]!=768 || w->ne[2]!=128 || w->nb[1]!=880 ||
-            !ggml_is_contiguous(w) || profile[i].size()!=14) throw std::runtime_error(name);
+            !ggml_is_contiguous(w) || profile[i].size()!=size_t(stride)) throw std::runtime_error(name);
         auto &bank=banks[w->data];
         bank.layer=i;
         bank.part=part[0]=='u'?0:1;
@@ -585,7 +652,7 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         for (int j=0;j<fixed_pairs;j++) {
             int id=profile[i][j];
             if (id<0 || id>=128 || slots[id]!=-1) throw std::runtime_error("Invalid expert id");
-            int slot=2*(14*i+j)+bank.part;
+            int slot=2*(stride*i+j)+bank.part;
             slots[id]=slot;
             split_upload(gpu,slot,static_cast<const char *>(w->data)+id*w->nb[2]);
         }
@@ -836,7 +903,8 @@ void split_decoded() { counts.tail_ns+=tick(); }
 void split_sampled() { counts.sample_ns+=tick(); }
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
-    if (fixed_pairs!=14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");
+    if (fixed_pairs<14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");
+    if (fixed_pairs>14 && reuse) throw std::invalid_argument("Mapped slots require fixed placement");
     if (reuse<0 || reuse>3 || (reuse && (!preload || down!="overlap" || neurons || !vocab_size)))
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;
