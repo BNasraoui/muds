@@ -64,6 +64,14 @@ class Serving(unittest.TestCase):
         with self.assertRaises(ValueError):
             serving.check_settings("proposer-1",header,[dict(r,soft_rounds=r["passes"]) for r in variants])
 
+    def test_calibrated_draft_cannot_pass_as_original_or_another_fit(self):
+        header,rows=serving.read(serving.root/"evidence/proposer-v1/transfer/proposer-1.jsonl")
+        changed=dict(header,draft="out/calibrate/norm-32.q4")
+        serving.check_settings("proposer-norm-32",changed,rows)
+        for tag in ("proposer","proposer-norm-8","proposer-norm-32"):
+            with self.assertRaisesRegex(ValueError,"configuration"):
+                serving.check_settings(tag,header if tag.endswith("32") else changed,rows)
+
     def test_exact_comparison_checks_order_and_stops(self):
         request = {"task":"a","cap":3}
         dense = {"ids":[3,4,0],"text":"abc","eog":True}

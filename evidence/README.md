@@ -10,6 +10,7 @@ python3 results/verify_speedup.py evidence/siblings-v1 evidence/baseline
 python3 results/quality-audit/probe.py evidence/quality-audit/quality-audit-v1.json
 python3 results/serving.py check evidence/serving-v1
 python3 results/serving.py check evidence/proposer-v1/transfer --proposer --trial transfer
+python3 results/calibrate.py check --folder evidence/calibration-v1  # needs NumPy
 ```
 
 The first command regenerates the throughput chart. To re-execute the
@@ -36,6 +37,8 @@ Its ZIP instructions refer to the standalone handoff package.
   verification, including the draft selection pilot and paired fresh trials.
 - [Proposal scheduling](proposer-v1/): draft-rank diagnostics, alternate
   checkpoints, shared target tiles and a new 16-prompt transfer test.
+- [Q5 target calibration](calibration-v1/): three draft output-scale fits
+  and the validation screen that kept the original draft.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

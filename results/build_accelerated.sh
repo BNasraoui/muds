@@ -34,7 +34,7 @@ long=
 if [ "${1:-}" = --long ]; then
     long=1
     shift
-    case "${1:-}" in --flash|--fork|--quality|--attention|--general|--general-fork|--test-draft|--proposer|--proposer-fork) ;; *) exit 2 ;; esac
+    case "${1:-}" in --flash|--fork|--quality|--attention|--general|--general-fork|--test-draft|--proposer|--proposer-fork|--collect) ;; *) exit 2 ;; esac
 fi
 if [ "${1:-}" = --tiles ]; then
     exec "${NVCC:-nvcc}" -std=c++17 -O3 -arch=sm_61 -cubin results/fast_tiles.cu -o out/fast_tiles.cubin
@@ -123,6 +123,10 @@ if [ "${1:-}" = --general-fork ]; then name=check_general; source=check_fork; fi
 if [ "${1:-}" = --proposer-fork ]; then name=check_proposer; source=check_fork; fi
 if [ "${1:-}" = --general ]; then name=general_server; flags="$flags -DMICRO_FLASH"; fi
 if [ "${1:-}" = --proposer ]; then name=proposer_server; flags="$flags -DMICRO_FLASH"; fi
+if [ "${1:-}" = --collect ] && [ -n "$long" ]; then
+    name=collect_draft
+    flags="$flags -DMICRO_FLASH -DMICRO_COLLECT"
+fi
 if [ "${1:-}" = --quality ] && [ -n "$long" ]; then name=quality; source=quality; flags=; fi
 if [ "${1:-}" = --test-fused ]; then name=check_fused; source=check_fused; fi
 if [ "${1:-}" = --flash ] || [ "${1:-}" = --trace ] || [ "${1:-}" = --test-draft ]; then

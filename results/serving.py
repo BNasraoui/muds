@@ -13,6 +13,7 @@ import request_bench
 
 root = Path(__file__).resolve().parents[1]
 expected_prefix = [0,3,3,3,3,3,3,3,3,642,1442,1881]
+calibration_drafts = {f"proposer-norm-{p}":f"out/calibrate/norm-{p}.q4" for p in (128,32,8)}
 
 
 def requests():
@@ -101,7 +102,7 @@ def read(path):
     return header,rows
 
 
-def measure(path,name,items,experiment=False):
+def server_command(name,experiment):
     adaptive = name.startswith("adaptive")
     mode = "prefix" if name.endswith("prefix") else "fresh"
     env = {k:v for k,v in os.environ.items() if k in ("PATH","HOME","LD_LIBRARY_PATH","CUDA_VISIBLE_DEVICES")}
@@ -116,7 +117,13 @@ def measure(path,name,items,experiment=False):
         server = "proposer_server_long"
     if name.startswith("proposer"):
         env.update(SOFT_FAN="1",SHARED_TAIL="1")
-    cmd = [f"out/{server}",accelerate.model,"out/dflash-b16.q4",mode]
+    cmd = [f"out/{server}",accelerate.model,calibration_drafts.get(name,"out/dflash-b16.q4"),mode]
+    return cmd,env
+
+
+def measure(path,name,items,experiment=False):
+    cmd,env = server_command(name,experiment)
+    mode = cmd[-1]
     rows = []
     with path.open("x") as log:
         start = perf_counter_ns()
@@ -148,6 +155,8 @@ def check_settings(name,header,rows):
         expected.update(fan=True,long_tile=True)
     if name.startswith("proposer"):
         expected.update(soft_fan=True,shared_tail=True)
+        if name in calibration_drafts:
+            expected["draft"]=Path(calibration_drafts[name]).name
         if any(not 0<=r.get("soft_rounds",-1)<=max(0,r["passes"]-4) for r in rows):
             raise ValueError("Invalid soft fan rounds")
     if dict(cfg,draft=Path(header["draft"]).name)!=expected or header["target"]!=str(accelerate.model):

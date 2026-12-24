@@ -10,6 +10,9 @@ using Json = nlohmann::json;
 #endif
 #ifdef MICRO_FLASH
 #include "flash.hpp"
+#ifdef MICRO_COLLECT
+#include "collect_draft.hpp"
+#endif
 #endif
 
 int main(int argc,char **argv) try {
@@ -29,7 +32,12 @@ int main(int argc,char **argv) try {
 #ifdef MICRO_FLASH
     Micro target(argv[1]);
     wide.init_target(target);
+#ifdef MICRO_COLLECT
+    CollectDraft draft(target,argv[2]);
+    using Experiment=Verified<CollectDraft>;
+#else
     FlashDraft draft(target,argv[2]);
+#endif
     if (!model || !target.shape.untied) return 2;
 #else
     Micro target(argv[1]),draft(argv[2],true);

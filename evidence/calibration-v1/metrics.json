@@ -1,0 +1,58 @@
+{
+  "original": {
+    "fit": {
+      "starts": 2251,
+      "first": 1348,
+      "top4": 1824,
+      "matched": 2930
+    },
+    "validation": {
+      "starts": 552,
+      "first": 331,
+      "top4": 446,
+      "matched": 675
+    }
+  },
+  "128": {
+    "fit": {
+      "starts": 2251,
+      "first": 1358,
+      "top4": 1829,
+      "matched": 2962
+    },
+    "validation": {
+      "starts": 552,
+      "first": 329,
+      "top4": 446,
+      "matched": 670
+    }
+  },
+  "32": {
+    "fit": {
+      "starts": 2251,
+      "first": 1375,
+      "top4": 1848,
+      "matched": 2987
+    },
+    "validation": {
+      "starts": 552,
+      "first": 330,
+      "top4": 443,
+      "matched": 675
+    }
+  },
+  "8": {
+    "fit": {
+      "starts": 2251,
+      "first": 1436,
+      "top4": 1883,
+      "matched": 3066
+    },
+    "validation": {
+      "starts": 552,
+      "first": 328,
+      "top4": 443,
+      "matched": 669
+    }
+  }
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "task": "validation/0",
+    "prompt": "Explain how a thermostat switches a heater on and off and why it needs a small range around the selected temperature.",
+    "cap": 128
+  },
+  {
+    "task": "validation/1",
+    "prompt": "Sketch a scene in which a postal worker delivers a postcard that was sent forty years ago.",
+    "cap": 128
+  },
+  {
+    "task": "validation/2",
+    "prompt": "Suggest a simple way for a community orchestra to find out why attendance is falling.",
+    "cap": 128
+  },
+  {
+    "task": "validation/3",
+    "prompt": "Write an informal apology to a friend whose borrowed camping stove I accidentally dented.",
+    "cap": 128
+  },
+  {
+    "task": "validation/4",
+    "prompt": "A shop sells 750 grams of oats for $3.90 and 1.2 kg for $6.12. Which is better value? Show your reasoning.",
+    "cap": 128
+  },
+  {
+    "task": "validation/5",
+    "prompt": "Describe an old wooden bridge from the perspective of a person crossing it at dawn.",
+    "cap": 128
+  },
+  {
+    "task": "validation/6",
+    "prompt": "Why can I see my breath outside on a cold day? Explain it using the concept of condensation.",
+    "cap": 128
+  },
+  {
+    "task": "validation/7",
+    "prompt": "My workspace gets noisy in the afternoon. Help me plan my tasks around that constraint.",
+    "cap": 128
+  },
+  {
+    "task": "validation/8",
+    "prompt": "I need a short toast for the opening of a family bakery. Mention the patience of the founders.",
+    "cap": 128
+  },
+  {
+    "task": "validation/9",
+    "prompt": "Explica por qué se forman las olas del mar y cómo cambian al acercarse a la playa.",
+    "cap": 128
+  },
+  {
+    "task": "validation/10",
+    "prompt": "Écris une petite scène dans laquelle un marchand de fleurs apprend une nouvelle inattendue.",
+    "cap": 128
+  },
+  {
+    "task": "validation/11",
+    "prompt": "请用简单的话解释为什么秋天有些树的叶子会变色，再设计一个观察活动。",
+    "cap": 128
+  }
+]
