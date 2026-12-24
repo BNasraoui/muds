@@ -403,15 +403,18 @@ static void submit_pairs(SplitGPU *g,int tokens,int jobs,bool wait_upload) {
 }
 
 #ifdef MICRO_WHOLE
-void whole_start(SplitGPU *g,int layer,int count) {
+void whole_start(SplitGPU *g,int layer,int count,bool audit) {
     if (!g->down || layer<0 || layer>=26 || count<1 || count>8) std::abort();
     submit_pairs(g,1,2*count,false);
+    if (audit) check(cudaMemcpyAsync(g->staging+8*2048,g->result,count*1536*sizeof(float),
+                                     cudaMemcpyDeviceToHost,g->stream));
     // Reuse the same result tile for both projections. The consumer
     // packs every activation on this stream before down can overwrite it.
     whole_pack<<<dim3(3,count),256,0,g->stream>>>(g->result,g->device,g->jobs->jobs,nullptr);
     check(cudaGetLastError());
     submit_down(g,layer,count);
 }
+const float *whole_audit_pairs(SplitGPU *g) { return split_finish(g)+8*2048; }
 #endif
 
 void split_start(SplitGPU *g,int tokens,int jobs,bool wait_upload) {

@@ -19,7 +19,7 @@ def order(times):
     return forward+forward[::-1]
 
 
-def coverage(row,mode,audit,elastic=0,extra_down=0):
+def coverage(row,mode,audit,elastic=0,extra_down=0,joined=0):
     predicted=mode in ("prompt","both","overlap")
     fixed=mode in ("fixed","both","overlap")
     uploads=row["down_uploads"]
@@ -37,6 +37,8 @@ def coverage(row,mode,audit,elastic=0,extra_down=0):
         hot,uses,launches=d["hot"],d["predicted"],d["launches"]
         extra=26*(0,2,3,2)[elastic]
         capacity=uploads+(extra if name=="down_decode" else 0)
+        if joined and name=="down_decode":
+            capacity=26*(joined-12)
         slots=min(8,3*(fixed+predicted)+extra_down)
         if (d["total"]!=total or d["checked"]!=(2048*total if audit else 0)
                 or hot>total

@@ -13,6 +13,7 @@ case "${1:-}" in
     narrow) layout=-DMICRO_SMALL_RESULT ;;
     narrow-planes) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES" ;;
     whole) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE" ;;
+    joined) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WHOLE -DMICRO_JOINED" ;;
     width-kv) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV" ;;
     width-slice|width-expert) layout="-DMICRO_SMALL_RESULT -DMICRO_PLANES -DMICRO_WIDTH -DMICRO_WIDTH_KV -DMICRO_SLICE" ;;
 esac
@@ -23,7 +24,7 @@ compile() {
         "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
         -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
 }
-if [ -n "$layout" ]; then
+if [ -n "$layout" ] && [ "$1" != joined ]; then
     if [ "$1" = whole ]; then
         compile $layout -fopenmp results/test_moe_whole.cpp
         "$tmp"
@@ -56,12 +57,12 @@ if [ "${1:-}" = graph ]; then
     mv "$tmp" out/moe-graph-server
     exit 0
 fi
-if [ "${1:-}" = pages ] || [ "${1:-}" = rebalance ]; then
+if [ "${1:-}" = pages ] || [ "${1:-}" = rebalance ] || [ "${1:-}" = joined ]; then
     compile results/test_moe_pages.cpp
     "$tmp"
     "$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -use_fast_math -DMICRO_PAGES -I"$src/ggml/include" \
         -c results/moe_gate.cu -o "$tmp.gate.o"
-    compile -DMICRO_SPLIT -DMICRO_MAP -DMICRO_PAGES -fopenmp -Iout -isystem "$cuda/include" \
+    compile $layout -DMICRO_SPLIT -DMICRO_MAP -DMICRO_PAGES -fopenmp -Iout -isystem "$cuda/include" \
         results/moe.cpp results/moe_split.cpp results/moe_pages.cpp "$tmp.gate.o" -l:libcuda.so.1 \
         -Wl,--export-dynamic-symbol=cudaLaunchKernel -Wl,--export-dynamic-symbol=cudaMalloc \
         -Wl,--export-dynamic-symbol=cudaFree out/libdispatch.a -lpthread -lm

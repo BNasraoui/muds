@@ -24,6 +24,7 @@ int split_slice(int mode,int width) {
 #include "dispatch.h"
 #ifdef MICRO_PAGES
 #include "moe_gate.h"
+#include "moe_pages.h"
 size_t relocate_pages(const std::array<void *,3> &,const std::array<bool,128> &,int *);
 #endif
 #ifdef MICRO_MAP
@@ -53,6 +54,9 @@ struct Bank {
 };
 int fixed_slots=26*14*2;
 int fixed_pairs=14,fixed_down=3;
+#ifdef MICRO_JOINED
+int capacity=0;
+#endif
 std::unordered_map<const void *,Bank> banks;
 struct Forecast {
     Slots slot;
@@ -125,6 +129,31 @@ void forecast(int layer,const ggml_tensor *ids) {
         }
     }
     if (refresh) std::copy_n(freq,128,f.scores.begin());
+#ifdef MICRO_JOINED
+    // Use one ranking, with identical replaceable slots for all three matrices.
+    for (int id=0;id<128;id++) if (resident[id]>=0) freq[id]=0;
+    unsigned n=micro_prefetch(freq,128,picks,3);
+    if (blood_last_trap_code() || n>3) std::abort();
+    if (!n) return;
+    const void *matrices[6],*downs[3];
+    auto &bank=down_banks[layer];
+    int first=2*(capacity*layer+fixed_pairs);
+    for (unsigned i=0;i<n;i++) {
+        int id=picks[i];
+        f.slot[id]=first+2*i;
+        bank.active[id]=fixed_pairs+i;
+        for (int p=0;p<2;p++) {
+            auto *w=sources[layer][p];
+            matrices[2*i+p]=static_cast<const char *>(w->data)+id*w->nb[2];
+        }
+        downs[i]=static_cast<const char *>(bank.weight->data)+id*bank.weight->nb[2];
+    }
+    f.next_pair+=n;
+    split_prefetch(gpu,first,matrices,2*n);
+    down_upload(gpu,layer,fixed_down,downs,n,true);
+    counts.uploads+=n;
+    counts.down_uploads+=n;
+#else
     if (down_predict) {
         auto &bank=down_banks[layer];
         uint32_t scores[128]{};
@@ -154,6 +183,7 @@ void forecast(int layer,const ggml_tensor *ids) {
     }
     split_prefetch(gpu,first,matrices,2*n);
     counts.uploads+=n;
+#endif
 }
 
 void prepare_prompt(ggml_tensor *dst,int thread,int,void *) {
@@ -171,12 +201,19 @@ void refresh_slots() {
         if (!f.issued) continue;
         const auto &fixed=banks.at(sources[l][0]->data).slots;
         for (bool down:{false,true}) {
+#ifdef MICRO_JOINED
+            if (down) continue;
+#endif
             uint32_t state[128];
             for (int id=0;id<128;id++) {
                 int s=down_banks[l].active[id];
                 state[id]=down?(s<0?0:s<fixed_down?1:2):(fixed[id]>=0?1:f.slot[id]>=0?2:0);
             }
+#ifdef MICRO_JOINED
+            bool vacant=f.next_pair<capacity;
+#else
             bool vacant=down?f.next_down<3:f.next_pair<14;
+#endif
             int pair=int(micro_admit(f.scores.data(),128,state,128,vacant))-1;
             if (blood_last_trap_code() || pair>=129*128) std::abort();
             if (pair<0) continue;
@@ -185,12 +222,35 @@ void refresh_slots() {
             options[n++]={l,a,b,down,f.scores[b]-(a==128?0:f.scores[a])};
         }
     }
-    // Original mode shares an eight-update limit. Elastic mode also
-    // admits up to five downs on their independent upload stream.
+    // Bound uploads per step. Joined mode moves all three matrices together.
     std::stable_sort(options.begin(),options.begin()+n,[](auto a,auto b){return a.gain>b.gain;});
+#ifndef MICRO_JOINED
     int pairs=0,downs=0;
+#endif
     for (int i=0;i<n;i++) {
         auto [l,a,b,down,gain]=options[i];
+#ifdef MICRO_JOINED
+        if (i>=12) break;
+        auto &f=forecasts[l];
+        auto &bank=down_banks[l];
+        int slot=a==128?2*(l*capacity+f.next_pair++):std::exchange(f.slot[a],-1);
+        int local=joined_down(slot,capacity,l);
+        if (local<fixed_pairs || bank.active[b]>=0 ||
+            (a!=128 && std::exchange(bank.active[a],-1)!=local)) std::abort();
+        const void *matrices[2];
+        for (int p=0;p<2;p++) {
+            auto *w=sources[l][p];
+            matrices[p]=static_cast<const char *>(w->data)+b*w->nb[2];
+        }
+        auto *w=bank.weight;
+        const void *matrix=static_cast<const char *>(w->data)+b*w->nb[2];
+        split_prefetch(gpu,slot,matrices,2);
+        down_upload(gpu,l,local,&matrix,1,true);
+        f.slot[b]=slot;
+        bank.active[b]=local;
+        counts.pair_changes++;
+        counts.down_changes++;
+#else
         if (fixed_pairs==14 && i>=8) break;
         if (fixed_pairs!=14 && (down?downs>=5:pairs>=8)) continue;
         auto &f=forecasts[l];
@@ -217,6 +277,7 @@ void refresh_slots() {
             f.slot[b]=slot;
             counts.pair_changes++;
         }
+#endif
     }
     if (bulk_refresh) refresh_commit(gpu);
     else if (n) {
@@ -264,13 +325,27 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
         counts.total+=16;
         for (int j=0;j<8;j++) if (mask&(1u<<j)) {
             if (first.slots[ids[j]]<0) counts.predicted+=2;
+#ifdef MICRO_JOINED
+            // The GPU consumes gate then up; split_init stores up then gate.
+            int local=down_banks[first.layer].active[ids[j]];
+            if (first.part!=1 || second.part!=0 || slot[0][j]!=slot[1][j]+1 ||
+                local<0 || joined_down(slot[1][j],capacity,first.layer)!=local) std::abort();
+            batch->jobs[16+jobs/2]={local,0};
+#endif
             for (int p=0;p<2;p++) {
                 batch->jobs[jobs]={slot[p][j],0};
                 scatter[jobs++]=static_cast<float *>(dst[p]->data)+768*j;
             }
         }
         if (jobs) {
+#ifdef MICRO_JOINED
+            whole_start(gpu,first.layer,jobs/2,audit);
+            // Only the audit consumes host gate/up values for resident jobs.
+            // The stock CPU GLU still visits their positions.
+            if (!audit) for (int j=0;j<jobs;j++) std::fill_n(scatter[j],768,0.f);
+#else
             split_start(gpu,1,jobs);
+#endif
             counts.hot+=jobs;
             counts.launches++;
         }
@@ -307,8 +382,13 @@ void pair_project(ggml_tensor *a,int thread,int threads,void *) {
             }
         }
     }
+#ifdef MICRO_JOINED
+    if (jobs && audit) {
+        auto *result=whole_audit_pairs(gpu);
+#else
     if (jobs) {
         auto *result=split_finish(gpu);
+#endif
         for (int j=0;j<jobs;j++) memcpy(scatter[j],result+j*768,768*sizeof(float));
     }
 }
@@ -491,12 +571,19 @@ void down_project(ggml_tensor *dst,int thread,int threads,void *) {
                 auto &job=batch->jobs[hot];
                 job.slot=slots[id];
                 counts.down_predicted+=job.slot>=fixed_down;
-                quant(static_cast<const float *>(input->data)+768*k,job.input,768);
+#ifdef MICRO_JOINED
+                if (!generating)
+#endif
+                    quant(static_cast<const float *>(input->data)+768*k,job.input,768);
                 scatter[hot++]=k;
             }
         }
     }
-    if (hot) {
+    if (hot
+#ifdef MICRO_JOINED
+        && !generating
+#endif
+    ) {
         if (!generating && down_predict && !overlap) split_wait(gpu);
         down_start(gpu,layer,hot,!generating && overlap);
     }
@@ -623,6 +710,9 @@ bool partners(const ggml_tensor *a,const ggml_tensor *b) {
 
 int split_fixed_pairs() { return fixed_pairs; }
 int split_fixed_down() { return fixed_down; }
+#ifdef MICRO_JOINED
+int split_capacity() { return capacity; }
+#endif
 
 #ifdef MICRO_PAGES
 static int map_pages(const llama_model *model,const nlohmann::json &cold) {
@@ -650,11 +740,19 @@ static int map_pages(const llama_model *model,const nlohmann::json &cold) {
         bytes+=relocate_pages(data,mask[l-26],slots+128*(l-26));
     }
     pages_start(slots);
+#ifdef MICRO_JOINED
+    capacity=joined_slots(bytes);
+    if (capacity<15 || capacity>128) throw std::runtime_error("Invalid whole-expert capacity");
+    fixed_down=12;
+    fprintf(stderr,"MICRO_JOINED %zu cold, %zu host bytes, %d slots\n",cold.size(),bytes,capacity);
+    return fixed_down;
+#else
     size_t down_bytes=size_t(fixed_down-3)*2048*(3*528+23*432);
     if (bytes<down_bytes) throw std::invalid_argument("Insufficient pages for extra downs");
     int extra=(bytes-down_bytes)/(26*2*768*896);
     fprintf(stderr,"MICRO_PAGES %zu cold, %zu host bytes, %d extra pairs\n",cold.size(),bytes,extra);
     return 14+extra;
+#endif
 }
 #elif defined(MICRO_MAP)
 static void map_cold(const llama_model *model,const nlohmann::json &cold) {
@@ -746,7 +844,12 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
     if (profile.size()!=26 || ggml_row_size(GGML_TYPE_Q8_K,2048)!=8*292)
         throw std::runtime_error("Unexpected split profile or Q8_K layout");
     auto &tensors=llama_internal_get_tensor_map(model);
+#ifdef MICRO_JOINED
+    if (!capacity || std::getenv("MOE_EXTRA_DOWN")) throw std::invalid_argument("Expected whole-expert map");
+    gpu=split_create(26*2*capacity,true,capacity);
+#else
     gpu=split_create(fixed_slots+(reserve?26*8:0),down,std::max(3,fixed_down)+3);
+#endif
     if (bulk_refresh) refresh_reserve(gpu);
     for (int i=0;i<26;i++) for (auto part:{"up","gate"}) {
         std::string name="blk."+std::to_string(i)+".ffn_"+part+"_exps.weight";
@@ -765,7 +868,11 @@ void split_init(const llama_model *model,bool enable_audit,bool enable_decode,bo
         for (int j=0;j<fixed_pairs;j++) {
             int id=profile[i][j];
             if (id<0 || id>=128 || slots[id]!=-1) throw std::runtime_error("Invalid expert id");
+#ifdef MICRO_JOINED
+            int slot=2*(capacity*i+j)+bank.part;
+#else
             int slot=2*(stride*i+j)+bank.part;
+#endif
             slots[id]=slot;
             split_upload(gpu,slot,static_cast<const char *>(w->data)+id*w->nb[2]);
         }
@@ -1053,7 +1160,11 @@ void split_sampled() { counts.sample_ns+=tick(); }
 
 void split_request(int threshold,bool preload,const std::string &down,int cpu,bool neurons,int reuse) {
     if (fixed_pairs<14 && reuse!=3) throw std::invalid_argument("Elastic slots require reuse mode 3");
+#ifdef MICRO_JOINED
+    if (threshold!=1 || reuse!=3) throw std::invalid_argument("Joined slots require dispatch 1 and reuse 3");
+#else
     if ((fixed_pairs>14 || fixed_down>3) && reuse) throw std::invalid_argument("Mapped slots require fixed placement");
+#endif
     if (reuse<0 || reuse>3 || (reuse && (!preload || down!="overlap" || neurons || !vocab_size)))
         throw std::invalid_argument("Reuse requires prompt prediction, overlap and GPU greedy without drafting");
     early=reuse&1;

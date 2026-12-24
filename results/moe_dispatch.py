@@ -28,7 +28,7 @@ def intervals(wall,rows):
         raise ValueError("Uncharged request time")
 
 
-def coverage(row,minimum,prefetch,audit,elastic=0):
+def coverage(row,minimum,prefetch,audit,elastic=0,joined=0):
     if row["minimum"]!=minimum or row["prefetch"]!=prefetch:
         raise ValueError("Wrong dispatch policy")
     steps=len(row["ids"])-1 if minimum else 0
@@ -39,6 +39,8 @@ def coverage(row,minimum,prefetch,audit,elastic=0):
             or row["decode_total"]!=steps*416):
         raise ValueError("Inconsistent grouped dispatch")
     capacity=row["uploads"]+26*(0,6,10,6)[elastic]
+    if joined:
+        capacity=26*(joined-12)
     if (not 0<=row["uploads"]<=(104 if prefetch else 0)
             or not 0<=row["predicted"]<=min(row["decode_hot"],2*steps*capacity)
             or row["predicted"]%2):

@@ -240,6 +240,9 @@ int main(int argc,char **argv) try {
                         {"map",map_plan?map_plan:""},
 #ifdef MICRO_PAGES
                         {"extra_down",split_fixed_down()-3},
+#ifdef MICRO_JOINED
+                        {"joined_slots",split_capacity()},
+#endif
 #endif
 #endif
                         {"audit",audit},{"split_decode",split_decode},

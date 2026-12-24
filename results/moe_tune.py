@@ -155,12 +155,14 @@ def greedy_coverage(policy,row,audit):
         raise ValueError("Incomplete or unexpected GPU greedy work")
 
 
-def reuse_coverage(policy,row,elastic=0):
+def reuse_coverage(policy,row,elastic=0,joined=0):
     early=row.get("early_hits",0)
     pairs=row.get("pair_changes",0)
     downs=row.get("down_changes",0)
     steps=len(row["ids"])-1
-    if elastic:
+    if joined:
+        invalid=elastic or not 15<=joined<=128 or policy.reuse!=3 or pairs!=downs or pairs>12*steps
+    elif elastic:
         invalid=elastic not in (1,2,3) or policy.reuse!=3 or pairs>8*steps or downs>5*steps
     else:
         invalid=(pairs+downs>(8*steps if policy.reuse&2 else 0)
@@ -238,7 +240,9 @@ def bridge_coverage(policy,row,audit):
         raise ValueError("Incomplete pinned handoff")
 
 
-def validate(policy,device,ref,row,audit=False,elastic=0,extra_down=0):
+def validate(policy,device,ref,row,audit=False,elastic=0,extra_down=0,joined=0):
+    if joined:
+        extra_down=9
     expected=policy.request(device)
     expected.pop("gpu_greedy")
     expected.pop("gate")
@@ -254,15 +258,15 @@ def validate(policy,device,ref,row,audit=False,elastic=0,extra_down=0):
     merge_coverage(policy,row,audit)
     q4_coverage(policy,row,extra_down)
     dense_coverage(policy,row,audit)
-    reuse_coverage(policy,row,elastic)
+    reuse_coverage(policy,row,elastic,joined)
     gate_coverage(policy,row,audit)
     greedy_coverage(policy,row,audit)
     if any(row[k]!=v for k,v in expected.items()) or "draft" in row:
         raise ValueError("Unexpected execution policy")
     if row["workers"]!=(policy.threads if len(row["ids"])>1 else 0) or row["prompt_workers"]!=policy.threads:
         raise ValueError("Backend worker count mismatch")
-    moe_dispatch.coverage(row,policy.minimum,True,audit,elastic)
-    moe_down.coverage(row,policy.down,audit,elastic,extra_down)
+    moe_dispatch.coverage(row,policy.minimum,True,audit,elastic,joined)
+    moe_down.coverage(row,policy.down,audit,elastic,extra_down,joined)
     moe_cpu.coverage(row,policy.cpu_q3,audit)
     return not moe.changed([ref],[row])
 

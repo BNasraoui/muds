@@ -6,6 +6,18 @@
 #include <cstdio>
 
 int main() {
+    assert(joined_slots(0)==13);
+    assert(joined_slots(260ull<<20)==17);
+    assert(joined_slots(640ull<<20)==24);
+    assert(joined_slots(740ull<<20)==26);
+    for (int slots:{17,24,26}) for (int l=0;l<26;l++) {
+        for (int j=0;j<slots;j++) {
+            int base=2*(slots*l+j);
+            assert(joined_down(base,slots,l)==j);
+            assert(joined_down(base,slots,l+1)==-1);
+            assert(joined_down(base+1,slots,l)==-1);
+        }
+    }
     PageRoutes routes;
     for (int n:{31,32,128,129,135,136,256,257,2047}) {
         routes.prompt(n);

@@ -39,5 +39,6 @@ void split_destroy(SplitGPU *);
 #ifdef MICRO_WHOLE
 void whole_inspect(SplitGPU *,const float *pairs,int count,float *activated);
 // Jobs [2*j,2*j+1] give gate and up for input 0; [16+j] gives down.
-void whole_start(SplitGPU *,int layer,int count);
+void whole_start(SplitGPU *,int layer,int count,bool audit=false);
+const float *whole_audit_pairs(SplitGPU *);
 #endif

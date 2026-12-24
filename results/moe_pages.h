@@ -7,6 +7,18 @@
 
 constexpr size_t page_bytes=2*1024*1024;
 
+// Trade the existing 18 pair and 6 down slots plus complete reclaimed
+// tail pages for uniform whole-expert slots in the 26 hybrid layers.
+inline int joined_slots(size_t freed) {
+    constexpr size_t pairs=26*2*768*896,downs=2048*(3*528+23*432);
+    return (18*pairs+6*downs+freed)/(pairs+downs);
+}
+
+inline int joined_down(int pair,int slots,int layer) {
+    int local=pair/2-layer*slots;
+    return pair>=0 && !(pair%2) && local>=0 && local<slots?local:-1;
+}
+
 struct ExpertLayout {
     std::array<int,128> slot;
     std::vector<size_t> pages;
