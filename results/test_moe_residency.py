@@ -1,0 +1,35 @@
+import unittest
+
+import moe_residency as study
+
+
+class Residency(unittest.TestCase):
+    def test_admit_only_after_observing_a_miss_and_charge_replacements(self):
+        prompt=[list(range(8))]*3
+        new=list(range(8,16))
+        routes=[prompt+[new]*3]
+        ref=study.simulate(routes,3,[list(range(8))],8,0,0,0)
+        self.assertEqual((ref["misses"],ref["updates"]),(24,0))
+        adaptive=study.simulate(routes,3,[list(range(8))],8,8,2,6)
+        # Two replacements per round; charge even the final uploads.
+        self.assertEqual((adaptive["misses"],adaptive["updates"]),(8+6+4,6))
+        self.assertEqual(study.ideal(routes,3,8),0)
+
+    def test_priority_is_global_and_prompt_does_not_see_future(self):
+        p=list(range(8))
+        # Drop replaceable entries (the first four are fixed).
+        a=p[:7]+[8]
+        b=p[:6]+[8,9]
+        once=study.simulate([[p,p,p,a],[p,p,p,b]],3,[p,p],8,4,1,6)
+        self.assertEqual(once["misses"],3)
+        self.assertEqual(once["updates"],1)
+        with self.assertRaises(ValueError):
+            study.simulate([[p,p,p,a],[p,p,p,b,b]],3,[p,p],8,4,1,6)
+
+    def test_baseline_must_reproduce_observed_hot_work(self):
+        row={"input":3,"routes":[[list(range(8))]*4 for _ in range(26)]}
+        measured={"decode_total":416,"decode_hot":416,"down_decode":{"total":208,"hot":156}}
+        profile=[list(range(14)) for _ in range(26)]
+        study.check_counts(row,measured,profile)
+        with self.assertRaises(ValueError):
+            study.check_counts(row,dict(measured,decode_hot=414),profile)
