@@ -11,6 +11,9 @@
 #include <memory>
 #include <string>
 #include <vector>
+#ifdef MICRO_SPLIT
+#include "moe_split.h"
+#endif
 
 using Json=nlohmann::json;
 using Clock=std::chrono::steady_clock;
@@ -52,7 +55,14 @@ int main(int argc,char **argv) try {
     },nullptr);
     // Use pageable host RAM instead of pinning half the machine. Read all
     // host weights during load so a cold first request needn't page them in.
-    bool resident=placement=="resident";
+    bool local=placement=="local" || placement=="split";
+    bool resident=placement=="resident" || placement=="local";
+#ifdef MICRO_SPLIT
+    if (placement!="split" || count!=26 || trace)
+        throw std::invalid_argument("Split server expects split 26 without tracing");
+    resident=true;
+    bool audit=std::getenv("MOE_AUDIT")!=nullptr;
+#endif
     if (resident && setenv("GGML_CUDA_NO_PINNED","1",1)!=0)
         throw std::runtime_error("Could not select pageable memory");
     llama_backend_init();
@@ -75,7 +85,7 @@ int main(int argc,char **argv) try {
         pattern+=")\\.ffn_(up|down|gate)_exps\\.";
         overrides[0]={pattern.c_str(),ggml_backend_cpu_buffer_type()};
         cfg.tensor_buft_overrides=overrides;
-    } else throw std::invalid_argument("Choose layers, experts or resident");
+    } else throw std::invalid_argument("Choose layers, experts, resident or local");
     std::unique_ptr<llama_model,decltype(&llama_model_free)> model(
         llama_model_load_from_file(argv[1],cfg),llama_model_free);
     if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");
@@ -99,14 +109,24 @@ int main(int argc,char **argv) try {
     p.n_batch=2048;
     p.n_ubatch=128;
     p.n_threads=p.n_threads_batch=4;
+    // Otherwise CUDA automatically uploads selected host weights for
+    // batches of 32 or more, even with explicit CPU tensor placement.
+    if (local) p.op_offload=false;
     p.type_k=p.type_v=GGML_TYPE_F16;
     p.flash_attn_type=LLAMA_FLASH_ATTN_TYPE_ENABLED;
     std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
     if (!ctx) throw std::runtime_error("Failed to allocate context");
+#ifdef MICRO_SPLIT
+    split_init(model.get(),audit);
+#endif
     std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
     ggml_backend_dev_memory(gpu,&free,&total);
     if (json) {
         std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
+                        {"op_offload",p.op_offload},
+#ifdef MICRO_SPLIT
+                        {"split_slots",14},{"audit",audit},
+#endif
                         {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
                         {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
                         {"gpu_total",total},{"gpu_free_before",before},{"gpu_free_ready",free}}<<std::endl;
@@ -165,6 +185,12 @@ int main(int argc,char **argv) try {
                       {"prefill_ns",ns(ready-prefill)},{"decode_ns",ns(render-ready)},
                       {"render_ns",ns(Clock::now()-render)}};
             if (trace) row["routes"]=routes;
+#ifdef MICRO_SPLIT
+            auto stats=split_counts();
+            row["split_hot"]=stats.hot;
+            row["split_total"]=stats.total;
+            row["split_checked"]=stats.checked;
+#endif
             std::cout<<row.dump(-1,' ',false,Json::error_handler_t::replace)<<std::endl;
         } else {
             std::cout<<std::endl;
@@ -173,6 +199,9 @@ int main(int argc,char **argv) try {
         }
     }
     sampler.reset();
+#ifdef MICRO_SPLIT
+    split_close();
+#endif
     ctx.reset();
     model.reset();
     llama_backend_free();

@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+src=${LLAMA_SRC:-out/llama.cpp}
+build=${LLAMA_BUILD:-out/gtx-build}
+cuda=${CUDA_HOME:-$PWD/out/local/gtx-toolkit}
+export LD_LIBRARY_PATH="$build/bin:$cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+tmp=out/moe-split.$$
+trap 'rm -f "$tmp" "$tmp.o"' EXIT
+"$cuda/bin/nvcc" -O3 -std=c++17 -arch=sm_61 -c results/moe_split.cu -o "$tmp.o"
+compile() {
+    "${CXX:-g++}" -O3 -std=c++20 -march=native -Wall -Wextra -Werror \
+        -isystem "$src/include" -isystem "$src/ggml/include" -isystem "$src/vendor" \
+        "$@" "$tmp.o" -L"$build/bin" -lllama -lggml -lggml-base -lggml-cpu \
+        -L"$cuda/lib64" -lcudart -ldl -o "$tmp"
+}
+compile results/test_moe_split.cpp
+"$tmp"
+if [ "${1:-}" != test ]; then
+    compile results/moe.cpp
+    mv "$tmp" out/moe-local-server
+    compile -DMICRO_SPLIT results/moe.cpp results/moe_split.cpp
+    python3 results/moe_split.py profile
+    mv "$tmp" out/moe-split-server
+fi

@@ -57,11 +57,48 @@ MOE_PLACEMENT=experts MOE_COUNT=26 ./ask-moe --warm
   into ordinary pageable RAM at startup instead of using a file mapping.
   This needs enough free system RAM to keep the CPU weights in memory.
 
-These placements process the CPU-resident weights on the CPU. Neither
-requires fetching a bank from disk or copying it over PCIe for each
-token when the working set fits in memory. Different CPU/GPU arithmetic
-can change the greedy decisions. Compare complete token streams before
-interpreting a throughput difference.
+**Placement is not execution.** During one-token decode the host experts
+execute on the CPU. For prompt batches of at least 32 tokens, b8057's
+default CUDA policy can move the selected weights over PCIe and compute
+on the GPU. Different CPU/GPU arithmetic can change the greedy decisions.
+Compare complete token streams before interpreting a throughput difference.
+
+### Split prefill experiment
+
+```sh
+sh results/build_moe_split.sh
+MOE_PLACEMENT=local ./ask-moe --warm
+MOE_PLACEMENT=split ./ask-moe --warm
+```
+
+`local` uses the eager 26-bank placement with automatic host-op offload
+disabled. `split` adds a Micro CUDA path for the **gate and up projections**
+of 14 experts per host bank. These are extra copies of selected tensors
+(477.75 MiB). Selection uses only prompt route counts in the original
+six-request profile; the model still chooses every expert at runtime.
+The GPU runs those projections while the CPU computes the rest in
+16-row tiles. The CPU still runs the down projections. Prompt chunks
+smaller than eight and single-token decode follow the local graph.
+
+The optional client targets Linux x86-64 AVX2, CUDA 12.8, sm_61 and the
+specific shared b8057 build above. It links its own CPU graph entry
+point and uses the pinned libllama tensor map. The original libraries
+are unmodified. Set `CUDA_HOME` if the toolkit isn't under
+`out/local/gtx-toolkit`. `sh results/build_moe_split.sh test` runs the
+CUDA differential test alone. The full build also creates the deployment
+profile `out/moe-profile.json`. `MOE_AUDIT=1` recomputes all split values
+on the CPU for a bitwise check; exclude these runs from timing.
+
+```sh
+MOE_AUDIT=1 python3 results/moe.py measure out/moe-audit local-26 split-26
+python3 results/moe_split.py measure out/moe-transfer
+python3 results/moe_split.py check out/moe-transfer
+```
+
+The latter two commands use a [separate set of prompts](moe_transfer.json)
+and run automatic, local, split, split, local, automatic. The checker
+requires exact local/split responses and reports changes from automatic
+separately.
 
 ## Reproduce
 

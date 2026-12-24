@@ -2,21 +2,33 @@
 set -eu
 cd "$(dirname "$0")"
 model=out/Qwen3-30B-A3B-Instruct-2507-Q3_K_M.gguf
+placement=${MOE_PLACEMENT:-resident}
+count=${MOE_COUNT:-26}
+if [ "$#" -eq 3 ] && { [ "$1" = --json ] || [ "$1" = --trace ]; }; then
+    placement=$2
+    count=$3
+fi
+server=out/moe
+if [ "$placement" = split ] || [ "$placement" = local ]; then
+    server=out/moe-$placement-server
+    if [ ! -x "$server" ] || [ ! -f out/moe-profile.json ]; then
+        echo 'Run sh results/build_moe_split.sh first.' >&2
+        exit 1
+    fi
+fi
 export LD_LIBRARY_PATH="${LLAMA_BUILD:-$PWD/out/gtx-build}/bin:$PWD/out/local/gtx-toolkit/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-if [ ! -x out/moe ] || [ ! -f "$model" ]; then
+if [ ! -x "$server" ] || [ ! -f "$model" ]; then
     echo "Run ./weights.sh 30B and sh results/build_moe.sh first." >&2
     exit 1
 fi
 if [ "$#" -eq 3 ] && { [ "$1" = --json ] || [ "$1" = --trace ]; }; then
-    exec out/moe "$model" "$2" "$3" "${1#--}"
+    exec "$server" "$model" "$2" "$3" "${1#--}"
 fi
 if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
     echo 'Usage: ./ask-moe "question" [max-new-tokens] or ./ask-moe --warm [max-new-tokens]' >&2
     exit 2
 fi
-placement=${MOE_PLACEMENT:-resident}
-count=${MOE_COUNT:-26}
 if [ "$1" = --warm ]; then
-    exec out/moe "$model" "$placement" "$count" warm "${2:-256}"
+    exec "$server" "$model" "$placement" "$count" warm "${2:-256}"
 fi
-printf '%s' "$1" | out/moe "$model" "$placement" "$count" ask "${2:-256}"
+printf '%s' "$1" | "$server" "$model" "$placement" "$count" ask "${2:-256}"
