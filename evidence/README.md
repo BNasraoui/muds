@@ -97,6 +97,8 @@ Its ZIP instructions refer to the standalone handoff package.
   slower than the stock Pascal tile.
 - [30B explicit host pages](moe-pages-v1/): short answers matched,
   but the boundary audit failed. No promotion.
+- [30B three-position AVX2 tails](moe-trio-v1/): exact answers,
+  no development or transfer win.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

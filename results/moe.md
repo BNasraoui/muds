@@ -519,6 +519,10 @@ python3 results/moe_offset.py measure out/my-offset
 python3 results/moe_offset.py check out/my-offset
 ```
 
+`MOE_CPU_Q3=6` and `MOE_CPU_Q4=5` independently group final batches
+of three or five CPU prompt inputs as 3 or 3+2. The [three-position
+trial](../evidence/moe-trio-v1/) retained 5/4.
+
 ### Pascal graph diagnostic
 
 The separate `graph` build measures CUDA graph capture and replay
@@ -606,6 +610,12 @@ still selects logical IDs in original order; a stream-ordered translation
 maps just those IDs to storage slots. Only 2 MiB pages fully inside
 cold matrices can be backed by host RAM. Each additional pair across
 the 26 hybrid layers costs 35,782,656 bytes including Q3 padding.
+In earlier chunks of multi-chunk prompts, only the first 47 routers
+launch: layer 47 has no output rows. The final chunk has one layer-47
+row. Check both the width of each launch and coverage before decoding.
+Use `--stage retest` instead of `--pages` to repeat the original page
+transfer with its frozen plan and references. `--stage confirm` uses
+separate prompts with the same plan and new local references.
 
 `MOE_ELASTIC=1` reserves eight fixed gate/up pairs and one fixed down
 matrix per layer; mode 2 reserves four pairs and no fixed downs.
