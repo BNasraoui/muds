@@ -95,6 +95,8 @@ Its ZIP instructions refer to the standalone handoff package.
   visible tok/s, below the promotion threshold.
 - [30B grouped attention screen](moe-attention-v1/): exact partials,
   slower than the stock Pascal tile.
+- [30B explicit host pages](moe-pages-v1/): short answers matched,
+  but the boundary audit failed. No promotion.
 - [Stock CUDA llama.cpp](stock-v1/): GTX 1070 fresh HumanEval comparison
   with early Micro and Micro with DFlash, including the Blood card.
 - [SGLang on an L4](sglang-l4-v1/): separate BF16 greedy and DFlash runs,

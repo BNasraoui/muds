@@ -4,6 +4,15 @@ import moe_map
 
 
 class Mapping(unittest.TestCase):
+    def test_a_failed_boundary_audit_can_only_replay_as_rejected(self):
+        error="Micro GPU gate: unexpected routed page coverage\n"
+        times={0:[110,110],160:[100,101]}
+        self.assertEqual(moe_map.decision(160,times,error),0)
+        self.assertEqual(moe_map.decision(160,times,None),160)
+        for bad in ("","unrelated\n",error+"more diagnostics"):
+            with self.assertRaises(ValueError):
+                moe_map.decision(160,times,bad)
+
     def test_pages_transfer_freezes_the_development_choice(self):
         times={0:[100,110],80:[101,112],160:[99,104]}
         self.assertEqual(moe_map.transfer_order(times),[0,160,160,0])

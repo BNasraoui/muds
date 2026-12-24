@@ -80,6 +80,15 @@ def transfer_order(times):
     return [0,candidate,candidate,0] if candidate else []
 
 
+def decision(candidate,times,failure):
+    if failure is not None:
+        if not failure.endswith("Micro GPU gate: unexpected routed page coverage\n"):
+            raise ValueError("Unrecognized page audit failure")
+        print("Routing coverage audit failed; no speedup credit")
+        return 0
+    return tune.promote(candidate,times,set(),True,0)
+
+
 def transfer(folder,order,hw,policy,measure,tokenizer):
     fresh=json.loads(Path(__file__).with_name("moe_pages_cases.json").read_bytes())
     refs=moe_cuda.local_reference(folder,fresh,hw,measure,tokenizer)
@@ -95,11 +104,18 @@ def transfer(folder,order,hw,policy,measure,tokenizer):
     edge=EVIDENCE/"moe-split-v1"
     boundary=json.loads((edge/"boundary.json").read_bytes())
     prior=serving.read(edge/"check-local.jsonl")[1][:len(boundary)]
-    trial(folder,"audit",candidate,boundary+fresh,prior+refs,hw,policy,measure,tokenizer,True)
+    failed=folder/"audit-failed.log.gz"
+    failure=None
+    if not measure and failed.exists():
+        if (folder/"audit.jsonl").exists():
+            raise ValueError("Conflicting audit records")
+        failure=gzip.decompress(failed.read_bytes()).decode()
+    else:
+        trial(folder,"audit",candidate,boundary+fresh,prior+refs,hw,policy,measure,tokenizer,True)
     visible=2*sum(len(x["ids"])-x["eog"] for x in refs)
     for k,passes in times.items():
         print("transfer",k,passes,visible*1e9/sum(passes),"visible tok/s")
-    print("selected cold count",tune.promote(candidate,times,set(),True,0))
+    print("selected cold count",decision(candidate,times,failure))
 
 
 def run(folder,measure,tokenizer,pages=False):
