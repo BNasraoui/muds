@@ -544,6 +544,25 @@ python3 results/moe_residency.py --capture out/my.routes.jsonl.gz
 python3 results/moe_residency.py out/my.routes.jsonl.gz
 ```
 
+For a 48-layer trace, additionally observe the fused CUDA router at
+its original launch boundary. The diagnostic synchronizes to read
+all eight IDs per row using the 128-column stride. Check the first
+26 layers against both host copies and the earlier saved trace. The
+offline partition study trains on three groups of six requests and
+scores the remaining group in rotation. It accounts for Q3 padding,
+the three Q5 down banks, CPU misses and distinct cold weights used
+during prefill. The byte estimates exclude the cost of extra transfers
+and device synchronization.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -shared -fPIC -DMICRO_TOP \
+    -isystem out/llama.cpp/ggml/include -isystem out/local/gtx-toolkit/include \
+    results/moe_route_trace.cpp -ldl -Lout/local/gtx-toolkit/lib64 \
+    -Wl,-rpath,'$ORIGIN/local/gtx-toolkit/lib64' -lcudart -o out/moe-top-trace.so
+python3 results/moe_partition.py --capture out/top.routes.jsonl.gz
+python3 results/moe_partition.py out/top.routes.jsonl.gz
+```
+
 `MOE_ELASTIC=1` reserves eight fixed gate/up pairs and one fixed down
 matrix per layer; mode 2 reserves four pairs and no fixed downs.
 Both modes require `MOE_REUSE=3`. First fill the normal four and

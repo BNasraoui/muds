@@ -4,6 +4,22 @@ import moe_residency as study
 
 
 class Residency(unittest.TestCase):
+    def test_cuda_routes_match_every_host_copy_including_prompt_stride(self):
+        rows=[{"input":2,"ids":[21,22]}]
+        lines=[]
+        for n in (2,1):
+            for layer in range(48):
+                for t in range(n):
+                    lines.append(f"MICRO_TOP {n} {t} {layer} 73 74 75 76 77 78 79")
+                if layer<26:
+                    lines.extend([f"MICRO_ROUTE {layer} {layer} 73 74 75 76 77 78 79"]*n)
+        study.attach(rows,lines,all_layers=True)
+        self.assertEqual(rows[0]["routes"][47],[[47,73,74,75,76,77,78,79]]*3)
+        for wrong in (lines[:-1],lines+[lines[-1]],lines[:1]+lines[2:],
+                      [lines[0].replace("0 73","1 73")]+lines[1:]):
+            with self.assertRaises(ValueError):
+                study.attach(rows,wrong,all_layers=True)
+
     def test_router_copy_records_must_cover_each_layer_and_step(self):
         rows=[{"input":2,"ids":[11,12,151645]}]
         lines=[f"MICRO_ROUTE {l} 0 1 2 3 4 5 6 7" for n in (2,1,1) for l in range(26) for _ in range(n)]

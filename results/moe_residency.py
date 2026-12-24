@@ -12,34 +12,45 @@ import moe_split
 import serving
 
 
-def attach(rows,lines):
+def attach(rows,lines,all_layers=False):
     records=iter(line.split()[1:] for line in lines if line.startswith("MICRO_ROUTE "))
+    top=iter(line.split()[1:] for line in lines if line.startswith("MICRO_TOP "))
     for row in rows:
         if not 1<=row["input"]<=128:
             raise ValueError("Expected one prompt chunk")
-        row["routes"]=[[] for _ in range(26)]
+        row["routes"]=[[] for _ in range(48 if all_layers else 26)]
         for n in [row["input"]]+[1]*(len(row["ids"])-1):
-            for layer in range(26):
-                for _ in range(n):
-                    values=next(records,None)
-                    if not values or len(values)!=9 or int(values[0])!=layer:
-                        raise ValueError("Unexpected routing copy order")
-                    row["routes"][layer].append(list(map(int,values[1:])))
-    if next(records,None) is not None:
+            for layer,history in enumerate(row["routes"]):
+                for t in range(n):
+                    if layer<26:
+                        values=next(records,None)
+                        if not values or len(values)!=9 or int(values[0])!=layer:
+                            raise ValueError("Unexpected routing copy order")
+                        ids=list(map(int,values[1:]))
+                    if all_layers:
+                        data=list(map(int,next(top,[])))
+                        if (len(data)!=10 or data[:2]!=[n,t] or layer<26 and data[2:]!=ids):
+                            raise ValueError("Incomplete or inconsistent GPU top-k")
+                        ids=data[2:]
+                    history.append(ids)
+    if next(records,None) is not None or next(top,None) is not None:
         raise ValueError("Extra routing records")
 
 
-def capture(path,names):
+def capture(path,names,all_layers=False):
     items=[]
     for name in names:
         items.extend(json.loads(Path(__file__).with_name(f"moe_{name}_cases.json").read_bytes()))
     data="".join(json.dumps(x)+"\n" for x in items)
-    env=dict(os.environ,LD_PRELOAD=str(Path("out/moe-route-trace.so").resolve(strict=True)))
+    lib="out/moe-top-trace.so" if all_layers else "out/moe-route-trace.so"
+    env=dict(os.environ,LD_PRELOAD=str(Path(lib).resolve(strict=True)))
     result=subprocess.run(["./ask-moe","--json","local","26"],env=env,input=data,
                           text=True,capture_output=True,check=True)
     header,*rows=map(json.loads,result.stdout.splitlines())
-    attach(rows,result.stderr.splitlines())
+    attach(rows,result.stderr.splitlines(),all_layers)
     with gzip.open(path,"xt") as out:
+        if all_layers:
+            header["top_trace"]=True
         for r in [dict(header,copy_trace=True),*rows]:
             print(json.dumps(r),file=out)
 
