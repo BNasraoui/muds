@@ -1,0 +1,20 @@
+import unittest
+
+import moe_routes
+
+
+class Routes(unittest.TestCase):
+    def test_hit_requires_residency_before_all_eight_lookups(self):
+        # Looking up misses first must not evict hits from the same token.
+        rows=[list(range(8)),[8,9,10,11,0,1,2,3],list(range(8))]
+        self.assertEqual(moe_routes.hits(rows,1,8),[4,4])
+        self.assertEqual(moe_routes.hits(rows,1,12),[4,8])
+        self.assertEqual(moe_routes.hits(rows,2,12),[8])
+        self.assertEqual(moe_routes.hits(rows[1:],0,8),[0,4])
+
+    def test_rejects_bad_or_incomplete_routing(self):
+        for bad in ([1]*8,list(range(7)),[128,*range(7)],[-1,*range(7)]):
+            with self.assertRaises(ValueError):
+                moe_routes.hits([bad],0,8)
+        with self.assertRaises(ValueError):
+            moe_routes.hits([list(range(8))],2,8)

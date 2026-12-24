@@ -1,0 +1,175 @@
+// Hybrid Qwen3 MoE feasibility client. The stock libllama backends compute
+// both sides of the split, including routing. No draft or prefix reuse.
+#include <llama.h>
+#include <ggml-cpu.h>
+#include <nlohmann/json.hpp>
+#include <array>
+#include <chrono>
+#include <cstdio>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <vector>
+
+using Json=nlohmann::json;
+using Clock=std::chrono::steady_clock;
+using Tokens=std::vector<llama_token>;
+
+// Separate diagnostic mode. Reading routing IDs synchronizes every layer,
+// so never use its times as a throughput result.
+using Routes=std::array<std::vector<std::array<int32_t,8>>,48>;
+static bool record_routes(ggml_tensor *tensor,bool ask,void *data) {
+    int layer=-1;
+    if (std::sscanf(tensor->name,"ffn_moe_topk-%d",&layer)!=1 || layer<0 || layer>=48) return false;
+    if (ask) return true;
+    if (tensor->type!=GGML_TYPE_I32 || tensor->ne[0]!=8 || tensor->nb[0]!=4) return false;
+    auto &rows=(*static_cast<Routes *>(data))[layer];
+    for (int i=0;i<tensor->ne[1];i++) {
+        auto &row=rows.emplace_back();
+        ggml_backend_tensor_get(tensor,row.data(),i*tensor->nb[1],sizeof(row));
+    }
+    return true;
+}
+
+static int number(const std::string &value,int limit) {
+    size_t n;
+    int x=std::stoi(value,&n);
+    if (n!=value.size() || x<1 || x>limit) throw std::invalid_argument("Number out of range: "+value);
+    return x;
+}
+
+int main(int argc,char **argv) try {
+    if (argc<5 || argc>6) throw std::invalid_argument("Expected MODEL layers|experts COUNT json|warm|ask [CAP]");
+    std::string placement=argv[2],mode=argv[4];
+    int count=number(argv[3],48);
+    int limit=argc==6?number(argv[5],2047):256;
+    bool trace=mode=="trace";
+    bool json=mode=="json" || trace;
+    if (!json && mode!="warm" && mode!="ask") throw std::invalid_argument("Unknown mode");
+    if (!json) llama_log_set([](ggml_log_level level,const char *text,void *) {
+        if (level==GGML_LOG_LEVEL_ERROR) std::cerr<<text;
+    },nullptr);
+    llama_backend_init();
+    auto gpu=ggml_backend_dev_by_type(GGML_BACKEND_DEVICE_TYPE_GPU);
+    if (!gpu) throw std::runtime_error("No GPU backend loaded");
+    size_t before,total,free;
+    ggml_backend_dev_memory(gpu,&before,&total);
+    auto cfg=llama_model_default_params();
+    std::string pattern;
+    llama_model_tensor_buft_override overrides[2]{};
+    if (placement=="layers") {
+        cfg.n_gpu_layers=count;
+    } else if (placement=="experts") {
+        cfg.n_gpu_layers=99;
+        // Keep only the expert banks from the first COUNT blocks on CPU.
+        // Attention, routers and the final vocabulary projection stay on GPU.
+        pattern="^blk\\.(";
+        for (int i=0;i<count;i++) pattern+=(i?"|":"")+std::to_string(i);
+        pattern+=")\\.ffn_(up|down|gate)_exps\\.";
+        overrides[0]={pattern.c_str(),ggml_backend_cpu_buffer_type()};
+        cfg.tensor_buft_overrides=overrides;
+    } else throw std::invalid_argument("Choose layers or experts");
+    std::unique_ptr<llama_model,decltype(&llama_model_free)> model(
+        llama_model_load_from_file(argv[1],cfg),llama_model_free);
+    if (!model) throw std::runtime_error("Cannot load MoE model; check available memory");
+    auto meta=[&](const char *key) {
+        char value[128];
+        int n=llama_model_meta_val_str(model.get(),key,value,sizeof(value));
+        if (n<0 || n>=int(sizeof(value))) throw std::runtime_error(key);
+        return std::string(value,n);
+    };
+    if (meta("general.architecture")!="qwen3moe" || llama_model_n_layer(model.get())!=48 ||
+        meta("qwen3moe.expert_count")!="128" || meta("qwen3moe.expert_used_count")!="8")
+        throw std::runtime_error("Expected Qwen3-30B-A3B");
+    auto *vocab=llama_model_get_vocab(model.get());
+    Routes routes;
+    auto p=llama_context_default_params();
+    if (trace) {
+        p.cb_eval=record_routes;
+        p.cb_eval_user_data=&routes;
+    }
+    p.n_ctx=2048;
+    p.n_batch=2048;
+    p.n_ubatch=128;
+    p.n_threads=p.n_threads_batch=4;
+    p.type_k=p.type_v=GGML_TYPE_F16;
+    p.flash_attn_type=LLAMA_FLASH_ATTN_TYPE_ENABLED;
+    std::unique_ptr<llama_context,decltype(&llama_free)> ctx(llama_init_from_model(model.get(),p),llama_free);
+    if (!ctx) throw std::runtime_error("Failed to allocate context");
+    std::unique_ptr<llama_sampler,decltype(&llama_sampler_free)> sampler(llama_sampler_init_greedy(),llama_sampler_free);
+    ggml_backend_dev_memory(gpu,&free,&total);
+    if (json) {
+        std::cout<<Json{{"target",argv[1]},{"engine","llama.cpp"},{"device",ggml_backend_dev_description(gpu)},
+                        {"placement",placement},{"count",count},{"parameters",llama_model_n_params(model.get())},{"trace",trace},
+                        {"context",p.n_ctx},{"threads",p.n_threads},{"experts",128},{"active",8},
+                        {"gpu_total",total},{"gpu_free_before",before},{"gpu_free_ready",free}}<<std::endl;
+    }
+    auto ns=[](auto dt){return std::chrono::duration_cast<std::chrono::nanoseconds>(dt).count();};
+    auto predict=[&](llama_token *tokens,int n) {
+        if (llama_decode(ctx.get(),llama_batch_get_one(tokens,n))!=0) throw std::runtime_error("Decode failed");
+        return llama_sampler_sample(sampler.get(),ctx.get(),-1);
+    };
+    std::string line;
+    while (true) {
+        if (mode=="warm") std::cerr<<"You> ";
+        if (mode=="ask") {
+            line.assign(std::istreambuf_iterator<char>(std::cin),{});
+            if (line.empty()) throw std::invalid_argument("Empty prompt");
+        } else if (!std::getline(std::cin,line)) break;
+        auto start=Clock::now();
+        Json req=json?Json::parse(line):Json{{"prompt",line},{"cap",limit}};
+        // Instruct-2507 is non-thinking. Its chat template ends at assistant.
+        auto prompt="<|im_start|>user\n"+req.at("prompt").get<std::string>()+
+                    "<|im_end|>\n<|im_start|>assistant\n";
+        int cap=req.at("cap");
+        Tokens input(p.n_ctx);
+        int n=llama_tokenize(vocab,prompt.data(),prompt.size(),input.data(),input.size(),true,true);
+        if (n<=0 || cap<1 || cap>int(p.n_ctx)-n) {
+            if (mode!="warm") throw std::invalid_argument("Prompt and cap must fit 2048 tokens");
+            std::cerr<<"Prompt and cap must fit 2048 tokens\n";
+            continue;
+        }
+        llama_memory_clear(llama_get_memory(ctx.get()),false);
+        llama_sampler_reset(sampler.get());
+        if (trace) for (auto &layer:routes) layer.clear();
+        auto prefill=Clock::now();
+        Tokens ids{predict(input.data(),n)};
+        auto ready=Clock::now();
+        std::string text;
+        auto emit=[&](int id) {
+            if (llama_vocab_is_eog(vocab,id)) return;
+            char buf[2048];
+            int len=llama_token_to_piece(vocab,id,buf,sizeof(buf),0,true);
+            if (len<0) throw std::runtime_error("Bad token piece");
+            if (json) text.append(buf,len);
+            else std::cout.write(buf,len).flush();
+        };
+        if (!json) emit(ids.back());
+        while (int(ids.size())<cap && !llama_vocab_is_eog(vocab,ids.back())) {
+            ids.push_back(predict(&ids.back(),1));
+            if (!json) emit(ids.back());
+        }
+        auto render=Clock::now();
+        bool eog=llama_vocab_is_eog(vocab,ids.back());
+        if (json) {
+            for (int id:ids) emit(id);
+            Json row={{"task",req.at("task")},{"input",n},{"ids",ids},{"text",text},{"eog",eog},
+                      {"reused",0},{"draft_reused",0},{"tokenize_ns",ns(prefill-start)},
+                      {"prefill_ns",ns(ready-prefill)},{"decode_ns",ns(render-ready)},
+                      {"render_ns",ns(Clock::now()-render)}};
+            if (trace) row["routes"]=routes;
+            std::cout<<row.dump(-1,' ',false,Json::error_handler_t::replace)<<std::endl;
+        } else {
+            std::cout<<std::endl;
+            if (!eog) std::cerr<<"Reached output cap\n";
+            if (mode=="ask") break;
+        }
+    }
+    sampler.reset();
+    ctx.reset();
+    model.reset();
+    llama_backend_free();
+} catch (const std::exception &e) {
+    std::cerr<<e.what()<<"\n";
+    return 1;
+}

@@ -1,0 +1,8 @@
+[
+  {"task":"arithmetic","prompt":"A theater has 18 rows of 24 seats, and 37 seats are empty. How many seats are occupied? Answer with just the number.","cap":16},
+  {"task":"translation","prompt":"Translate into French, without commentary: The keys are on the kitchen table.","cap":36},
+  {"task":"reasoning","prompt":"The green box is heavier than the blue box. The red box is lighter than the blue box. List the colors from lightest to heaviest, separated by commas. No other text.","cap":32},
+  {"task":"extraction","prompt":"Extract only the item and quantity from this order as a JSON object with keys item and quantity. Use an integer for quantity. No markdown. Order: Please bring 17 steel washers to dock 6 on Tuesday.","cap":48},
+  {"task":"code","prompt":"Write a Python function called unique_first(xs) that removes duplicate strings, preserving the order of first appearance. Return just the function.","cap":96},
+  {"task":"prose","prompt":"In two sentences, explain to a curious teenager why a mixture of experts language model can have many more parameters than it uses for any one token.","cap":96}
+]
