@@ -9,7 +9,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "results"))
+sys.path.insert(0, str(ROOT / "results/qwen3-moe/scripts"))
+sys.path.insert(0, str(ROOT / "results/qwen3-dense/scripts"))
 import moe  # noqa: E402
 import quality  # noqa: E402
 
@@ -25,8 +26,8 @@ BASE_ENV["LD_LIBRARY_PATH"] = (
 def load_suites():
     return {
         "dev": [{"task": r["task"], "prompt": r["prompt"], "cap": r["cap"]} for r in moe.requests()],
-        "joined": json.loads((ROOT / "results/moe_joined_cases.json").read_text()),
-        "x16": json.loads((ROOT / "results/moe_x16_cases.json").read_text()),
+        "joined": json.loads((ROOT / "results/qwen3-moe/cases/moe_joined_cases.json").read_text()),
+        "x16": json.loads((ROOT / "results/qwen3-moe/cases/moe_x16_cases.json").read_text()),
     }
 
 

@@ -6,7 +6,7 @@ GTX 1070 (`sm_61`) and 4-core i7-7700K.
 | Workload (GTX 1070 8 GiB) | Highlight | Notes |
 | --- | --- | --- |
 | Qwen3-8B (`Q5_0`, HumanEval 164) | **103.04 visible tok/s** | Bit-exact multi-path verification (110.12 tok/s with prefix reuse) |
-| Qwen3-30B-A3B (MoE) | **39.53 visible tok/s** lossless / VRAM-resident child + Q4 DFlash | See [30B MoE pilot](results/moe.md) |
+| Qwen3-30B-A3B (MoE) | **39.53 visible tok/s** lossless / VRAM-resident child + Q4 DFlash | See [30B MoE pilot](results/qwen3-moe/README.md) |
 | Inkling 2 Mini (26.4B Looped MoE) | **42.74–43.04 decode tok/s** (8 GiB + DSpark Q8_0) | See [Inkling 2 Mini results](results/inkling/README.md) |
 
 ## Docs
@@ -15,14 +15,15 @@ Open [the interactive docs](docs/index.html) in a browser from your checkout.
 The command builder, decoding walkthrough and benchmark explorer work offline.
 For a text-only guide, start with the [docs index](docs/README.md).
 
+- [Results index](results/README.md)
 - [Inkling 2 Mini looped MoE + Pascal DSpark](results/inkling/README.md)
-- [30B mixture-of-experts pilot](results/moe.md) — hybrid llama.cpp
+- [30B mixture-of-experts pilot](results/qwen3-moe/README.md) — hybrid llama.cpp
   inference with optional [Blood dispatch and CUDA expert prefetch](evidence/moe-dispatch-v1/).
 - [Evidence and offline checks](evidence/README.md)
 - [GPU setup and interactive usage](gpu/README.md)
-- [Accelerated engine, build and benchmark method](results/accelerated.md)
-- [2K context, adaptive verification and SGLang comparison](results/serving.md)
-- [Quality audit and agent handoff](results/quality-audit/HANDOFF.md)
+- [Accelerated engine, build and benchmark method](results/qwen3-dense/docs/accelerated.md)
+- [2K context, adaptive verification and SGLang comparison](results/qwen3-dense/docs/serving.md)
+- [Quality audit and agent handoff](results/qwen3-dense/docs/quality-audit/HANDOFF.md)
 
 ## Interactive GPU runtime
 

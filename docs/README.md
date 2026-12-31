@@ -21,6 +21,9 @@ server or remote dependencies. From a checkout you can also run
 ## Benchmarks
 
 - [Stock CUDA llama.cpp and Micro](../evidence/stock-v1/README.md)
-- [Multi-path verification](../results/accelerated.md)
-- [2K context and adaptive verification](../results/serving.md)
+- [Results index](../results/README.md)
+- [Inkling 2 Mini looped MoE](../results/inkling/README.md)
+- [30B MoE pilot](../results/qwen3-moe/README.md)
+- [Multi-path verification](../results/qwen3-dense/docs/accelerated.md)
+- [2K context and adaptive verification](../results/qwen3-dense/docs/serving.md)
 - [SGLang on an NVIDIA L4](../evidence/sglang-l4-v1/README.md)

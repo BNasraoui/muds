@@ -19,13 +19,13 @@ server=out/moe
 if [ "$placement" = split ] || [ "$placement" = local ]; then
     server=out/moe-$placement-server
     if [ ! -x "$server" ] || { [ "$placement" = split ] && [ ! -f out/moe-profile.json ]; }; then
-        echo 'Run sh results/build_moe_split.sh first.' >&2
+        echo 'Run sh results/qwen3-moe/scripts/build_moe_split.sh first.' >&2
         exit 1
     fi
 fi
 export LD_LIBRARY_PATH="${LLAMA_BUILD:-$PWD/out/gtx-build}/bin:${CUDA_HOME:-$PWD/out/local/gtx-toolkit}/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if [ ! -x "$server" ] || [ ! -f "$model" ]; then
-    echo "Run ./weights.sh 30B and sh results/build_moe.sh first." >&2
+    echo "Run ./weights.sh 30B and sh results/qwen3-moe/scripts/build_moe.sh first." >&2
     exit 1
 fi
 case "$mode" in

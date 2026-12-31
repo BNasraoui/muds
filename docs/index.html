@@ -182,12 +182,12 @@ SIZE=8B SPEC=auto ./ask --warm</pre>
       <article id="verify" hidden>
         <h1>Verify results</h1>
         <p>Replay the saved 2K Micro runs from the repository root with Python 3.12. You don’t need a GPU or model weights.</p>
-        <pre>python3 results/serving.py check evidence/serving-v1
-python3 results/check_requests.py evidence/adaptive-2k-v1 --flash --compact
-python3 results/verify_speedup.py evidence/adaptive-2k-v1 evidence/baseline</pre>
+        <pre>python3 results/qwen3-dense/scripts/serving.py check evidence/serving-v1
+python3 results/qwen3-dense/scripts/check_requests.py evidence/adaptive-2k-v1 --flash --compact
+python3 results/qwen3-dense/scripts/verify_speedup.py evidence/adaptive-2k-v1 evidence/baseline</pre>
         <h2>What to check</h2>
         <p>Compare generated IDs, decoded text and stop decisions against Micro’s own greedy reference. Both 2K HumanEval modes matched all 12,048 IDs. Of these, 163 were stops, leaving 11,885 visible tokens.</p>
-        <p>Matching answers can still be wrong. The recorded official tests passed 131 of 164 tasks for each Micro mode. See <code>results/quality-audit/HANDOFF.md</code> for the pinned dataset and sandbox needed to rerun the tests.</p>
+        <p>Matching answers can still be wrong. The recorded official tests passed 131 of 164 tasks for each Micro mode. See <code>results/qwen3-dense/docs/quality-audit/HANDOFF.md</code> for the pinned dataset and sandbox needed to rerun the tests.</p>
       </article>
       <article id="benchmarks" hidden>
         <h1>Micro on GTX 1070</h1>
