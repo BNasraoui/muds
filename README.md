@@ -1,18 +1,13 @@
-# Micro — Qwen3 inference in Blood and CUDA
+# MUDS (formerly Micro) — Single-GPU Pascal Inference in Blood and CUDA
 
-Micro runs one sequence at a time on a GTX 1070. The interactive CLI uses
-the stable runtime. The experimental `flash_server` uses a parallel draft
-model and verifies candidate paths with the full Qwen3-8B Q5_0 target.
+MUDS runs dense and mixture-of-experts language models on a single 8 GiB
+GTX 1070 (`sm_61`) and 4-core i7-7700K.
 
-| Fresh requests, visible output tokens/s | Original adaptive Micro | Multi-path Micro |
-| --- | ---: | ---: |
-| HumanEval (164 tasks) | 50.48 | 103.04 |
-| Non-code pilot (28 prompts) | 34.62 | 47.32 |
-| Open-ended subset of that pilot (4 prompts) | 55.64 | 58.40 |
-
-Both accelerated HumanEval modes reproduced all 12,048 greedy IDs and the
-same 131 passing tasks. Exact prefix reuse reached 110.12 tok/s. These are
-whole-request measurements excluding startup. The pilot is exploratory.
+| Workload (GTX 1070 8 GiB) | Highlight | Notes |
+| --- | --- | --- |
+| Qwen3-8B (`Q5_0`, HumanEval 164) | **103.04 visible tok/s** | Bit-exact multi-path verification (110.12 tok/s with prefix reuse) |
+| Qwen3-30B-A3B (MoE) | **39.53 visible tok/s** lossless / VRAM-resident child + Q4 DFlash | See [30B MoE pilot](results/moe.md) |
+| Inkling 2 Mini (26.4B Looped MoE) | **42.74–43.04 decode tok/s** (8 GiB + DSpark Q8_0) | See [Inkling 2 Mini results](results/inkling/README.md) |
 
 ## Docs
 
@@ -20,10 +15,11 @@ Open [the interactive docs](docs/index.html) in a browser from your checkout.
 The command builder, decoding walkthrough and benchmark explorer work offline.
 For a text-only guide, start with the [docs index](docs/README.md).
 
-- [Evidence and offline checks](evidence/README.md)
-- [GPU setup and interactive usage](gpu/README.md)
+- [Inkling 2 Mini looped MoE + Pascal DSpark](results/inkling/README.md)
 - [30B mixture-of-experts pilot](results/moe.md) — hybrid llama.cpp
   inference with optional [Blood dispatch and CUDA expert prefetch](evidence/moe-dispatch-v1/).
+- [Evidence and offline checks](evidence/README.md)
+- [GPU setup and interactive usage](gpu/README.md)
 - [Accelerated engine, build and benchmark method](results/accelerated.md)
 - [2K context, adaptive verification and SGLang comparison](results/serving.md)
 - [Quality audit and agent handoff](results/quality-audit/HANDOFF.md)

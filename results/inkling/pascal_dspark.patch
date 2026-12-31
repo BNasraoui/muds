@@ -1,0 +1,449 @@
+diff --git a/ggml/src/ggml-cuda/common-float.cuh b/ggml/src/ggml-cuda/common-float.cuh
+index 6ad59c8..2b9b066 100644
+--- a/ggml/src/ggml-cuda/common-float.cuh
++++ b/ggml/src/ggml-cuda/common-float.cuh
+@@ -47,18 +47,11 @@ static __device__ __forceinline__ float ggml_cuda_ue4m3_to_fp32(uint8_t x) {
+     const float res = (mag < 8u) ? (float) mag * (1.0f / 1024.0f) : normal;
+     return (x == 0x7Fu) ? 0.0f : res;
+ #else
+-    if (x == 0 || (x == 0x7F && x != 0xFF)) { // Convert NaN to 0.0f
+-        return 0.0f;
+-    }
+-    const int exp = (x >> 3) & 0xF;
+-    const int man = x & 0x7;
+-    float raw;
+-    if (exp == 0) {
+-        raw = ldexpf((float) man, -9);
+-    } else {
+-        raw = ldexpf(1.0f + (float) man / 8.0f, exp - 7);
+-    }
+-    return static_cast<float>(raw / 2);
++    const uint32_t mag = x & 0x7Fu;
++    const uint32_t normal_bits = (mag << 20) + (119u << 23);
++    const float normal = __uint_as_float(normal_bits);
++    const float res = (mag < 8u) ? (float) mag * (1.0f / 1024.0f) : normal;
++    return (mag == 0x7Fu) ? 0.0f : res;
+ #endif // defined(FP8_AVAILABLE) && !defined(GGML_USE_HIP)
+ #endif // defined(GGML_USE_HIP) && defined(CDNA3) && defined(FP8_AVAILABLE) && HIP_VERSION >= 60200000
+ }
+diff --git a/ggml/src/ggml-cuda/ggml-cuda.cu b/ggml/src/ggml-cuda/ggml-cuda.cu
+index 760a7d9..ec423ea 100644
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2939,7 +2939,8 @@ static bool ggml_cuda_graph_set_enabled(ggml_backend_cuda_context * cuda_ctx, co
+     ggml_cuda_graph * graph = cuda_ctx->cuda_graph(graph_key);
+ 
+     if (graph->instances.empty()) {
+-        if (ggml_cuda_info().devices[cuda_ctx->device].cc < GGML_CUDA_CC_VOLTA) {
++        static const bool allow_pascal = getenv("GGML_CUDA_PASCAL_GRAPHS") != nullptr && strcmp(getenv("GGML_CUDA_PASCAL_GRAPHS"), "1") == 0;
++        if (ggml_cuda_info().devices[cuda_ctx->device].cc < (allow_pascal ? GGML_CUDA_CC_PASCAL : GGML_CUDA_CC_VOLTA)) {
+             if (!graph->disable_due_to_gpu_arch && ggml_cuda_graph_debug_enabled()) {
+                 GGML_LOG_DEBUG("%s: disabling CUDA graphs due to GPU architecture\n", __func__);
+             }
+diff --git a/ggml/src/ggml-cuda/inkling2.cu b/ggml/src/ggml-cuda/inkling2.cu
+index bb69161..ab0d9a8 100644
+--- a/ggml/src/ggml-cuda/inkling2.cu
++++ b/ggml/src/ggml-cuda/inkling2.cu
+@@ -353,90 +353,171 @@ void ggml_cuda_op_depth_mix(ggml_backend_cuda_context & ctx, const ggml_tensor *
+             norm_cur, eps, scale);
+ }
+ 
+-// one block per (rank row, token): the sums of squares of cur and msg and their dot products with the two halves of the row
+-template <int block_size>
++// one block per (2 rank rows, exact NT-token tile): shares cur/msg loads and RMS across 2 rows
++template <int block_size, int NT>
+ static __global__ void loop_ctrl_down_f32(
+-        const float * cur, const float * msg, const float * w, float * gate, const int n, const int64_t cur_s1, const int64_t msg_s1,
+-        const int64_t w_s1, const int64_t gate_s1, const float eps) {
++        const float * cur, const float * msg, const float * w, float * gate, const int n, const int rank, const int t_base,
++        const int64_t cur_s1, const int64_t msg_s1, const int64_t w_s1, const int64_t gate_s1, const float eps) {
+     ggml_cuda_pdl_lc();
+-    const int r   = blockIdx.x;
+-    const int t   = blockIdx.y;
+-    const int tid = threadIdx.x;
+-
+-    const float * xc = cur + t*cur_s1;
+-    const float * xm = msg + t*msg_s1;
+-    const float * wr = w   + r*w_s1;
+-
+-    // the token 0 block prefetches the constant row into L2 while the previous kernel runs, one prefetch per 32 byte sector
+-    if (t == 0) {
+-        for (int k = tid*8; k < 2*n; k += block_size*8) {
+-            ggml_cuda_prefetch_l2(wr + k);
+-        }
+-    }
++    const int r0   = blockIdx.x * 2;
++    const int r1   = r0 + 1;
++    const bool has_r1 = r1 < rank;
++    const int t0   = t_base + blockIdx.y * NT;
++    const int tid  = threadIdx.x;
++    const int lane = tid % WARP_SIZE;
++    const int warp = tid / WARP_SIZE;
++    constexpr int NW = block_size / WARP_SIZE;
++
++    const float * wr0 = w + r0 * w_s1;
++    const float * wr1 = has_r1 ? (w + r1 * w_s1) : wr0;
+ 
+     ggml_cuda_pdl_sync();
+ 
+-    float2 ss = make_float2(0.0f, 0.0f);
+-    float2 dd = make_float2(0.0f, 0.0f);
+-    for (int i = tid; i < n; i += block_size) {
+-        const float c = xc[i];
+-        const float m = xm[i];
+-        ss.x += c*c;
+-        ss.y += m*m;
+-        dd.x += wr[i]*c;
+-        dd.y += wr[n + i]*m;
++    float ss_x[NT], ss_y[NT];
++    float d0_x[NT], d0_y[NT];
++    float d1_x[NT], d1_y[NT];
++#pragma unroll
++    for (int j = 0; j < NT; ++j) {
++        ss_x[j] = 0.0f; ss_y[j] = 0.0f;
++        d0_x[j] = 0.0f; d0_y[j] = 0.0f;
++        d1_x[j] = 0.0f; d1_y[j] = 0.0f;
+     }
+ 
+-    __shared__ float2 s_ss[32];
+-    __shared__ float2 s_dd[32];
+-    ss = block_reduce<block_reduce_method::SUM, block_size>(ss, s_ss);
+-    dd = block_reduce<block_reduce_method::SUM, block_size>(dd, s_dd);
++    for (int i = tid; i < n; i += block_size) {
++        const float w00 = wr0[i];
++        const float w01 = wr0[n + i];
++        const float w10 = has_r1 ? wr1[i]     : 0.0f;
++        const float w11 = has_r1 ? wr1[n + i] : 0.0f;
++#pragma unroll
++        for (int j = 0; j < NT; ++j) {
++            const float c = cur[(t0 + j)*cur_s1 + i];
++            const float m = msg[(t0 + j)*msg_s1 + i];
++            ss_x[j] += c*c;
++            ss_y[j] += m*m;
++            d0_x[j] += w00*c;
++            d0_y[j] += w01*m;
++            d1_x[j] += w10*c;
++            d1_y[j] += w11*m;
++        }
++    }
+ 
+-    if (tid == 0) {
+-        gate[t*gate_s1 + r] = rsqrtf(ss.x/n + eps)*dd.x + rsqrtf(ss.y/n + eps)*dd.y;
++    __shared__ float s_buf[NW][NT][6];
++#pragma unroll
++    for (int j = 0; j < NT; ++j) {
++        const float sx  = warp_reduce_sum(ss_x[j]);
++        const float sy  = warp_reduce_sum(ss_y[j]);
++        const float dx0 = warp_reduce_sum(d0_x[j]);
++        const float dy0 = warp_reduce_sum(d0_y[j]);
++        const float dx1 = warp_reduce_sum(d1_x[j]);
++        const float dy1 = warp_reduce_sum(d1_y[j]);
++        if (lane == 0) {
++            s_buf[warp][j][0] = sx;
++            s_buf[warp][j][1] = sy;
++            s_buf[warp][j][2] = dx0;
++            s_buf[warp][j][3] = dy0;
++            s_buf[warp][j][4] = dx1;
++            s_buf[warp][j][5] = dy1;
++        }
++    }
++    __syncthreads();
++    if (tid < NT) {
++        const int j = tid;
++        float tsx = 0.0f, tsy = 0.0f, tdx0 = 0.0f, tdy0 = 0.0f, tdx1 = 0.0f, tdy1 = 0.0f;
++#pragma unroll
++        for (int ww = 0; ww < NW; ++ww) {
++            tsx  += s_buf[ww][j][0];
++            tsy  += s_buf[ww][j][1];
++            tdx0 += s_buf[ww][j][2];
++            tdy0 += s_buf[ww][j][3];
++            tdx1 += s_buf[ww][j][4];
++            tdy1 += s_buf[ww][j][5];
++        }
++        const float ix = rsqrtf(tsx/n + eps);
++        const float iy = rsqrtf(tsy/n + eps);
++        gate[(t0 + j)*gate_s1 + r0] = ix*tdx0 + iy*tdy0;
++        if (has_r1) {
++            gate[(t0 + j)*gate_s1 + r1] = ix*tdx1 + iy*tdy1;
++        }
+     }
+ }
+ 
+-// one warp per (output channel, token): the gain and forget dot products over the rank and the combine
++// one block per (32 output channels, exact NT-token tile): stages gate in smem and does 100% coalesced cur/msg/dst loads & stores
++template <int NT>
+ static __global__ void loop_ctrl_up_f32(
+         const float * cur, const float * msg, const float * gate, const float * wg, const float * wf, float * dst,
+-        const int n, const int rank, const int64_t cur_s1, const int64_t msg_s1,
++        const int n, const int rank, const int t_base, const int64_t cur_s1, const int64_t msg_s1,
+         const int64_t gate_s1, const int64_t wg_s1, const int64_t wf_s1, const int64_t dst_s1) {
+     ggml_cuda_pdl_lc();
+-    const int i    = blockIdx.x*blockDim.y + threadIdx.y;
+-    const int t    = blockIdx.y;
++    const int i0   = blockIdx.x * 32;
++    const int t0   = t_base + blockIdx.y * NT;
+     const int lane = threadIdx.x;
++    const int warp = threadIdx.y; // 0..7
++    const int tid  = warp * WARP_SIZE + lane;
+ 
+-    // the token 0 warps prefetch the constant weight rows into L2 while the down kernel runs, one prefetch per 32 byte sector
+-    if (t == 0 && i < n) {
+-        for (int k = lane*8; k < rank; k += WARP_SIZE*8) {
+-            ggml_cuda_prefetch_l2(wg + i*wg_s1 + k);
+-            ggml_cuda_prefetch_l2(wf + i*wf_s1 + k);
+-        }
+-    }
++    __shared__ float s_gate[NT][64];
++    __shared__ float s_g[NT][32];
++    __shared__ float s_f[NT][32];
+ 
+     ggml_cuda_pdl_sync();
+-    if (i >= n) {
+-        return;
+-    }
+ 
+-    const float * gt = gate + t*gate_s1;
+-    const float   c  = cur[t*cur_s1 + i];
+-    const float   m  = msg[t*msg_s1 + i];
++    if (rank <= 64) {
++        const int total = NT * rank;
++        for (int idx = tid; idx < total; idx += 256) {
++            const int j = idx / rank;
++            const int k = idx - j * rank;
++            s_gate[j][k] = gate[(t0 + j) * gate_s1 + k];
++        }
++        __syncthreads();
++    }
+ 
+-    float g = 0.0f;
+-    float f = 0.0f;
+-    for (int k = lane; k < rank; k += WARP_SIZE) {
+-        const float x = gt[k];
+-        g += wg[i*wg_s1 + k]*x;
+-        f += wf[i*wf_s1 + k]*x;
++    // 8 warps cover 32 rows (4 rows per warp)
++    for (int r = 0; r < 4; ++r) {
++        const int lr = warp * 4 + r;
++        const int i  = i0 + lr;
++        if (i >= n) {
++            continue;
++        }
++        float g[NT];
++        float f[NT];
++#pragma unroll
++        for (int j = 0; j < NT; ++j) {
++            g[j] = 0.0f;
++            f[j] = 0.0f;
++        }
++        const float * wgi = wg + i * wg_s1;
++        const float * wfi = wf + i * wf_s1;
++        for (int k = lane; k < rank; k += WARP_SIZE) {
++            const float wg_v = wgi[k];
++            const float wf_v = wfi[k];
++#pragma unroll
++            for (int j = 0; j < NT; ++j) {
++                const float x = (rank <= 64) ? s_gate[j][k] : gate[(t0 + j) * gate_s1 + k];
++                g[j] += wg_v * x;
++                f[j] += wf_v * x;
++            }
++        }
++#pragma unroll
++        for (int j = 0; j < NT; ++j) {
++            const float gj = warp_reduce_sum(g[j]);
++            const float fj = warp_reduce_sum(f[j]);
++            if (lane == 0) {
++                s_g[j][lr] = gj;
++                s_f[j][lr] = fj;
++            }
++        }
+     }
+-    g = warp_reduce_sum(g);
+-    f = warp_reduce_sum(f);
++    __syncthreads();
+ 
+-    if (lane == 0) {
+-        const float a = __fsub_rn(c, __fmul_rn(tanhf(f), c));
+-        dst[t*dst_s1 + i] = __fadd_rn(a, __fmul_rn(tanhf(g), m));
++    // Coalesced epilogue: warp j handles token j across 32 consecutive channels i0..i0+31
++    if (warp < NT) {
++        const int i = i0 + lane;
++        if (i < n) {
++            const int64_t row = (int64_t) (t0 + warp);
++            const float c = cur[row * cur_s1 + i];
++            const float m = msg[row * msg_s1 + i];
++            const float a = __fsub_rn(c, __fmul_rn(tanhf(s_f[warp][lane]), c));
++            dst[row * dst_s1 + i] = __fadd_rn(a, __fmul_rn(tanhf(s_g[warp][lane]), m));
++        }
+     }
+ }
+ 
+@@ -455,24 +536,47 @@ void ggml_cuda_op_loop_ctrl(ggml_backend_cuda_context & ctx, const ggml_tensor *
+ 
+     const int64_t cur_s1 = cur->nb[1]/sizeof(float);
+     const int64_t msg_s1 = msg->nb[1]/sizeof(float);
++    const int64_t w_down_s1 = (int64_t) (w_down->nb[1]/sizeof(float));
++    const int64_t gate_s1   = (int64_t) (gate->nb[1]/sizeof(float));
++    const int64_t wg_s1     = (int64_t) (w_gain->nb[1]/sizeof(float));
++    const int64_t wf_s1     = (int64_t) (w_forget->nb[1]/sizeof(float));
++    const int64_t dst_s1    = (int64_t) (dst->nb[1]/sizeof(float));
+ 
+     cudaStream_t stream = ctx.stream();
+ 
+-    {
+-        const int block_size = 256;
+-        const ggml_cuda_kernel_launch_params params(dim3(rank, T, 1), dim3(block_size, 1, 1), 0, stream);
+-        ggml_cuda_kernel_launch(loop_ctrl_down_f32<block_size>, params,
+-                (const float *) cur->data, (const float *) msg->data, (const float *) w_down->data, (float *) gate->data, (int) n,
+-                cur_s1, msg_s1, (int64_t) (w_down->nb[1]/sizeof(float)), (int64_t) (gate->nb[1]/sizeof(float)), eps);
+-    }
+-    {
+-        const int rows_per_block = 8;
+-        const ggml_cuda_kernel_launch_params params(dim3((n + rows_per_block - 1)/rows_per_block, T, 1), dim3(WARP_SIZE, rows_per_block, 1), 0, stream);
+-        ggml_cuda_kernel_launch(loop_ctrl_up_f32, params,
+-                (const float *) cur->data, (const float *) msg->data, (const float *) gate->data,
+-                (const float *) w_gain->data, (const float *) w_forget->data, (float *) dst->data, (int) n, (int) rank,
+-                cur_s1, msg_s1, (int64_t) (gate->nb[1]/sizeof(float)),
+-                (int64_t) (w_gain->nb[1]/sizeof(float)), (int64_t) (w_forget->nb[1]/sizeof(float)), (int64_t) (dst->nb[1]/sizeof(float)));
++    const auto launch_chunk = [&](auto nt_tag, int t_base, int n_tiles) {
++        constexpr int NT = decltype(nt_tag)::value;
++        {
++            const int block_size = 256;
++            const ggml_cuda_kernel_launch_params params(dim3((rank + 1)/2, n_tiles, 1), dim3(block_size, 1, 1), 0, stream);
++            ggml_cuda_kernel_launch(loop_ctrl_down_f32<block_size, NT>, params,
++                    (const float *) cur->data, (const float *) msg->data, (const float *) w_down->data, (float *) gate->data,
++                    (int) n, (int) rank, t_base, cur_s1, msg_s1, w_down_s1, gate_s1, eps);
++        }
++        {
++            const ggml_cuda_kernel_launch_params params(dim3((n + 31)/32, n_tiles, 1), dim3(WARP_SIZE, 8, 1), 0, stream);
++            ggml_cuda_kernel_launch(loop_ctrl_up_f32<NT>, params,
++                    (const float *) cur->data, (const float *) msg->data, (const float *) gate->data,
++                    (const float *) w_gain->data, (const float *) w_forget->data, (float *) dst->data,
++                    (int) n, (int) rank, t_base, cur_s1, msg_s1, gate_s1, wg_s1, wf_s1, dst_s1);
++        }
++    };
++
++    const int full8 = (int) (T / 8);
++    const int rem   = (int) (T % 8);
++    if (full8 > 0) {
++        launch_chunk(std::integral_constant<int, 8>{}, 0, full8);
++    }
++    const int t_rem = full8 * 8;
++    switch (rem) {
++        case 0: break;
++        case 1: launch_chunk(std::integral_constant<int, 1>{}, t_rem, 1); break;
++        case 2: launch_chunk(std::integral_constant<int, 2>{}, t_rem, 1); break;
++        case 3: launch_chunk(std::integral_constant<int, 3>{}, t_rem, 1); break;
++        case 4: launch_chunk(std::integral_constant<int, 4>{}, t_rem, 1); break;
++        case 5: launch_chunk(std::integral_constant<int, 5>{}, t_rem, 1); break;
++        case 6: launch_chunk(std::integral_constant<int, 6>{}, t_rem, 1); break;
++        case 7: launch_chunk(std::integral_constant<int, 7>{}, t_rem, 1); break;
+     }
+ }
+ 
+diff --git a/ggml/src/ggml-cuda/mmvq.cu b/ggml/src/ggml-cuda/mmvq.cu
+index 1c40c7e..e16a0dc 100644
+--- a/ggml/src/ggml-cuda/mmvq.cu
++++ b/ggml/src/ggml-cuda/mmvq.cu
+@@ -192,7 +192,7 @@ static constexpr __host__ __device__ int get_mmvq_mmid_max_batch_pascal_older(gg
+         case GGML_TYPE_IQ4_NL:  return 6;
+         case GGML_TYPE_IQ4_XS:  return 5;
+         case GGML_TYPE_MXFP4:   return 4;
+-        case GGML_TYPE_NVFP4:   return 4;
++        case GGML_TYPE_NVFP4:   return MMVQ_MAX_BATCH_SIZE;
+         case GGML_TYPE_Q2_K:    return 4;
+         case GGML_TYPE_Q3_K:    return 4;
+         case GGML_TYPE_Q4_0:    return 6;
+@@ -355,6 +355,22 @@ bool ggml_cuda_should_use_mmvq(enum ggml_type type, int cc, int64_t ne11) {
+     }
+     // k-quants cost more to decode and mvq redoes that per column, so MMQ wins sooner.
+     // Only list quant-types MMQ supports, others would fall back to cuBLAS.
++    if (GGML_CUDA_CC_IS_NVIDIA(cc) && cc == GGML_CUDA_CC_DP4A) {
++        static const int pascal_mmq = []() {
++            const char * e = std::getenv("INK_PASCAL_MMQ");
++            return e ? std::atoi(e) : 1;
++        }();
++        if (pascal_mmq > 0) {
++            switch (type) {
++                case GGML_TYPE_Q4_K:
++                    return ne11 <= 3;
++                case GGML_TYPE_Q6_K:
++                    return ne11 <= 2;
++                default:
++                    return ne11 <= MMVQ_MAX_BATCH_SIZE;
++            }
++        }
++    }
+     if (GGML_CUDA_CC_IS_NVIDIA(cc) && cc == GGML_CUDA_CC_ADA_LOVELACE) {
+         switch (type) { // tuned on RTX 4090
+             case GGML_TYPE_Q2_K:
+diff --git a/src/models/dspark.cpp b/src/models/dspark.cpp
+index d247579..0832929 100644
+--- a/src/models/dspark.cpp
++++ b/src/models/dspark.cpp
+@@ -257,7 +257,7 @@ public:
+ // softcap_after_bias: softcap(base + bias) instead of leaving the logits uncapped
+ // greedy: every draw is argmax, h_nextn packs only [token]
+ static void build_dspark_markov_head(llm_graph_context & g, const llama_model & model, ggml_tensor * tokens, ggml_tensor * hidden = nullptr,
+-        ggml_tensor * rnn_state = nullptr, bool softcap_after_bias = false, bool greedy = false) {
++        ggml_tensor * rnn_state = nullptr, bool softcap_after_bias = false, bool greedy = false, bool skipped_anchor = false) {
+     ggml_context * ctx0 = g.ctx0;
+     auto         & res  = g.res;
+ 
+@@ -272,9 +272,9 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+     const bool is_rnn = model.dspark_joint_proj != nullptr;
+     GGML_ASSERT(!is_rnn || hidden != nullptr);
+ 
+-    ggml_tensor * base = res->t_logits; // [n_vocab, n_tokens]
++    ggml_tensor * base = res->t_logits; // [n_vocab, n_tokens] (or [n_vocab, n_tokens - n_blocks] if skipped_anchor)
+     const int64_t n_vocab = base->ne[0];
+-    const int64_t n_tok   = base->ne[1];
++    const int64_t n_tok   = tokens->ne[0];
+ 
+     const auto it = model.gguf_kv.find("dflash.block_size");
+     GGML_ASSERT(it != model.gguf_kv.end() && "DSpark draft requires 'dflash.block_size' in GGUF metadata");
+@@ -296,7 +296,7 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+ 
+     // anchor (committed last) token of every block: token 0 of each block, i.e. a strided view
+     const size_t token_stride = (size_t) block_drafts * tokens->nb[0];
+-    const size_t base_stride = (size_t) block_drafts * base->nb[1];
++    const size_t base_stride  = (size_t) (skipped_anchor ? (block_drafts - 1) : block_drafts) * base->nb[1];
+ 
+     ggml_tensor * prev = ggml_view_2d(ctx0, tokens, 1, n_blocks, token_stride, 0);
+     prev = ggml_cont_1d(ctx0, prev, n_blocks);
+@@ -424,7 +424,8 @@ static void build_dspark_markov_head(llm_graph_context & g, const llama_model &
+         }
+ 
+         // position i of every block: strided view [n_vocab, n_blocks]
+-        ggml_tensor * base_i = ggml_view_2d(ctx0, base, n_vocab, n_blocks, base_stride, i*base->nb[1]);
++        const int64_t base_pos = skipped_anchor ? (i - 1) : i;
++        ggml_tensor * base_i = ggml_view_2d(ctx0, base, n_vocab, n_blocks, base_stride, base_pos*base->nb[1]);
+         ggml_tensor * col    = ggml_add(ctx0, base_i, bias);
+         if (softcap > 0.0f) {
+             col = ggml_scale(ctx0, ggml_tanh(ctx0, ggml_scale(ctx0, col, 1.0f/softcap)), softcap);
+@@ -532,13 +533,24 @@ llama_model_dflash::graph_dspark::graph_dspark(const llm_graph_params & params)
+ 
+     ggml_tensor * cur = build_layers(inp_tokens);
+ 
+-    build_logits(cur);
++    const auto it_anchor          = model.gguf_kv.find("dflash.sample_from_anchor");
++    const bool sample_from_anchor = it_anchor == model.gguf_kv.end() || it_anchor->second == "true";
++    const bool skip_anchor_logits = hparams.dspark_f_rnn && rnn_state != nullptr && !sample_from_anchor &&
++                                    n_outputs == 0 && ubatch.n_seqs_unq == 1 && n_tokens > 1 &&
++                                    n_tokens <= (int64_t) hparams.dflash_block_size;
++
++    if (skip_anchor_logits) {
++        ggml_tensor * cur_draft = ggml_cont(ctx0, ggml_view_2d(ctx0, cur, n_embd, n_tokens - 1, cur->nb[1], cur->nb[1]));
++        build_logits(cur_draft);
++    } else {
++        build_logits(cur);
++    }
+ 
+     // bias the draft logits with the Markov head
+     if (!hparams.dspark_f_rnn) {
+         build_dspark_markov_head(*this, model, inp_tokens);
+     } else if (rnn_state) {
+-        build_dspark_markov_head(*this, model, inp_tokens, cur, rnn_state, true, greedy);
++        build_dspark_markov_head(*this, model, inp_tokens, cur, rnn_state, true, greedy, skip_anchor_logits);
+     }
+ }
+ 
